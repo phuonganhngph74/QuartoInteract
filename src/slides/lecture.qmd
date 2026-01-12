@@ -1,0 +1,27 @@
+---
+title: "QuartoInteract Prototype"
+subtitle: "Initial Project Skeleton"
+---
+
+## Welcome
+
+This is the initial QuartoInteract lecture deck.
+
+Project goals:
+
+- slide-native interaction
+- teacher dashboard
+- quiz flow
+- code editor
+- TPS support
+- Java execution
+
+## First Interactive Placeholder
+
+::: {.interaction-placeholder data-activity-id="placeholder_01"}
+This block will later become a real interactive activity.
+:::
+
+## Next Steps
+
+The next development step is to connect this lecture deck to a backend server and a teacher-facing route.

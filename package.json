@@ -1,0 +1,15 @@
+{
+  "name": "quartointeract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype for a Quarto-based lecture framework with real-time interaction",
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "render": "quarto render"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
