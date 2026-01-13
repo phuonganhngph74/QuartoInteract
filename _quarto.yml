@@ -8,9 +8,9 @@ format:
   revealjs:
     slide-number: true
     controls: true
+    progress: true
     transition: fade
+    hash: true
     theme:
       - default
       - public/styles/lecture.scss
-    include-after-body:
-      - public/runtime/placeholder.js
