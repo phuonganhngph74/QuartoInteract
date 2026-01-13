@@ -2,14 +2,26 @@
   "name": "quartointeract",
   "version": "0.1.0",
   "private": true,
+  "description": "QuartoInteract - a Quarto-based lecture framework for synchronous programming education",
   "type": "module",
-  "description": "Prototype for a Quarto-based lecture framework with real-time interaction",
   "scripts": {
-    "dev": "node server/index.mjs",
-    "start": "node server/index.mjs",
-    "render": "quarto render"
+    "build": "npm run build:server",
+    "build:server": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist _output",
+    "dev": "tsx watch server/index.ts",
+    "render": "quarto render",
+    "start": "node dist/server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.29",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
   }
 }
