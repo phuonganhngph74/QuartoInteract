@@ -1,44 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QuartoInteract Teacher Dashboard</title>
-    <link rel="stylesheet" href="/public/teacher/styles.css" />
-  </head>
-  <body>
-    <main>
-      <span class="badge">Teacher Route Placeholder</span>
-      <h1>Teacher Dashboard</h1>
-      <p class="lead">
-        This page is the dedicated teacher-facing route of the QuartoInteract
-        architecture. In later commits, it will gain password handling,
-        WebSocket connectivity, live aggregation, reveal controls, and TPS
-        orchestration.
-      </p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuartoInteract Teacher Dashboard</title>
+  <link rel="stylesheet" href="/public/teacher/styles.css" />
+</head>
+<body>
+  <main>
+    <span class="badge">Teacher Route + WebSocket Foundation</span>
+    <h1>Teacher Dashboard</h1>
+    <p class="lead">
+      This page now includes a minimal teacher authentication placeholder and the first
+      WebSocket connection flow. Later commits will extend this into live quiz aggregation,
+      reveal controls, and TPS orchestration.
+    </p>
 
-      <section class="card">
-        <h2>Current Status</h2>
-        <ul class="status-list">
-          <li>
-            Dedicated teacher route is available at <code>/teacher</code>.
-          </li>
-          <li>
-            The student lecture deck remains separate at
-            <code>/lecture.html</code>.
-          </li>
-          <li>No WebSocket connection is attached yet in this setup commit.</li>
-        </ul>
-      </section>
+    <section class="card">
+      <h2>Teacher Login Placeholder</h2>
 
-      <section class="card">
-        <h2>Next Implementation Step</h2>
-        <p class="lead" style="margin-bottom: 0">
-          The next commit will introduce the communication foundation: teacher
-          login placeholder, WebSocket server bootstrap, and the first shared
-          message flow.
-        </p>
-      </section>
-    </main>
-  </body>
+      <form id="teacher-login-form">
+        <div class="field">
+          <label for="teacher-password">Teacher password</label>
+          <input
+            id="teacher-password"
+            name="teacher-password"
+            type="password"
+            placeholder="Enter the teacher password"
+            required
+          />
+        </div>
+
+        <button id="teacher-connect-button" type="submit">
+          Connect as teacher
+        </button>
+      </form>
+
+      <div id="connection-status" class="status">
+        Not connected.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Connection Log</h2>
+      <pre id="connection-log">Waiting for WebSocket activity...</pre>
+    </section>
+  </main>
+
+  <script type="module" src="/runtime/teacher-dashboard.js"></script>
+</body>
 </html>

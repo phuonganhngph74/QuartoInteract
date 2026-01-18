@@ -4,11 +4,12 @@ import { WebSocketServer, type WebSocket, type RawData } from "ws";
 
 import {
   isConnectMessage,
+  type ConnectMessage,
   type ConnectErrorMessage,
   type ConnectAckMessage,
   type StateSyncMessage,
   type UserRole,
-} from "../src/shared/ws-protocol";
+} from "../src/shared/ws-protocol.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -47,8 +48,9 @@ export function createApplicationWebSocketServer(
         socket.close();
         return;
       }
-      const requestedRole = parsedMessage.payload.role;
-      const suppliedPassword = parsedMessage.payload.password;
+      const connectMessage: ConnectMessage = parsedMessage;
+      const requestedRole = connectMessage.payload.role;
+      const suppliedPassword = connectMessage.payload.password;
 
       if (
         requestedRole === "teacher" &&
