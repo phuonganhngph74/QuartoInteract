@@ -14,3 +14,5 @@ format:
     theme:
       - default
       - public/styles/lecture.scss
+    include-after-body:
+      - src/frontend/includes/lecture-runtime.html
