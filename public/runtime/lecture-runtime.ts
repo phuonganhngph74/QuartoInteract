@@ -2,7 +2,7 @@ import {
   ConnectAckMessage,
   ConnectErrorMessage,
   StateSyncMessage,
-} from "../../src/shared/ws-protocol.js";
+} from "../../src/shared/ws/index.js";
 
 type StudentServerMessage =
   | ConnectAckMessage

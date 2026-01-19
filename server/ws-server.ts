@@ -9,7 +9,7 @@ import {
   type ConnectAckMessage,
   type StateSyncMessage,
   type UserRole,
-} from "../src/shared/ws-protocol.js";
+} from "../src/shared/ws/index.js";
 
 interface ConnectionContext {
   connectionId: string;
