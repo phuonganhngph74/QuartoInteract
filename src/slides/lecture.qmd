@@ -1,27 +1,42 @@
 ---
 title: "QuartoInteract Prototype"
-subtitle: "Initial Project Skeleton"
+subtitle: "Minimal quiz flow"
+format: revealjs
 ---
 
 ## Welcome
 
-This is the initial QuartoInteract lecture deck.
+This deck is used to test the first minimal quiz activity flow.
 
-Project goals:
+## Variable Scope Quiz
 
-- slide-native interaction
-- teacher dashboard
-- quiz flow
-- code editor
-- TPS support
-- Java execution
+<div class="qi-quiz" data-activity-id="quiz_scope_01">
+  <p><strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong></p>
 
-## First Interactive Placeholder
+  <label>
+    <input type="radio" name="quiz_scope_01" value="A" />
+    A) Compilation error
+  </label><br />
 
-::: {.interaction-placeholder data-activity-id="placeholder_01"}
-This block will later become a real interactive activity.
-:::
+  <label>
+    <input type="radio" name="quiz_scope_01" value="B" />
+    B) It becomes null
+  </label><br />
 
-## Next Steps
+  <label>
+    <input type="radio" name="quiz_scope_01" value="C" />
+    C) It keeps the last value
+  </label><br />
 
-The next development step is to connect this lecture deck to a backend server and a teacher-facing route.
+  <label>
+    <input type="radio" name="quiz_scope_01" value="D" />
+    D) Runtime exception
+  </label><br /><br />
+
+  <button type="button" data-quiz-submit>Submit answer</button>
+  <p data-quiz-status>No answer submitted yet.</p>
+</div>
+
+## Next Step
+
+The next step is teacher-side aggregation and reveal control.

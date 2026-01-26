@@ -25,3 +25,30 @@ export type QuizAggregateMessage = BaseMessage<
     updatedAt: number;
   }
 >;
+
+export function isQuizAnswerMessage(value: unknown): value is QuizAnswerMessage {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const candidate = value as Partial<QuizAnswerMessage>;
+  if (candidate.type !== "quiz_answer") {
+    return false;
+  }
+
+  if (typeof candidate.payload !== "object" || candidate.payload === null) {
+    return false;
+  }
+
+  const payload = candidate.payload as Partial<QuizAnswerPayload>;
+
+  if (typeof payload.activityId !== "string") {
+    return false;
+  }
+
+  if (typeof payload.answer !== "string") {
+    return false;
+  }
+
+  return true;
+}

@@ -1,4 +1,4 @@
-import { findQuizBindings, QuizElementBinding, readSelectedQuizAnswer, updateQuizStatus } from "./quiz-dom";
+import { findQuizBindings, QuizElementBinding, readSelectedQuizAnswer, updateQuizStatus } from "./quiz-dom.js";
 
 export interface QuizControllerDependencies {
   getSocket(): WebSocket | null;

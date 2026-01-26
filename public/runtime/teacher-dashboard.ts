@@ -1,8 +1,16 @@
 import {
   ConnectAckMessage,
   ConnectErrorMessage,
+  QuizAggregateMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/index.js";
+import { renderLatestQuizAggregate } from "./teacher/quiz-aggregate-view.js";
+
+type TeacherServerMessage =
+  | ConnectAckMessage
+  | ConnectErrorMessage
+  | StateSyncMessage
+  | QuizAggregateMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -16,13 +24,17 @@ const connectionStatusElement =
   document.querySelector<HTMLElement>("#connection-status");
 const connectionLogElement =
   document.querySelector<HTMLElement>("#connection-log");
+const quizAggregateOutputElement = document.querySelector<HTMLElement>(
+  "#quiz-aggregate-output",
+);
 
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
   !teacherConnectButton ||
   !connectionStatusElement ||
-  !connectionLogElement
+  !connectionLogElement ||
+  !quizAggregateOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -32,6 +44,7 @@ const teacherPasswordInputElement = teacherPasswordInput;
 const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
+const quizAggregateOutputElementNode = quizAggregateOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -39,7 +52,6 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
 
   const teacherPassword = teacherPasswordInputElement.value.trim();
-
   if (!teacherPassword) {
     updateStatus("Please enter the teacher password.", "error");
     return;
@@ -87,32 +99,13 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
 
     const parsed = tryParseServerMessage(event.data);
     if (!parsed) {
+      updateStatus("Received invalid message from server.", "error");
       appendLogLine("Failed to parse server message.");
-      return;
-    }
-
-    const serverMessage = parsed;
-
-    if (serverMessage.type === "connect_ack") {
-      updateStatus(
-        `Connected as ${serverMessage.payload.role}. Connection ID: ${serverMessage.payload.connectionId}`,
-        "connected",
-      );
       teacherConnectButtonElement.disabled = false;
       return;
     }
 
-    if (serverMessage.type === "connect_error") {
-      updateStatus(serverMessage.payload.message, "error");
-      teacherConnectButtonElement.disabled = false;
-      return;
-    }
-
-    if (serverMessage.type === "state_sync") {
-      appendLogLine(
-        `State sync received. Server time: ${new Date(serverMessage.payload.serverTime).toISOString()}`,
-      );
-    }
+    handleTeacherServerMessage(parsed);
   });
 
   socket.addEventListener("close", () => {
@@ -135,6 +128,34 @@ function updateStatus(
   connectionStatusElementNode.textContent = message;
   connectionStatusElementNode.className =
     variant === "default" ? "status" : `status ${variant}`;
+}
+
+function handleTeacherServerMessage(message: TeacherServerMessage) {
+  if (message.type === "connect_ack") {
+    updateStatus(
+      `Connected as ${message.payload.role}. Connection ID: ${message.payload.connectionId}`,
+      "connected",
+    );
+    teacherConnectButtonElement.disabled = false;
+    return;
+  }
+
+  if (message.type === "connect_error") {
+    updateStatus(message.payload.message, "error");
+    teacherConnectButtonElement.disabled = false;
+    return;
+  }
+
+  if (message.type === "state_sync") {
+    appendLogLine(
+      `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
+    );
+    return;
+  }
+
+  if (message.type === "quiz_aggregate") {
+    renderLatestQuizAggregate(quizAggregateOutputElementNode, message);
+  }
 }
 
 function appendLogLine(message: string) {

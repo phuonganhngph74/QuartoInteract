@@ -127,7 +127,7 @@
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">QuartoInteract Prototype</h1>
-  <p class="subtitle">Initial Project Skeleton</p>
+  <p class="subtitle">Minimal quiz flow</p>
 
 <div class="quarto-title-authors">
 </div>
@@ -135,26 +135,27 @@
 </section>
 <section id="welcome" class="slide level2">
 <h2>Welcome</h2>
-<p>This is the initial QuartoInteract lecture deck.</p>
-<p>Project goals:</p>
-<ul>
-<li>slide-native interaction</li>
-<li>teacher dashboard</li>
-<li>quiz flow</li>
-<li>code editor</li>
-<li>TPS support</li>
-<li>Java execution</li>
-</ul>
+<p>This deck is used to test the first minimal quiz activity flow.</p>
 </section>
-<section id="first-interactive-placeholder" class="slide level2">
-<h2>First Interactive Placeholder</h2>
-<div class="interaction-placeholder" data-activity-id="placeholder_01">
-<p>This block will later become a real interactive activity.</p>
+<section id="variable-scope-quiz" class="slide level2">
+<h2>Variable Scope Quiz</h2>
+<div class="qi-quiz" data-activity-id="quiz_scope_01">
+<p>
+<strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong>
+</p>
+<p><label> <input type="radio" name="quiz_scope_01" value="A"> A) Compilation error </label><br></p>
+<p><label> <input type="radio" name="quiz_scope_01" value="B"> B) It becomes null </label><br></p>
+<p><label> <input type="radio" name="quiz_scope_01" value="C"> C) It keeps the last value </label><br></p>
+<p><label> <input type="radio" name="quiz_scope_01" value="D"> D) Runtime exception </label><br><br></p>
+<button type="button" data-quiz-submit="">Submit answer</button>
+<p data-quiz-status="">
+No answer submitted yet.
+</p>
 </div>
 </section>
-<section id="next-steps" class="slide level2">
-<h2>Next Steps</h2>
-<p>The next development step is to connect this lecture deck to a backend server and a teacher-facing route.</p>
+<section id="next-step" class="slide level2">
+<h2>Next Step</h2>
+<p>The next step is teacher-side aggregation and reveal control.</p>
 
 </section>
     </div>

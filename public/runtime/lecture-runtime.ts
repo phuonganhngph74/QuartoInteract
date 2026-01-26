@@ -2,11 +2,15 @@ import {
   ConnectAckMessage,
   ConnectErrorMessage,
   StateSyncMessage,
-} from "../../src/shared/ws/index.js";
+} from "../../src/shared/ws/connect.js";
+import { QuizSubmissionAckMessage } from "../../src/shared/ws/quiz.js";
+import { registerQuizController } from "./quiz/quiz-controller.js";
+import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
   | ConnectErrorMessage
+  | QuizSubmissionAckMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -16,6 +20,9 @@ initializeLectureRuntime();
 function initializeLectureRuntime() {
   attachConnectionBadge();
   connectStudentSocket();
+  registerQuizController({
+    getSocket: () => studentSocket,
+  });
 }
 
 function connectStudentSocket() {
@@ -61,29 +68,7 @@ function connectStudentSocket() {
       return;
     }
 
-    if (parsedMessage.type === "connect_ack") {
-      updateConnectionBadge(
-        `Connected as ${parsedMessage.payload.role}`,
-        "connected",
-      );
-      return;
-    }
-
-    if (parsedMessage.type === "connect_error") {
-      updateConnectionBadge(
-        `Connection error: ${parsedMessage.payload.message}`,
-        "error",
-      );
-      return;
-    }
-
-    if (parsedMessage.type === "state_sync") {
-      console.log(
-        "[QuartoInteract] State sync received:",
-        parsedMessage.payload,
-      );
-      return;
-    }
+    handleStudentServerMessage(parsedMessage);
   });
 
   socket.addEventListener("close", () => {
@@ -96,6 +81,32 @@ function connectStudentSocket() {
     console.error("[QuartoInteract] Student WebSocket error:", event);
     updateConnectionBadge("WebSocket error", "error");
   });
+}
+
+function handleStudentServerMessage(message: StudentServerMessage) {
+  if (message.type === "connect_ack") {
+    updateConnectionBadge(`Connected as ${message.payload.role}`, "connected");
+    return;
+  }
+
+  if (message.type === "connect_error") {
+    updateConnectionBadge(message.payload.message, "error");
+    return;
+  }
+
+  if (message.type === "quiz_submission_ack") {
+    const matchingQuizBinding = findQuizBindings().find(
+      (binding) => binding.activityId === message.payload.activityId,
+    );
+
+    if (matchingQuizBinding) {
+      updateQuizStatus(
+        matchingQuizBinding,
+        `Submitted answer: ${message.payload.answer}`,
+      );
+    }
+  }
+  return;
 }
 
 function attachConnectionBadge() {
