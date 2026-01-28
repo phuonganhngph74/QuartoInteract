@@ -1,35 +1,49 @@
-import { BaseMessage, UserRole } from "./base.js";
+export type UserRole = "student" | "teacher";
+export type ActivityType = "quiz" | "poll" | "code";
 
 export interface ConnectPayload {
   role: UserRole;
   password?: string;
 }
 
-export type ConnectMessage = BaseMessage<"connect", ConnectPayload>;
+export interface ConnectMessage {
+  type: "connect";
+  payload: ConnectPayload;
+}
 
-export type ConnectAckMessage = BaseMessage<
-  "connect_ack",
-  {
+export interface ActivityStateSummary {
+  activityId: string;
+  type: ActivityType;
+  createdAt: number;
+  revealState: {
+    revealed: boolean;
+    updatedAt: number | null;
+  };
+}
+
+export interface ConnectAckMessage {
+  type: "connect_ack";
+  payload: {
     connectionId: string;
     role: UserRole;
     authenticatedAt: number;
-  }
->;
+  };
+}
 
-export type ConnectErrorMessage = BaseMessage<
-  "connect_error",
-  {
+export interface ConnectErrorMessage {
+  type: "connect_error";
+  payload: {
     message: string;
-  }
->;
+  };
+}
 
-export type StateSyncMessage = BaseMessage<
-  "state_sync",
-  {
-    activities: [];
+export interface StateSyncMessage {
+  type: "state_sync";
+  payload: {
+    activities: ActivityStateSummary[];
     serverTime: number;
-  }
->;
+  };
+}
 
 export function isConnectMessage(value: unknown): value is ConnectMessage {
   if (typeof value !== "object" || value === null) {
@@ -37,6 +51,7 @@ export function isConnectMessage(value: unknown): value is ConnectMessage {
   }
 
   const candidate = value as Partial<ConnectMessage>;
+
   if (candidate.type !== "connect") {
     return false;
   }

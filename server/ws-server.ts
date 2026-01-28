@@ -6,19 +6,23 @@ import { QuizService } from "./quiz/quiz-service.js";
 import { QuizStore } from "./quiz/quiz-store.js";
 import {
   isQuizAnswerMessage,
+  isQuizRevealUpdateMessage,
   type QuizAggregateMessage,
+  type QuizRevealStateMessage,
   type QuizSubmissionAckMessage,
 } from "../src/shared/ws/quiz.js";
-
-
 import {
   isConnectMessage,
   type ConnectAckMessage,
   type ConnectErrorMessage,
   type StateSyncMessage,
+  type UserRole,
 } from "../src/shared/ws/connect.js";
 
-import { type UserRole } from "../src/shared/ws/base.js";
+import { ActivityRegistry } from "./state/activity-registry.js";
+import { SessionStateManager } from "./state/session-state-manager.js";
+import { QuizRevealService } from "./quiz/quiz-reveal-service.js";
+import { QuizRevealStore } from "./quiz/quiz-reveal-store.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -31,6 +35,7 @@ interface WebSocketRuntimeConfig {
 }
 
 const quizService = new QuizService(new QuizStore());
+const quizRevealService = new QuizRevealService(new QuizRevealStore());
 
 export function createApplicationWebSocketServer(
   httpServer: HttpServer,
@@ -65,6 +70,13 @@ export function createApplicationWebSocketServer(
           parsedMessage.payload.answer,
           existingContext,
           connectionContexts,
+        );
+        return;
+      }
+
+      if (isQuizRevealUpdateMessage(parsedMessage)) {
+        handleQuizRevealUpdateMessage(
+          socket, parsedMessage.payload.activityId, parsedMessage.payload.revealed, existingContext, connectionContexts
         );
         return;
       }
@@ -180,6 +192,28 @@ function handleQuizAnswerMessage(
   );
 }
 
+function handleQuizRevealUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  revealed: boolean,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may update quiz reveal state.",
+      }
+    })
+    return
+  }
+
+  const quizRevealStateMessage = quizRevealService.setRevealState(activityId, revealed);
+  broadcastToAll(connectionContexts, quizRevealStateMessage);
+}
+
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -195,20 +229,30 @@ function sendMessage(
     | ConnectErrorMessage
     | StateSyncMessage
     | QuizSubmissionAckMessage
-    | QuizAggregateMessage,
-): void {
+    | QuizAggregateMessage
+    | QuizRevealStateMessage,
+) {
   socket.send(JSON.stringify(message));
 }
 
 function broadcastToTeachers(
   connectionContexts: Map<WebSocket, ConnectionContext>,
   message: QuizAggregateMessage,
-): void {
+) {
   for (const [socket, context] of connectionContexts.entries()) {
     if (context.role !== "teacher") {
       continue;
     }
 
+    sendMessage(socket, message);
+  }
+}
+
+function broadcastToAll(
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+  message: QuizRevealStateMessage,
+) {
+  for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);
   }
 }

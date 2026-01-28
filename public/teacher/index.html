@@ -1,59 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuartoInteract Teacher Dashboard</title>
-  <link rel="stylesheet" href="/public/teacher/styles.css" />
-</head>
-<body>
-  <main>
-    <span class="badge">Teacher Route + WebSocket Foundation</span>
-    <h1>Teacher Dashboard</h1>
-    <p class="lead">
-      This page now includes a minimal teacher authentication placeholder and the first
-      WebSocket connection flow. Later commits will extend this into live quiz aggregation,
-      reveal controls, and TPS orchestration.
-    </p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuartoInteract Teacher Dashboard</title>
+    <link rel="stylesheet" href="/public/teacher/styles.css" />
+  </head>
+  <body>
+    <main>
+      <span class="badge">Teacher Route + WebSocket Foundation</span>
+      <h1>Teacher Dashboard</h1>
+      <p class="lead">
+        This page now includes a minimal teacher authentication placeholder and
+        the first WebSocket connection flow. Later commits will extend this into
+        live quiz aggregation, reveal controls, and TPS orchestration.
+      </p>
 
-    <section class="card">
-      <h2>Teacher Login Placeholder</h2>
+      <section class="card">
+        <h2>Teacher Login Placeholder</h2>
 
-      <form id="teacher-login-form">
+        <form id="teacher-login-form">
+          <div class="field">
+            <label for="teacher-password">Teacher password</label>
+            <input
+              id="teacher-password"
+              name="teacher-password"
+              type="password"
+              placeholder="Enter the teacher password"
+              required
+            />
+          </div>
+
+          <button id="teacher-connect-button" type="submit">
+            Connect as teacher
+          </button>
+        </form>
+
+        <div id="connection-status" class="status">Not connected.</div>
+      </section>
+
+      <section class="card">
+        <h2>Connection Log</h2>
+        <pre id="connection-log">Waiting for WebSocket activity...</pre>
+      </section>
+
+      <section class="card">
+        <h2>Quiz Aggregate</h2>
+        <div id="quiz-aggregate-output" class="quiz-aggregate-output">
+          Waiting for teacher-side quiz data...
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Quiz Reveal Controls</h2>
+
         <div class="field">
-          <label for="teacher-password">Teacher password</label>
+          <label for="quiz-reveal-activity-id">Activity ID</label>
           <input
-            id="teacher-password"
-            name="teacher-password"
-            type="password"
-            placeholder="Enter the teacher password"
-            required
+            id="quiz-reveal-activity-id"
+            type="text"
+            value="quiz_scope_01"
+            placeholder="Enter the quiz activity ID"
           />
         </div>
 
-        <button id="teacher-connect-button" type="submit">
-          Connect as teacher
-        </button>
-      </form>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px">
+          <button id="quiz-reveal-button" type="button">Reveal</button>
+          <button id="quiz-hide-button" type="button">Hide</button>
+        </div>
 
-      <div id="connection-status" class="status">
-        Not connected.
-      </div>
-    </section>
+        <pre id="quiz-reveal-state-output">No reveal state received yet.</pre>
+      </section>
+    </main>
 
-    <section class="card">
-      <h2>Connection Log</h2>
-      <pre id="connection-log">Waiting for WebSocket activity...</pre>
-    </section>
-
-    <section class="card">
-      <h2>Quiz Aggregate</h2>
-      <div id="quiz-aggregate-output" class="quiz-aggregate-output">
-        Waiting for teacher-side quiz data...
-      </div>
-    </section>
-  </main>
-
-  <script type="module" src="/runtime/teacher-dashboard.js"></script>
-</body>
+    <script type="module" src="/runtime/teacher-dashboard.js"></script>
+  </body>
 </html>

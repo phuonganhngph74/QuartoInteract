@@ -3,14 +3,19 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
-import { QuizSubmissionAckMessage } from "../../src/shared/ws/quiz.js";
+import {
+  QuizRevealStateMessage,
+  QuizSubmissionAckMessage,
+} from "../../src/shared/ws/quiz.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
+import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
   | ConnectErrorMessage
   | QuizSubmissionAckMessage
+  | QuizRevealStateMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -105,6 +110,11 @@ function handleStudentServerMessage(message: StudentServerMessage) {
         `Submitted answer: ${message.payload.answer}`,
       );
     }
+  }
+
+  if (message.type === "quiz_reveal_state") {
+    applyQuizRevealState(message.payload.activityId, message.payload.revealed);
+    return;
   }
   return;
 }

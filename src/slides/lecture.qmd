@@ -1,42 +1,36 @@
----
-title: "QuartoInteract Prototype"
-subtitle: "Minimal quiz flow"
-format: revealjs
----
-
-## Welcome
-
-This deck is used to test the first minimal quiz activity flow.
-
 ## Variable Scope Quiz
 
-<div class="qi-quiz" data-activity-id="quiz_scope_01">
+<div
+  class="qi-quiz"
+  data-activity-id="quiz_scope_01"
+  data-correct-answer="A"
+>
   <p><strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong></p>
 
-  <label>
+  <label class="qi-quiz-option">
     <input type="radio" name="quiz_scope_01" value="A" />
     A) Compilation error
   </label><br />
 
-  <label>
+  <label class="qi-quiz-option">
     <input type="radio" name="quiz_scope_01" value="B" />
     B) It becomes null
   </label><br />
 
-  <label>
+  <label class="qi-quiz-option">
     <input type="radio" name="quiz_scope_01" value="C" />
     C) It keeps the last value
   </label><br />
 
-  <label>
+  <label class="qi-quiz-option">
     <input type="radio" name="quiz_scope_01" value="D" />
     D) Runtime exception
   </label><br /><br />
 
   <button type="button" data-quiz-submit>Submit answer</button>
   <p data-quiz-status>No answer submitted yet.</p>
+
+  <div data-quiz-explanation hidden>
+    <p><strong>Explanation:</strong> A variable declared inside the loop is only in scope within that block, so accessing it afterwards causes a compilation error.</p>
+  </div>
 </div>
-
-## Next Step
-
-The next step is teacher-side aggregation and reveal control.

@@ -1,16 +1,22 @@
 import {
   ConnectAckMessage,
   ConnectErrorMessage,
-  QuizAggregateMessage,
   StateSyncMessage,
-} from "../../src/shared/ws/index.js";
+} from "../../src/shared/ws/connect.js";
+
+import type {
+  QuizAggregateMessage,
+  QuizRevealStateMessage,
+} from "../../src/shared/ws/quiz.js";
 import { renderLatestQuizAggregate } from "./teacher/quiz-aggregate-view.js";
+import { registerQuizRevealControls, renderQuizRevealState } from "./teacher/quiz-reveal-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
   | ConnectErrorMessage
   | StateSyncMessage
-  | QuizAggregateMessage;
+  | QuizAggregateMessage
+  | QuizRevealStateMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -24,9 +30,19 @@ const connectionStatusElement =
   document.querySelector<HTMLElement>("#connection-status");
 const connectionLogElement =
   document.querySelector<HTMLElement>("#connection-log");
+
 const quizAggregateOutputElement = document.querySelector<HTMLElement>(
   "#quiz-aggregate-output",
 );
+const quizRevealActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#quiz-reveal-activity-id");
+const quizRevealButtonElement =
+  document.querySelector<HTMLButtonElement>("#quiz-reveal-button");
+const quizHideButtonElement =
+  document.querySelector<HTMLButtonElement>("#quiz-hide-button");
+const quizRevealStateOutputElement =
+  document.querySelector<HTMLElement>("#quiz-reveal-state-output");
+
 
 if (
   !teacherLoginForm ||
@@ -34,7 +50,11 @@ if (
   !teacherConnectButton ||
   !connectionStatusElement ||
   !connectionLogElement ||
-  !quizAggregateOutputElement
+  !quizAggregateOutputElement ||
+  !quizRevealActivityIdInputElement ||
+  !quizRevealButtonElement ||
+  !quizHideButtonElement ||
+  !quizRevealStateOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -45,8 +65,21 @@ const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
 const quizAggregateOutputElementNode = quizAggregateOutputElement;
+const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
+const quizRevealButtonElementNode = quizRevealButtonElement;
+const quizHideButtonElementNode = quizHideButtonElement;
+const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
+
 
 let teacherSocket: WebSocket | null = null;
+
+registerQuizRevealControls({
+  getSocket: () => teacherSocket,
+  activityIdInputElement: quizRevealActivityIdInputElement,
+  revealButtonElement: quizRevealButtonElement,
+  hideButtonElement: quizHideButtonElement,
+  revealStateOutputElement: quizRevealStateOutputElement,
+})
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
@@ -155,6 +188,10 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "quiz_aggregate") {
     renderLatestQuizAggregate(quizAggregateOutputElementNode, message);
+  }
+
+  if (message.type === "quiz_reveal_state") {
+    renderQuizRevealState(quizRevealStateOutputElementNode, message);
   }
 }
 
