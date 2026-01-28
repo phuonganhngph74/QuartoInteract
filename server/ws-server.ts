@@ -11,6 +11,7 @@ import {
   type QuizRevealStateMessage,
   type QuizSubmissionAckMessage,
 } from "../src/shared/ws/quiz.js";
+
 import {
   isConnectMessage,
   type ConnectAckMessage,
@@ -21,8 +22,6 @@ import {
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
-import { QuizRevealService } from "./quiz/quiz-reveal-service.js";
-import { QuizRevealStore } from "./quiz/quiz-reveal-store.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -35,7 +34,7 @@ interface WebSocketRuntimeConfig {
 }
 
 const quizService = new QuizService(new QuizStore());
-const quizRevealService = new QuizRevealService(new QuizRevealStore());
+const sessionStateManager = new SessionStateManager(new ActivityRegistry());
 
 export function createApplicationWebSocketServer(
   httpServer: HttpServer,
@@ -76,7 +75,11 @@ export function createApplicationWebSocketServer(
 
       if (isQuizRevealUpdateMessage(parsedMessage)) {
         handleQuizRevealUpdateMessage(
-          socket, parsedMessage.payload.activityId, parsedMessage.payload.revealed, existingContext, connectionContexts
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.revealed,
+          existingContext,
+          connectionContexts,
         );
         return;
       }
@@ -179,6 +182,8 @@ function handleQuizAnswerMessage(
     return;
   }
 
+  sessionStateManager.ensureActivityRegistered(activityId, "quiz");
+
   const quizSubmissionResult = quizService.submitAnswer(
     activityId,
     connectionContext.connectionId,
@@ -204,15 +209,27 @@ function handleQuizRevealUpdateMessage(
       type: "connect_error",
       payload: {
         message: "Only teachers may update quiz reveal state.",
-      }
-    })
-    return
+      },
+    });
+    return;
   }
 
-  const quizRevealStateMessage = quizRevealService.setRevealState(activityId, revealed);
+  const updatedActivityState = sessionStateManager.updateActivityRevealState(
+    activityId,
+    "quiz",
+    revealed,
+  );
+
+  const quizRevealStateMessage: QuizRevealStateMessage = {
+    type: "quiz_reveal_state",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      revealed: updatedActivityState.revealState.revealed,
+      updatedAt: updatedActivityState.revealState.updatedAt ?? Date.now(),
+    },
+  };
   broadcastToAll(connectionContexts, quizRevealStateMessage);
 }
-
 
 function tryParseJson(value: string): unknown {
   try {
