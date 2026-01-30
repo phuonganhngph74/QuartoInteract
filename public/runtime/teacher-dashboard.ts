@@ -8,7 +8,7 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
-import { renderLatestQuizAggregate } from "./teacher/quiz-aggregate-view.js";
+import { renderLatestQuizAggregate, renderQuizAggregatesSummaryList } from "./teacher/quiz-aggregate-view.js";
 import { registerQuizRevealControls, renderQuizRevealState } from "./teacher/quiz-reveal-controls.js";
 
 type TeacherServerMessage =
@@ -75,10 +75,10 @@ let teacherSocket: WebSocket | null = null;
 
 registerQuizRevealControls({
   getSocket: () => teacherSocket,
-  activityIdInputElement: quizRevealActivityIdInputElement,
-  revealButtonElement: quizRevealButtonElement,
-  hideButtonElement: quizHideButtonElement,
-  revealStateOutputElement: quizRevealStateOutputElement,
+  activityIdInputElement: quizRevealActivityIdInputElementNode,
+  revealButtonElement: quizRevealButtonElementNode,
+  hideButtonElement: quizHideButtonElementNode,
+  revealStateOutputElement: quizRevealStateOutputElementNode,
 })
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
@@ -182,6 +182,10 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   if (message.type === "state_sync") {
     appendLogLine(
       `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
+    );
+    renderQuizAggregatesSummaryList(
+      quizAggregateOutputElementNode,
+      message.payload.quizActivities ?? [],
     );
     return;
   }

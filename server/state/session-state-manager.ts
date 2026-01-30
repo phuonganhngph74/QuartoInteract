@@ -1,9 +1,13 @@
+import { QuizStore } from "../quiz/quiz-store.js";
 import { ActivityRegistry } from "./activity-registry.js";
 import { ActivityStateSnapshot, ActivityType } from "./activity-types.js";
 import { SessionStateSnapshot } from "./session-state.js";
 
 export class SessionStateManager {
-  constructor(private readonly activityRegistry: ActivityRegistry) {}
+  constructor(
+    private readonly activityRegistry: ActivityRegistry,
+    private readonly quizStore: QuizStore,
+  ) {}
 
   ensureActivityRegistered(
     activityId: string,
@@ -23,6 +27,7 @@ export class SessionStateManager {
   createSessionStateSnapshot(): SessionStateSnapshot {
     return {
       activities: this.activityRegistry.getAllActivitySnapshots(),
+      quizActivities: this.quizStore.getAllAggregateSnapshots(),
       serverTime: Date.now(),
     };
   }

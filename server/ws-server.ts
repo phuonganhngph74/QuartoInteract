@@ -33,8 +33,12 @@ interface WebSocketRuntimeConfig {
   teacherPassword: string;
 }
 
-const quizService = new QuizService(new QuizStore());
-const sessionStateManager = new SessionStateManager(new ActivityRegistry());
+const quizStore = new QuizStore();
+const quizService = new QuizService(quizStore);
+const sessionStateManager = new SessionStateManager(
+  new ActivityRegistry(),
+  quizStore,
+);
 
 export function createApplicationWebSocketServer(
   httpServer: HttpServer,
@@ -153,11 +157,14 @@ function handleInitialConnectMessage(
     },
   };
 
+  const sessionStateSnapshot = sessionStateManager.createSessionStateSnapshot();
+
   const initialStateSyncMessage: StateSyncMessage = {
     type: "state_sync",
     payload: {
-      activities: [],
-      serverTime: Date.now(),
+      activities: sessionStateSnapshot.activities,
+      quizActivities: sessionStateSnapshot.quizActivities,
+      serverTime: sessionStateSnapshot.serverTime,
     },
   };
 

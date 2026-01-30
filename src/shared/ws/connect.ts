@@ -21,6 +21,13 @@ export interface ActivityStateSummary {
   };
 }
 
+export interface QuizActivityStateSummary {
+  activityId: string;
+  totalSubmissions: number;
+  distribution: Record<string, number>;
+  updatedAt: number;
+}
+
 export interface ConnectAckMessage {
   type: "connect_ack";
   payload: {
@@ -41,6 +48,7 @@ export interface StateSyncMessage {
   type: "state_sync";
   payload: {
     activities: ActivityStateSummary[];
+    quizActivities: QuizActivityStateSummary[];
     serverTime: number;
   };
 }

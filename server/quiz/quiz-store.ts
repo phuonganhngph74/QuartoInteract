@@ -10,9 +10,13 @@ type ConnectionAnswerMap = Map<string, string>;
 export class QuizStore {
   private readonly answerByActivityId = new Map<string, ConnectionAnswerMap>();
 
-  submitAnswer(activityId: string, connectionId: string, answer: string): QuizAggregateSnapshot {
-    const connectionAnswers = this.answerByActivityId.get(activityId) ?? new Map<string, string>();
-
+  submitAnswer(
+    activityId: string,
+    connectionId: string,
+    answer: string,
+  ): QuizAggregateSnapshot {
+    const connectionAnswers =
+      this.answerByActivityId.get(activityId) ?? new Map<string, string>();
     connectionAnswers.set(connectionId, answer);
     this.answerByActivityId.set(activityId, connectionAnswers);
 
@@ -20,7 +24,8 @@ export class QuizStore {
   }
 
   getAggregateSnapshot(activityId: string): QuizAggregateSnapshot {
-    const connectionAnswers = this.answerByActivityId.get(activityId) ?? new Map<string, string>();
+    const connectionAnswers =
+      this.answerByActivityId.get(activityId) ?? new Map<string, string>();
     const distribution: Record<string, number> = {};
 
     for (const submittedAnswer of connectionAnswers.values()) {
@@ -32,8 +37,12 @@ export class QuizStore {
       totalSubmissions: connectionAnswers.size,
       distribution,
       updatedAt: Date.now(),
-    }
+    };
   }
 
-
+  getAllAggregateSnapshots(): QuizAggregateSnapshot[] {
+    return Array.from(this.answerByActivityId.keys())
+      .map((activityId) => this.getAggregateSnapshot(activityId))
+      .sort((left, right) => left.activityId.localeCompare(right.activityId));
+  }
 }

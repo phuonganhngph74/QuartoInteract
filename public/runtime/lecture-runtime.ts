@@ -1,4 +1,5 @@
 import {
+  ActivityStateSummary,
   ConnectAckMessage,
   ConnectErrorMessage,
   StateSyncMessage,
@@ -116,7 +117,26 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     applyQuizRevealState(message.payload.activityId, message.payload.revealed);
     return;
   }
+
+  if (message.type === "state_sync") {
+    applyRevealStateFromSessionSnapshot(message.payload.activities);
+  }
   return;
+}
+
+function applyRevealStateFromSessionSnapshot(
+  activitiesSummaries: ActivityStateSummary[],
+) {
+  for (const activitySummary of activitiesSummaries) {
+    if (activitySummary.type !== "quiz") {
+      continue;
+    }
+
+    applyQuizRevealState(
+      activitySummary.activityId,
+      activitySummary.revealState.revealed,
+    );
+  }
 }
 
 function attachConnectionBadge() {
