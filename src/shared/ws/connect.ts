@@ -1,3 +1,5 @@
+import { PollAggregateMessage } from "./index.js";
+
 export type UserRole = "student" | "teacher";
 export type ActivityType = "quiz" | "poll" | "code";
 
@@ -49,6 +51,7 @@ export interface StateSyncMessage {
   payload: {
     activities: ActivityStateSummary[];
     quizActivities: QuizActivityStateSummary[];
+    pollActivities: PollAggregateMessage[];
     serverTime: number;
   };
 }
