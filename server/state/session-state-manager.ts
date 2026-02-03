@@ -1,3 +1,4 @@
+import { PollStore } from "../poll/poll-store.js";
 import { QuizStore } from "../quiz/quiz-store.js";
 import { ActivityRegistry } from "./activity-registry.js";
 import { ActivityStateSnapshot, ActivityType } from "./activity-types.js";
@@ -7,6 +8,7 @@ export class SessionStateManager {
   constructor(
     private readonly activityRegistry: ActivityRegistry,
     private readonly quizStore: QuizStore,
+    private readonly pollStore: PollStore,
   ) {}
 
   ensureActivityRegistered(
@@ -28,6 +30,7 @@ export class SessionStateManager {
     return {
       activities: this.activityRegistry.getAllActivitySnapshots(),
       quizActivities: this.quizStore.getAllAggregateSnapshots(),
+      pollActivities: this.pollStore.getAllAggregateSnapshots(),
       serverTime: Date.now(),
     };
   }

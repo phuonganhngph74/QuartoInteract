@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
-import { WebSocketServer, type WebSocket } from "ws";
+import { WebSocketServer, type WebSocket, type RawData } from "ws";
 
 import { QuizService } from "./quiz/quiz-service.js";
 import { QuizStore } from "./quiz/quiz-store.js";
@@ -22,6 +22,13 @@ import {
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
+import { PollStore } from "./poll/poll-store.js";
+import { PollService } from "./poll/poll-service.js";
+import {
+  isPollAnswerMessage,
+  type PollAggregateMessage,
+  type PollSubmissionAckMessage,
+} from "../src/shared/ws/poll.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -34,10 +41,15 @@ interface WebSocketRuntimeConfig {
 }
 
 const quizStore = new QuizStore();
+const pollStore = new PollStore();
+
 const quizService = new QuizService(quizStore);
+const pollService = new PollService(pollStore);
+
 const sessionStateManager = new SessionStateManager(
   new ActivityRegistry(),
   quizStore,
+  pollStore,
 );
 
 export function createApplicationWebSocketServer(
@@ -51,8 +63,8 @@ export function createApplicationWebSocketServer(
 
   const connectionContexts = new Map<WebSocket, ConnectionContext>();
 
-  webSocketServer.on("connection", (socket) => {
-    socket.on("message", (rawMessage) => {
+  webSocketServer.on("connection", (socket: WebSocket) => {
+    socket.on("message", (rawMessage: RawData) => {
       const parsedMessage = tryParseJson(rawMessage.toString());
       const existingContext = connectionContexts.get(socket);
 
@@ -76,6 +88,18 @@ export function createApplicationWebSocketServer(
         );
         return;
       }
+
+      if (isPollAnswerMessage(parsedMessage)) {
+        handlePollAnswerMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.answer,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
 
       if (isQuizRevealUpdateMessage(parsedMessage)) {
         handleQuizRevealUpdateMessage(
@@ -164,6 +188,7 @@ function handleInitialConnectMessage(
     payload: {
       activities: sessionStateSnapshot.activities,
       quizActivities: sessionStateSnapshot.quizActivities,
+      pollActivities: sessionStateSnapshot.pollActivities,
       serverTime: sessionStateSnapshot.serverTime,
     },
   };
@@ -238,6 +263,38 @@ function handleQuizRevealUpdateMessage(
   broadcastToAll(connectionContexts, quizRevealStateMessage);
 }
 
+function handlePollAnswerMessage(
+  socket: WebSocket,
+  activityId: string,
+  answer: string,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "student") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only students may submit poll answers.",
+      },
+    });
+    return;
+  }
+
+  sessionStateManager.ensureActivityRegistered(activityId, "poll");
+
+  const pollSubmissionResult = pollService.submitAnswer(
+    activityId,
+    connectionContext.connectionId,
+    answer,
+  );
+
+  sendMessage(socket, pollSubmissionResult.submissionAckMessage);
+  broadcastToTeachers(
+    connectionContexts,
+    pollSubmissionResult.pollAggregateMessage,
+  );
+}
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -254,14 +311,16 @@ function sendMessage(
     | StateSyncMessage
     | QuizSubmissionAckMessage
     | QuizAggregateMessage
-    | QuizRevealStateMessage,
+    | QuizRevealStateMessage
+    | PollSubmissionAckMessage
+    | PollAggregateMessage,
 ) {
   socket.send(JSON.stringify(message));
 }
 
 function broadcastToTeachers(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizAggregateMessage,
+  message: QuizAggregateMessage | PollAggregateMessage,
 ) {
   for (const [socket, context] of connectionContexts.entries()) {
     if (context.role !== "teacher") {
