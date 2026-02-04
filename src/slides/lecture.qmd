@@ -34,3 +34,32 @@
     <p><strong>Explanation:</strong> A variable declared inside the loop is only in scope within that block, so accessing it afterwards causes a compilation error.</p>
   </div>
 </div>
+
+## Confidence Poll
+
+<div class="qi-poll" data-activity-id="poll_confidence_01">
+  <p><strong>How confident do you currently feel about variable scope in Java?</strong></p>
+
+  <label class="qi-poll-option">
+    <input type="radio" name="poll_confidence_01" value="A" />
+    A) Very confident
+  </label><br />
+
+  <label class="qi-poll-option">
+    <input type="radio" name="poll_confidence_01" value="B" />
+    B) Somewhat confident
+  </label><br />
+
+  <label class="qi-poll-option">
+    <input type="radio" name="poll_confidence_01" value="C" />
+    C) Unsure
+  </label><br />
+
+  <label class="qi-poll-option">
+    <input type="radio" name="poll_confidence_01" value="D" />
+    D) Very confused
+  </label><br /><br />
+
+  <button type="button" data-poll-submit>Submit response</button>
+  <p data-poll-status>No response submitted yet.</p>
+</div>
