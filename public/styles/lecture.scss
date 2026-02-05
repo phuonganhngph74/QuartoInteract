@@ -118,3 +118,33 @@
   background: #eff6ff;
   border: 1px solid #93c5fd;
 }
+
+.qi-poll {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--qi-border);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.qi-poll p {
+  margin-top: 0;
+}
+
+.qi-poll button {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--qi-accent);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qi-poll-option {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+}

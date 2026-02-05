@@ -3,11 +3,16 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
+import { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 
 import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
+import {
+  renderLatestPollAggregate,
+  renderPollAggregateSummaryList,
+} from "./teacher/poll-aggregate-view.js";
 import { renderLatestQuizAggregate, renderQuizAggregatesSummaryList } from "./teacher/quiz-aggregate-view.js";
 import { registerQuizRevealControls, renderQuizRevealState } from "./teacher/quiz-reveal-controls.js";
 
@@ -16,7 +21,8 @@ type TeacherServerMessage =
   | ConnectErrorMessage
   | StateSyncMessage
   | QuizAggregateMessage
-  | QuizRevealStateMessage;
+  | QuizRevealStateMessage
+  | PollAggregateMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -43,6 +49,7 @@ const quizHideButtonElement =
 const quizRevealStateOutputElement =
   document.querySelector<HTMLElement>("#quiz-reveal-state-output");
 
+const pollAggregateOutputElement = document.querySelector<HTMLElement>("#poll-aggregate-output");
 
 if (
   !teacherLoginForm ||
@@ -54,7 +61,8 @@ if (
   !quizRevealActivityIdInputElement ||
   !quizRevealButtonElement ||
   !quizHideButtonElement ||
-  !quizRevealStateOutputElement
+  !quizRevealStateOutputElement ||
+  !pollAggregateOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -69,7 +77,7 @@ const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
 const quizRevealButtonElementNode = quizRevealButtonElement;
 const quizHideButtonElementNode = quizHideButtonElement;
 const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
-
+const pollAggregateOutputElementNode = pollAggregateOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -187,11 +195,21 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       quizAggregateOutputElementNode,
       message.payload.quizActivities ?? [],
     );
+    renderPollAggregateSummaryList(
+      pollAggregateOutputElementNode,
+      message.payload.pollActivities ?? [],
+    );
     return;
   }
 
   if (message.type === "quiz_aggregate") {
     renderLatestQuizAggregate(quizAggregateOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "poll_aggregate") {
+    renderLatestPollAggregate(pollAggregateOutputElementNode, message);
+    return;
   }
 
   if (message.type === "quiz_reveal_state") {

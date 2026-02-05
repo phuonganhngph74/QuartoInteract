@@ -4,10 +4,13 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
+import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { registerPollControler } from "./poll/poll-controller.js";
+import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
@@ -17,6 +20,7 @@ type StudentServerMessage =
   | ConnectErrorMessage
   | QuizSubmissionAckMessage
   | QuizRevealStateMessage
+  | PollSubmissionAckMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -27,6 +31,9 @@ function initializeLectureRuntime() {
   attachConnectionBadge();
   connectStudentSocket();
   registerQuizController({
+    getSocket: () => studentSocket,
+  });
+  registerPollControler({
     getSocket: () => studentSocket,
   });
 }
@@ -111,6 +118,21 @@ function handleStudentServerMessage(message: StudentServerMessage) {
         `Submitted answer: ${message.payload.answer}`,
       );
     }
+    return;
+  }
+
+  if (message.type === "poll_submission_ack") {
+    const matchingPollBinding = findPollBindings().find(
+      (binding) => binding.activityId === message.payload.activityId,
+    );
+
+    if (matchingPollBinding) {
+      updatePollStatus(
+        matchingPollBinding,
+        `Submitted answer: ${message.payload.answer}`,
+      );
+    }
+    return;
   }
 
   if (message.type === "quiz_reveal_state") {
