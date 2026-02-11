@@ -1,0 +1,75 @@
+export interface CodeEditorBinding {
+  activityId: string;
+  rootElement: HTMLElement;
+  editorHostElement: HTMLElement;
+  runButtonElement: HTMLButtonElement;
+  submitButtonElement: HTMLButtonElement;
+  statusElement: HTMLElement | null;
+  outputElement: HTMLElement | null;
+  starterCode: string;
+}
+
+export function findCodeEditorBindings(): CodeEditorBinding[] {
+  const codeEditorRootElements =
+    document.querySelectorAll<HTMLElement>(".qi-code-editor");
+  const bindings: CodeEditorBinding[] = [];
+
+  for (const codeEditorRootElement of codeEditorRootElements) {
+    const activityId = codeEditorRootElement.dataset.activityId;
+    const editorHostElement = codeEditorRootElement.querySelector<HTMLElement>(
+      "[data-code-editor-host]",
+    );
+    const runButtonElement =
+      codeEditorRootElement.querySelector<HTMLButtonElement>("[data-code-run]");
+    const submitButtonElement =
+      codeEditorRootElement.querySelector<HTMLButtonElement>(
+        "[data-code-submit]",
+      );
+    const statusElement =
+      codeEditorRootElement.querySelector<HTMLElement>("[data-code-status]");
+    const outputElement =
+      codeEditorRootElement.querySelector<HTMLElement>("[data-code-output]");
+    const starterCode = codeEditorRootElement.dataset.starterCode ?? "";
+
+    if (
+      !activityId ||
+      !editorHostElement ||
+      !runButtonElement ||
+      !submitButtonElement
+    ) {
+      continue;
+    }
+
+    bindings.push({
+      activityId,
+      rootElement: codeEditorRootElement,
+      editorHostElement,
+      runButtonElement,
+      submitButtonElement,
+      statusElement,
+      outputElement,
+      starterCode,
+    });
+  }
+  return bindings;
+}
+
+export function updateCodeEditorStatus(
+  binding: CodeEditorBinding,
+  message: string,
+) {
+  if (!binding.statusElement) {
+    return;
+  }
+  binding.statusElement.textContent = message;
+}
+
+export function updateCodeEditorOutput(
+  binding: CodeEditorBinding,
+  message: string,
+) {
+  if (!binding.outputElement) {
+    return;
+  }
+  binding.outputElement.textContent = message;
+}
