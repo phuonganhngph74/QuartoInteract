@@ -1,3 +1,4 @@
+import { CodeResultMessage, CodeSubmissionAckMessage } from "../../src/shared/ws/code-editor.js";
 import {
   ActivityStateSummary,
   ConnectAckMessage,
@@ -9,6 +10,9 @@ import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { handleCodeResultMessage, registerCodeEditorController } from "./code-editor/code-editor-controler.js";
+import { findCodeEditorBindings, updateCodeEditorStatus } from "./code-editor/code-editor-dom.js";
+import { TextareaEditorAdapterFactory } from "./code-editor/textarea-adapter.js";
 import { registerPollControler } from "./poll/poll-controller.js";
 import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
@@ -21,6 +25,8 @@ type StudentServerMessage =
   | QuizSubmissionAckMessage
   | QuizRevealStateMessage
   | PollSubmissionAckMessage
+  | CodeResultMessage
+  | CodeSubmissionAckMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -30,11 +36,18 @@ initializeLectureRuntime();
 function initializeLectureRuntime() {
   attachConnectionBadge();
   connectStudentSocket();
+
   registerQuizController({
     getSocket: () => studentSocket,
   });
+
   registerPollControler({
     getSocket: () => studentSocket,
+  });
+
+  registerCodeEditorController({
+    getSocket: () => studentSocket,
+    editorAdapterFactory: new TextareaEditorAdapterFactory(),
   });
 }
 
@@ -133,6 +146,18 @@ function handleStudentServerMessage(message: StudentServerMessage) {
       );
     }
     return;
+  }
+
+  if (message.type === "code_submission_ack") {
+    const matchingCodeBinding = findCodeEditorBindings().find((binding) => binding.activityId === message.payload.activityId);
+    if (matchingCodeBinding) {
+      updateCodeEditorStatus(matchingCodeBinding, "Code submitted to the teacher");
+    }
+    return;
+  }
+
+  if (message.type === "code_result") {
+    handleCodeResultMessage(message);
   }
 
   if (message.type === "quiz_reveal_state") {
