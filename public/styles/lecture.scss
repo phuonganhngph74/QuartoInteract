@@ -61,7 +61,6 @@
   color: var(--qi-accent);
 }
 
-
 .qi-connection-badge {
   position: fixed;
   top: 18px;
@@ -98,7 +97,9 @@
   margin-bottom: 0.4rem;
   padding: 0.25rem 0.5rem;
   border-radius: 10px;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .qi-quiz-option-revealed-correct {
@@ -147,4 +148,64 @@
 .qi-poll-option {
   display: inline-block;
   margin-bottom: 0.35rem;
+}
+
+.qi-code-editor {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.35rem 1.25rem;
+  border: 1px solid #d7deea;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
+}
+
+.qi-code-editor-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.qi-code-editor-actions button {
+  padding: 0.6rem 0.95rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+}
+
+.qi-code-editor-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px;
+  border: 1px solid var(--qi-border);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+[data-code-status] {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+[data-code-output] {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
