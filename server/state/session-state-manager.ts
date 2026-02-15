@@ -1,3 +1,4 @@
+import { CodeSubmissionStore } from "../code-editor/code-submission-store.js";
 import { PollStore } from "../poll/poll-store.js";
 import { QuizStore } from "../quiz/quiz-store.js";
 import { ActivityRegistry } from "./activity-registry.js";
@@ -9,6 +10,7 @@ export class SessionStateManager {
     private readonly activityRegistry: ActivityRegistry,
     private readonly quizStore: QuizStore,
     private readonly pollStore: PollStore,
+    private readonly codeSubmissionStore: CodeSubmissionStore,
   ) {}
 
   ensureActivityRegistered(
@@ -31,6 +33,7 @@ export class SessionStateManager {
       activities: this.activityRegistry.getAllActivitySnapshots(),
       quizActivities: this.quizStore.getAllAggregateSnapshots(),
       pollActivities: this.pollStore.getAllAggregateSnapshots(),
+      codeActivities: this.codeSubmissionStore.getAllSubmissionSummaries(),
       serverTime: Date.now(),
     };
   }

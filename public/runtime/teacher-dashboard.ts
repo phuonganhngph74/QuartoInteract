@@ -1,3 +1,4 @@
+import { CodeSubmissionUpdateMessage } from "../../src/shared/ws/code-editor.js";
 import {
   ConnectAckMessage,
   ConnectErrorMessage,
@@ -9,12 +10,19 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
+import { renderCodeSubmissionSummaryList, renderLatestCodeSubmissionUpdate } from "./teacher/code-submission-view.js";
 import {
   renderLatestPollAggregate,
   renderPollAggregateSummaryList,
 } from "./teacher/poll-aggregate-view.js";
-import { renderLatestQuizAggregate, renderQuizAggregatesSummaryList } from "./teacher/quiz-aggregate-view.js";
-import { registerQuizRevealControls, renderQuizRevealState } from "./teacher/quiz-reveal-controls.js";
+import {
+  renderLatestQuizAggregate,
+  renderQuizAggregatesSummaryList,
+} from "./teacher/quiz-aggregate-view.js";
+import {
+  registerQuizRevealControls,
+  renderQuizRevealState,
+} from "./teacher/quiz-reveal-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -22,7 +30,8 @@ type TeacherServerMessage =
   | StateSyncMessage
   | QuizAggregateMessage
   | QuizRevealStateMessage
-  | PollAggregateMessage;
+  | PollAggregateMessage
+  | CodeSubmissionUpdateMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -42,14 +51,22 @@ const quizAggregateOutputElement = document.querySelector<HTMLElement>(
 );
 const quizRevealActivityIdInputElement =
   document.querySelector<HTMLInputElement>("#quiz-reveal-activity-id");
-const quizRevealButtonElement =
-  document.querySelector<HTMLButtonElement>("#quiz-reveal-button");
+const quizRevealButtonElement = document.querySelector<HTMLButtonElement>(
+  "#quiz-reveal-button",
+);
 const quizHideButtonElement =
   document.querySelector<HTMLButtonElement>("#quiz-hide-button");
-const quizRevealStateOutputElement =
-  document.querySelector<HTMLElement>("#quiz-reveal-state-output");
+const quizRevealStateOutputElement = document.querySelector<HTMLElement>(
+  "#quiz-reveal-state-output",
+);
 
-const pollAggregateOutputElement = document.querySelector<HTMLElement>("#poll-aggregate-output");
+const pollAggregateOutputElement = document.querySelector<HTMLElement>(
+  "#poll-aggregate-output",
+);
+
+const codeSubmissionOutputElement = document.querySelector<HTMLElement>(
+  "#code-submission-output",
+);
 
 if (
   !teacherLoginForm ||
@@ -62,7 +79,8 @@ if (
   !quizRevealButtonElement ||
   !quizHideButtonElement ||
   !quizRevealStateOutputElement ||
-  !pollAggregateOutputElement
+  !pollAggregateOutputElement ||
+  !codeSubmissionOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -78,6 +96,7 @@ const quizRevealButtonElementNode = quizRevealButtonElement;
 const quizHideButtonElementNode = quizHideButtonElement;
 const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
 const pollAggregateOutputElementNode = pollAggregateOutputElement;
+const codeSubmissionOutputElementNode = codeSubmissionOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -87,7 +106,7 @@ registerQuizRevealControls({
   revealButtonElement: quizRevealButtonElementNode,
   hideButtonElement: quizHideButtonElementNode,
   revealStateOutputElement: quizRevealStateOutputElementNode,
-})
+});
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
@@ -191,14 +210,22 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
     appendLogLine(
       `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
     );
+
     renderQuizAggregatesSummaryList(
       quizAggregateOutputElementNode,
       message.payload.quizActivities ?? [],
     );
+
     renderPollAggregateSummaryList(
       pollAggregateOutputElementNode,
       message.payload.pollActivities ?? [],
     );
+
+    renderCodeSubmissionSummaryList(
+      codeSubmissionOutputElementNode,
+      message.payload.codeActivities,
+    );
+
     return;
   }
 
@@ -209,6 +236,11 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "poll_aggregate") {
     renderLatestPollAggregate(pollAggregateOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "code_submission_update") {
+    renderLatestCodeSubmissionUpdate(codeSubmissionOutputElementNode, message);
     return;
   }
 

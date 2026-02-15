@@ -1,3 +1,5 @@
+import { CodeActivityStateSummary } from "./code-editor.js";
+
 export type UserRole = "student" | "teacher";
 export type ActivityType = "quiz" | "poll" | "code";
 
@@ -57,6 +59,7 @@ export interface StateSyncMessage {
     activities: ActivityStateSummary[];
     quizActivities: QuizActivityStateSummary[];
     pollActivities: PollActivityStateSummary[];
+    codeActivities: CodeActivityStateSummary[];
     serverTime: number;
   };
 }

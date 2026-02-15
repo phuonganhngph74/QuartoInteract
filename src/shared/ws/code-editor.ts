@@ -50,6 +50,24 @@ export interface CodeSubmissionAckMessage {
   payload: CodeSubmissionAckPayload;
 }
 
+export interface CodeSubmissionPreview {
+  submittedId: string;
+  submittedAt: number;
+  codePreview: string;
+}
+
+export interface CodeActivityStateSummary {
+  activityId: string;
+  totalSubmissions: number;
+  latestSubmissions: CodeSubmissionPreview[];
+  updatedAt: number;
+}
+
+export interface CodeSubmissionUpdateMessage {
+  type: "code_submission_update";
+  payload: CodeActivityStateSummary;
+}
+
 export function isCodeRunMessage(value: unknown): value is CodeRunMessage {
   if (typeof value !== "object" || value === null) {
     return false;
