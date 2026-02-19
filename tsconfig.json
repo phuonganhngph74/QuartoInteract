@@ -15,8 +15,7 @@
   },
   "include": [
     "server/**/*.ts",
-    "src/**/*.ts",
-    "public/runtime/**/*.ts"
+    "src/**/*.ts"
   ],
   "exclude": [
     "node_modules",

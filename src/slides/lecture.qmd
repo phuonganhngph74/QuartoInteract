@@ -63,3 +63,25 @@
   <button type="button" data-poll-submit>Submit response</button>
   <p data-poll-status>No response submitted yet.</p>
 </div>
+
+## Java Code Exercise
+
+<div
+  class="qi-code-editor"
+  data-activity-id="code_swap_01"
+  data-starter-code="public class Solution {
+  public static int[] swap(int a, int b) {
+    // TODO: implement
+    return new int[] { a, b };
+  }
+}"
+>
+  <p><strong>Task:</strong> Implement a method that returns the two input values in swapped order.</p>
+
+  <div data-code-editor-host></div>
+
+  <div class="qi-code-editor-actions"><button type="button" data-code-run>Run</button><button type="button" data-code-submit>Submit</button></div>
+
+  <p data-code-status>No code action triggered yet.</p>
+  <pre data-code-output>Execution output will appear here.</pre>
+</div>

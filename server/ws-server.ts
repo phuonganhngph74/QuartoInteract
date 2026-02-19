@@ -29,6 +29,16 @@ import {
   type PollAggregateMessage,
   type PollSubmissionAckMessage,
 } from "../src/shared/ws/poll.js";
+import { CodeSubmissionStore } from "./code-editor/code-submission-store.js";
+import { CodeSubmissionService } from "./code-editor/code-submission-service.js";
+import { CodeExecutionService } from "./code-editor/code-execution-service.js";
+import {
+  type CodeResultMessage,
+  type CodeSubmissionAckMessage,
+  type CodeSubmissionUpdateMessage,
+  isCodeRunMessage,
+  isCodeSubmitMessage,
+} from "../src/shared/ws/code-editor.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -42,14 +52,18 @@ interface WebSocketRuntimeConfig {
 
 const quizStore = new QuizStore();
 const pollStore = new PollStore();
+const codeSubmissionStore = new CodeSubmissionStore();
 
 const quizService = new QuizService(quizStore);
 const pollService = new PollService(pollStore);
+const codeSubmissionService = new CodeSubmissionService(codeSubmissionStore);
+const codeExecutionService = new CodeExecutionService();
 
 const sessionStateManager = new SessionStateManager(
   new ActivityRegistry(),
   quizStore,
   pollStore,
+  codeSubmissionStore,
 );
 
 export function createApplicationWebSocketServer(
@@ -64,7 +78,7 @@ export function createApplicationWebSocketServer(
   const connectionContexts = new Map<WebSocket, ConnectionContext>();
 
   webSocketServer.on("connection", (socket: WebSocket) => {
-    socket.on("message", (rawMessage: RawData) => {
+    socket.on("message", async (rawMessage: RawData) => {
       const parsedMessage = tryParseJson(rawMessage.toString());
       const existingContext = connectionContexts.get(socket);
 
@@ -100,6 +114,26 @@ export function createApplicationWebSocketServer(
         return;
       }
 
+      if (isCodeRunMessage(parsedMessage)) {
+        await handleCodeRunMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.code,
+          existingContext,
+        );
+        return;
+      }
+
+      if (isCodeSubmitMessage(parsedMessage)) {
+        handleCodeSubmitMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.code,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
 
       if (isQuizRevealUpdateMessage(parsedMessage)) {
         handleQuizRevealUpdateMessage(
@@ -181,16 +215,9 @@ function handleInitialConnectMessage(
     },
   };
 
-  const sessionStateSnapshot = sessionStateManager.createSessionStateSnapshot();
-
   const initialStateSyncMessage: StateSyncMessage = {
     type: "state_sync",
-    payload: {
-      activities: sessionStateSnapshot.activities,
-      quizActivities: sessionStateSnapshot.quizActivities,
-      pollActivities: sessionStateSnapshot.pollActivities,
-      serverTime: sessionStateSnapshot.serverTime,
-    },
+    payload: sessionStateManager.createSessionStateSnapshot(),
   };
 
   sendMessage(socket, connectAckMessage);
@@ -295,6 +322,62 @@ function handlePollAnswerMessage(
   );
 }
 
+async function handleCodeRunMessage(
+  socket: WebSocket,
+  activityId: string,
+  code: string,
+  connectionContext: ConnectionContext,
+): Promise<void> {
+  if (connectionContext.role !== "student") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only students may run code.",
+      },
+    });
+    return;
+  }
+
+  sessionStateManager.ensureActivityRegistered(activityId, "code");
+
+  const codeResultPayload = await codeExecutionService.runCode(
+    activityId,
+    code,
+  );
+
+  const codeResultMessage: CodeResultMessage = {
+    type: "code_result",
+    payload: codeResultPayload,
+  };
+
+  sendMessage(socket, codeResultMessage);
+}
+
+function handleCodeSubmitMessage(socket: WebSocket, activityId: string, code: string, connectionContext: ConnectionContext, connectionContexts: Map<WebSocket, ConnectionContext>) {
+  if (connectionContext.role !== "student") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only students may submit code.",
+      },
+    });
+    return;
+  }
+
+  sessionStateManager.ensureActivityRegistered(activityId, "code");
+
+  const submissionResult = codeSubmissionService.submitCode(
+    activityId,
+    connectionContext.connectionId,
+    code,
+  );
+  sendMessage(socket, submissionResult.submissionAckMessage);
+  broadcastToTeachers(
+    connectionContexts,
+    submissionResult.submissionUpdateMessage,
+  );
+}
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -313,14 +396,20 @@ function sendMessage(
     | QuizAggregateMessage
     | QuizRevealStateMessage
     | PollSubmissionAckMessage
-    | PollAggregateMessage,
+    | PollAggregateMessage
+    | CodeResultMessage
+    | CodeSubmissionAckMessage
+    | CodeSubmissionUpdateMessage,
 ) {
   socket.send(JSON.stringify(message));
 }
 
 function broadcastToTeachers(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizAggregateMessage | PollAggregateMessage,
+  message:
+    | QuizAggregateMessage
+    | PollAggregateMessage
+    | CodeSubmissionUpdateMessage,
 ) {
   for (const [socket, context] of connectionContexts.entries()) {
     if (context.role !== "teacher") {
