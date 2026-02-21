@@ -209,3 +209,51 @@
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
+.qi-activity-phase-banner {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.qi-activity-phase-banner-inactive {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.qi-activity-phase-banner-think {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.qi-activity-phase-banner-pair {
+  background: #faf5ff;
+  border-color: #d8b4fe;
+  color: #7e22ce;
+}
+
+.qi-activity-phase-banner-share {
+  background: #ecfeff;
+  border-color: #67e8f9;
+  color: #0f766e;
+}
+
+.qi-activity-phase-banner-done {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+.qi-code-editor-actions button:disabled,
+.qi-quiz button:disabled,
+.qi-poll button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -17,8 +17,8 @@ import {
   type ConnectAckMessage,
   type ConnectErrorMessage,
   type StateSyncMessage,
-  type UserRole,
 } from "../src/shared/ws/connect.js";
+import { type UserRole } from "../src/shared/ws/base.js";
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
@@ -39,6 +39,10 @@ import {
   isCodeRunMessage,
   isCodeSubmitMessage,
 } from "../src/shared/ws/code-editor.js";
+import {
+  isPhaseUpdateMessage,
+  type PhaseChangeMessage,
+} from "../src/shared/ws/tps.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -49,6 +53,27 @@ interface ConnectionContext {
 interface WebSocketRuntimeConfig {
   teacherPassword: string;
 }
+
+type OutboundMessage =
+  | ConnectAckMessage
+  | ConnectErrorMessage
+  | StateSyncMessage
+  | QuizSubmissionAckMessage
+  | QuizAggregateMessage
+  | QuizRevealStateMessage
+  | PollSubmissionAckMessage
+  | PollAggregateMessage
+  | CodeResultMessage
+  | CodeSubmissionAckMessage
+  | CodeSubmissionUpdateMessage
+  | PhaseChangeMessage;
+
+type TeacherBroadcastMessage =
+  | QuizAggregateMessage
+  | PollAggregateMessage
+  | CodeSubmissionUpdateMessage;
+
+type BroadcastMessage = QuizRevealStateMessage | PhaseChangeMessage;
 
 const quizStore = new QuizStore();
 const pollStore = new PollStore();
@@ -129,6 +154,18 @@ export function createApplicationWebSocketServer(
           socket,
           parsedMessage.payload.activityId,
           parsedMessage.payload.code,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isPhaseUpdateMessage(parsedMessage)) {
+        handlePhaseUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.activityType,
+          parsedMessage.payload.phase,
           existingContext,
           connectionContexts,
         );
@@ -353,7 +390,13 @@ async function handleCodeRunMessage(
   sendMessage(socket, codeResultMessage);
 }
 
-function handleCodeSubmitMessage(socket: WebSocket, activityId: string, code: string, connectionContext: ConnectionContext, connectionContexts: Map<WebSocket, ConnectionContext>) {
+function handleCodeSubmitMessage(
+  socket: WebSocket,
+  activityId: string,
+  code: string,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -378,6 +421,58 @@ function handleCodeSubmitMessage(socket: WebSocket, activityId: string, code: st
   );
 }
 
+function handlePhaseUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  activityType: "quiz" | "poll" | "code",
+  phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may update activity phases.",
+      },
+    });
+    return;
+  }
+
+  const currentSnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    activityType,
+  );
+
+  if (!isValidPhaseTransition(currentSnapshot.phase, phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Invalid phase transition from ${currentSnapshot.phase} to ${phase}.`,
+      },
+    });
+    return;
+  }
+
+  const updatedActivityState = sessionStateManager.updateActivityPhase(
+    activityId,
+    activityType,
+    phase,
+  );
+
+  const phaseChangeMessage: PhaseChangeMessage = {
+    type: "phase_change",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      activityType: updatedActivityState.type,
+      phase: updatedActivityState.phase,
+      changedAt: updatedActivityState.phaseUpdatedAt ?? Date.now(),
+    },
+  };
+
+  broadcastToAll(connectionContexts, phaseChangeMessage);
+}
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -386,30 +481,31 @@ function tryParseJson(value: string): unknown {
   }
 }
 
-function sendMessage(
-  socket: WebSocket,
-  message:
-    | ConnectAckMessage
-    | ConnectErrorMessage
-    | StateSyncMessage
-    | QuizSubmissionAckMessage
-    | QuizAggregateMessage
-    | QuizRevealStateMessage
-    | PollSubmissionAckMessage
-    | PollAggregateMessage
-    | CodeResultMessage
-    | CodeSubmissionAckMessage
-    | CodeSubmissionUpdateMessage,
-) {
+function sendMessage(socket: WebSocket, message: OutboundMessage) {
   socket.send(JSON.stringify(message));
+}
+
+function isValidPhaseTransition(
+  currentPhase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+  nextPhase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+): boolean {
+  const validTransitions: Record<
+    "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+    Array<"INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE">
+  > = {
+    INACTIVE: ["THINK"],
+    THINK: ["PAIR", "INACTIVE", "DONE"],
+    PAIR: ["SHARE", "THINK", "DONE"],
+    SHARE: ["DONE", "THINK"],
+    DONE: ["THINK"],
+  };
+
+  return validTransitions[currentPhase].includes(nextPhase);
 }
 
 function broadcastToTeachers(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message:
-    | QuizAggregateMessage
-    | PollAggregateMessage
-    | CodeSubmissionUpdateMessage,
+  message: TeacherBroadcastMessage,
 ) {
   for (const [socket, context] of connectionContexts.entries()) {
     if (context.role !== "teacher") {
@@ -422,7 +518,7 @@ function broadcastToTeachers(
 
 function broadcastToAll(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizRevealStateMessage,
+  message: QuizRevealStateMessage | PhaseChangeMessage,
 ) {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);

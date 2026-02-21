@@ -10,7 +10,11 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
-import { renderCodeSubmissionSummaryList, renderLatestCodeSubmissionUpdate } from "./teacher/code-submission-view.js";
+import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
+import {
+  renderCodeSubmissionSummaryList,
+  renderLatestCodeSubmissionUpdate,
+} from "./teacher/code-submission-view.js";
 import {
   renderLatestPollAggregate,
   renderPollAggregateSummaryList,
@@ -23,6 +27,11 @@ import {
   registerQuizRevealControls,
   renderQuizRevealState,
 } from "./teacher/quiz-reveal-controls.js";
+import {
+  registerTpsPhaseControls,
+  renderActivityPhaseSummaryList,
+  renderLatestPhaseChange,
+} from "./teacher/tps-phase-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -31,7 +40,8 @@ type TeacherServerMessage =
   | QuizAggregateMessage
   | QuizRevealStateMessage
   | PollAggregateMessage
-  | CodeSubmissionUpdateMessage;
+  | CodeSubmissionUpdateMessage
+  | PhaseChangeMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -68,6 +78,21 @@ const codeSubmissionOutputElement = document.querySelector<HTMLElement>(
   "#code-submission-output",
 );
 
+const tpsActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#tps-activity-id");
+const tpsActivityTypeSelectElement =
+  document.querySelector<HTMLSelectElement>("#tps-activity-type");
+const tpsThinkButtonElement =
+  document.querySelector<HTMLButtonElement>("#tps-think-button");
+const tpsPairButtonElement =
+  document.querySelector<HTMLButtonElement>("#tps-pair-button");
+const tpsShareButtonElement =
+  document.querySelector<HTMLButtonElement>("#tps-share-button");
+const tpsDoneButtonElement =
+  document.querySelector<HTMLButtonElement>("#tps-done-button");
+const tpsPhaseOutputElement =
+  document.querySelector<HTMLElement>("#tps-phase-output");
+
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
@@ -80,7 +105,14 @@ if (
   !quizHideButtonElement ||
   !quizRevealStateOutputElement ||
   !pollAggregateOutputElement ||
-  !codeSubmissionOutputElement
+  !codeSubmissionOutputElement ||
+  !tpsActivityIdInputElement ||
+  !tpsActivityTypeSelectElement ||
+  !tpsThinkButtonElement ||
+  !tpsPairButtonElement ||
+  !tpsShareButtonElement ||
+  !tpsDoneButtonElement ||
+  !tpsPhaseOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -97,6 +129,13 @@ const quizHideButtonElementNode = quizHideButtonElement;
 const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
 const pollAggregateOutputElementNode = pollAggregateOutputElement;
 const codeSubmissionOutputElementNode = codeSubmissionOutputElement;
+const tpsActivityIdInputElementNode = tpsActivityIdInputElement;
+const tpsActivityTypeSelectElementNode = tpsActivityTypeSelectElement;
+const tpsThinkButtonElementNode = tpsThinkButtonElement;
+const tpsPairButtonElementNode = tpsPairButtonElement;
+const tpsShareButtonElementNode = tpsShareButtonElement;
+const tpsDoneButtonElementNode = tpsDoneButtonElement;
+const tpsPhaseOutputElementNode = tpsPhaseOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -106,6 +145,17 @@ registerQuizRevealControls({
   revealButtonElement: quizRevealButtonElementNode,
   hideButtonElement: quizHideButtonElementNode,
   revealStateOutputElement: quizRevealStateOutputElementNode,
+});
+
+registerTpsPhaseControls({
+  getSocket: () => teacherSocket,
+  activityIdInputElement: tpsActivityIdInputElementNode,
+  activityTypeSelectElement: tpsActivityTypeSelectElementNode,
+  thinkButtonElement: tpsThinkButtonElementNode,
+  pairButtonElement: tpsPairButtonElementNode,
+  shareButtonElement: tpsShareButtonElementNode,
+  doneButtonElement: tpsDoneButtonElementNode,
+  outputElement: tpsPhaseOutputElementNode,
 });
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
@@ -226,6 +276,10 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       message.payload.codeActivities,
     );
 
+    renderActivityPhaseSummaryList(
+      tpsPhaseOutputElementNode,
+      message.payload.activities,
+    );
     return;
   }
 
@@ -241,6 +295,11 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "code_submission_update") {
     renderLatestCodeSubmissionUpdate(codeSubmissionOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "phase_change") {
+    renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
     return;
   }
 

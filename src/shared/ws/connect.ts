@@ -1,7 +1,6 @@
+import type { ActivityType, UserRole } from "./base.js";
 import { CodeActivityStateSummary } from "./code-editor.js";
-
-export type UserRole = "student" | "teacher";
-export type ActivityType = "quiz" | "poll" | "code";
+import { ActivityPhase } from "./tps.js";
 
 export interface ConnectPayload {
   role: UserRole;
@@ -17,6 +16,8 @@ export interface ActivityStateSummary {
   activityId: string;
   type: ActivityType;
   createdAt: number;
+  phase: ActivityPhase;
+  phaseUpdatedAt: number | null;
   revealState: {
     revealed: boolean;
     updatedAt: number | null;

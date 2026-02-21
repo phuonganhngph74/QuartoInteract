@@ -58,7 +58,43 @@
 
       <section class="card">
         <h2>Latest Code Submission Updates</h2>
-        <pre id="code-submission-output">No code submission update received yet.</pre>
+        <pre id="code-submission-output">
+No code submission update received yet.</pre
+        >
+      </section>
+
+      <section class="card">
+        <h2>TPS Phase Controls</h2>
+
+        <div class="field">
+          <label for="tps-activity-id">Activity ID</label>
+          <input
+            id="tps-activity-id"
+            type="text"
+            value="quiz_scope_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="tps-activity-type">Activity Type</label>
+          <select id="tps-activity-type">
+            <option value="quiz">quiz</option>
+            <option value="poll">poll</option>
+            <option value="code">code</option>
+          </select>
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="tps-think-button" type="button">Think</button>
+          <button id="tps-pair-button" type="button">Pair</button>
+          <button id="tps-share-button" type="button">Share</button>
+          <button id="tps-done-button" type="button">Done</button>
+        </div>
+
+        <pre id="tps-phase-output">No activity phases received yet.</pre>
       </section>
 
       <section class="card">

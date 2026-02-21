@@ -1,3 +1,4 @@
+import { ActivityPhase } from "../../src/shared/ws/tps.js";
 import { CodeSubmissionStore } from "../code-editor/code-submission-store.js";
 import { PollStore } from "../poll/poll-store.js";
 import { QuizStore } from "../quiz/quiz-store.js";
@@ -26,6 +27,10 @@ export class SessionStateManager {
     revealed: boolean,
   ): ActivityStateSnapshot {
     return this.activityRegistry.setRevealState(activityId, type, revealed);
+  }
+
+  updateActivityPhase(activityId: string, type: ActivityType, phase: ActivityPhase): ActivityStateSnapshot {
+    return this.activityRegistry.setPhase(activityId, type, phase);
   }
 
   createSessionStateSnapshot(): SessionStateSnapshot {

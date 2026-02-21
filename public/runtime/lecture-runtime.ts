@@ -13,6 +13,7 @@ import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
   handleCodeResultMessage,
   registerCodeEditorController,
@@ -27,6 +28,7 @@ import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
+import { applyActivityPhase } from "./tps/phase-banner.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -36,6 +38,7 @@ type StudentServerMessage =
   | PollSubmissionAckMessage
   | CodeResultMessage
   | CodeSubmissionAckMessage
+  | PhaseChangeMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -179,24 +182,28 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
-  if (message.type === "state_sync") {
-    applyRevealStateFromSessionSnapshot(message.payload.activities);
+  if (message.type === "phase_change") {
+    applyActivityPhase(message.payload.activityId, message.payload.phase);
+    return;
   }
-  return;
+
+  if (message.type === "state_sync") {
+    applyActivityStateFromSessionSnapshot(message.payload.activities);
+  }
 }
 
-function applyRevealStateFromSessionSnapshot(
+function applyActivityStateFromSessionSnapshot(
   activitiesSummaries: ActivityStateSummary[],
 ) {
   for (const activitySummary of activitiesSummaries) {
-    if (activitySummary.type !== "quiz") {
-      continue;
-    }
+    applyActivityPhase(activitySummary.activityId, activitySummary.phase);
 
-    applyQuizRevealState(
-      activitySummary.activityId,
-      activitySummary.revealState.revealed,
-    );
+    if (activitySummary.type === "quiz") {
+      applyQuizRevealState(
+        activitySummary.activityId,
+        activitySummary.revealState.revealed,
+      );
+    }
   }
 }
 
