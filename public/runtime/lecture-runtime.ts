@@ -8,6 +8,7 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
+import { PeerSolutionsMessage } from "../../src/shared/ws/peer.js";
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
@@ -23,6 +24,7 @@ import {
   updateCodeEditorStatus,
 } from "./code-editor/code-editor-dom.js";
 import { CodeMirrorEditorAdapterFactory } from "./code-editor/codemirror-adapter.js";
+import { hidePeerSolutions, renderPeerSolutions } from "./code-editor/peer-solutions-view.js";
 import { registerPollControler } from "./poll/poll-controller.js";
 import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
@@ -38,6 +40,7 @@ type StudentServerMessage =
   | PollSubmissionAckMessage
   | CodeResultMessage
   | CodeSubmissionAckMessage
+  | PeerSolutionsMessage
   | PhaseChangeMessage
   | StateSyncMessage;
 
@@ -47,6 +50,7 @@ initializeLectureRuntime();
 
 function initializeLectureRuntime() {
   attachConnectionBadge();
+  applyDefaultInactiveState();
   connectStudentSocket();
 
   registerQuizController({
@@ -61,6 +65,26 @@ function initializeLectureRuntime() {
     getSocket: () => studentSocket,
     editorAdapterFactory: new CodeMirrorEditorAdapterFactory(),
   });
+}
+
+function applyDefaultInactiveState() {
+  const activityIds = new Set<string>();
+
+  for (const quizBinding of findQuizBindings()) {
+    activityIds.add(quizBinding.activityId);
+  }
+
+  for (const pollBinding of findPollBindings()) {
+    activityIds.add(pollBinding.activityId);
+  }
+
+  for (const codeBinding of findCodeEditorBindings()) {
+    activityIds.add(codeBinding.activityId);
+  }
+
+  for (const activityId of activityIds) {
+    applyActivityPhase(activityId, "INACTIVE");
+  }
 }
 
 function connectStudentSocket() {
@@ -175,6 +199,12 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "code_result") {
     handleCodeResultMessage(message);
+    return;
+  }
+
+  if (message.type === "peer_solutions") {
+    renderPeerSolutions(message);
+    return;
   }
 
   if (message.type === "quiz_reveal_state") {
@@ -184,6 +214,10 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "phase_change") {
     applyActivityPhase(message.payload.activityId, message.payload.phase);
+
+    if (message.payload.activityType === "code" && message.payload.phase !== "PAIR") {
+      hidePeerSolutions(message.payload.activityId);
+    }
     return;
   }
 

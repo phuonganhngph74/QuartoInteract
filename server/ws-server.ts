@@ -43,6 +43,7 @@ import {
   isPhaseUpdateMessage,
   type PhaseChangeMessage,
 } from "../src/shared/ws/tps.js";
+import { PeerSolutionsMessage } from "../src/shared/ws/peer.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -66,7 +67,8 @@ type OutboundMessage =
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | CodeSubmissionUpdateMessage
-  | PhaseChangeMessage;
+  | PhaseChangeMessage
+  | PeerSolutionsMessage;
 
 type TeacherBroadcastMessage =
   | QuizAggregateMessage
@@ -259,6 +261,8 @@ function handleInitialConnectMessage(
 
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
+
+  syncPairPhasePeerSolutions(socket, connectionContext, initialStateSyncMessage.payload.activities);
 }
 
 function handleQuizAnswerMessage(
@@ -419,6 +423,11 @@ function handleCodeSubmitMessage(
     connectionContexts,
     submissionResult.submissionUpdateMessage,
   );
+
+  const currentActivitySnapshot = sessionStateManager.getActivitySnapshot(activityId);
+  if (currentActivitySnapshot?.phase === "PAIR" && currentActivitySnapshot?.type === "code") {
+    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  }
 }
 
 function handlePhaseUpdateMessage(
@@ -471,6 +480,10 @@ function handlePhaseUpdateMessage(
   };
 
   broadcastToAll(connectionContexts, phaseChangeMessage);
+
+  if (activityType === "code" && phase === "PAIR") {
+    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  }
 }
 
 function tryParseJson(value: string): unknown {
@@ -522,5 +535,42 @@ function broadcastToAll(
 ) {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);
+  }
+}
+
+function syncPairPhasePeerSolutions(socket: WebSocket, connectionContext: ConnectionContext, activities: Array<{
+  activityId: string; type: "quiz" | "poll" | "code"; phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE";}>) {
+
+  if (connectionContext.role !== "student") {
+    return;
+  }
+
+  for (const activity of activities) {
+    if (activity.type !== "code" || activity.phase !== "PAIR") {
+      continue;
+    }
+
+    sendMessage(socket, createPeerSolutionsMessage(activity.activityId, connectionContext.connectionId));
+  }
+}
+
+function broadcastPeerSolutionsToStudents(connectionContexts: Map<WebSocket, ConnectionContext>, activityId: string) {
+  for (const [socket, connectionContext] of connectionContexts.entries()) {
+    if (connectionContext.role !== "student") {
+      continue;
+    }
+
+    sendMessage(socket, createPeerSolutionsMessage(activityId, connectionContext.connectionId));
+  }
+}
+
+function createPeerSolutionsMessage(activityId: string, requesterConnectionId: string): PeerSolutionsMessage {
+  return {
+    type: "peer_solutions",
+    payload: {
+      activityId,
+      solutions: codeSubmissionStore.getPeerSolutionPreviews(activityId, requesterConnectionId, 3),
+      generatedAt: Date.now(),
+    },
   }
 }

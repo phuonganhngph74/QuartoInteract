@@ -3,6 +3,8 @@ import {
   CodeSubmissionPreview,
 } from "../../src/shared/ws/code-editor.js";
 
+import type { PeerSolutionPreview } from "../../src/shared/ws/peer.js";
+
 export interface CodeSubmissionRecord {
   activityId: string;
   connectionId: string;
@@ -36,7 +38,7 @@ export class CodeSubmissionStore {
     return submissionRecord;
   }
 
-  getLatestSubmission(activityId: string): CodeSubmissionRecord[] {
+  getLatestSubmissions(activityId: string): CodeSubmissionRecord[] {
     const activitySubmissions =
       this.submissionsByActivityId.get(activityId) ??
       new Map<string, CodeSubmissionRecord>();
@@ -47,10 +49,10 @@ export class CodeSubmissionStore {
   }
 
   getSubmissionSummary(activityId: string): CodeActivityStateSummary {
-    const latestSubmissions = this.getLatestSubmission(activityId);
+    const latestSubmissions = this.getLatestSubmissions(activityId);
     const previewItems = latestSubmissions
       .slice(0, 5)
-      .map((submissionRecord) => this.createPreview(submissionRecord));
+      .map((submissionRecord) => this.createTeacherPreview(submissionRecord));
 
     return {
       activityId,
@@ -68,17 +70,44 @@ export class CodeSubmissionStore {
       );
   }
 
-  private createPreview(
+  getPeerSolutionPreviews(
+    activityId: string,
+    excludeConnectionId: string,
+    limit = 3,
+  ): PeerSolutionPreview[] {
+    const latestSubmissions = this.getLatestSubmissions(activityId)
+      .filter(
+        (submissionRecord) =>
+          submissionRecord.connectionId !== excludeConnectionId,
+      )
+      .slice(0, limit);
+    return latestSubmissions.map((submissionRecord, index) => ({
+      label: `Peer Solution ${index + 1}`,
+      submittedAt: submissionRecord.submittedAt,
+      codePreview: this.createCodePreview(submissionRecord.code, 8, 320),
+    }));
+  }
+
+  private createTeacherPreview(
     submissionRecord: CodeSubmissionRecord,
   ): CodeSubmissionPreview {
-    const normalizedCode = submissionRecord.code.trim();
-    const firstLines = normalizedCode.split("\n").slice(0, 4).join("\n");
-    const codePreview =
-      firstLines.length > 220 ? `${firstLines.slice(0, 220)}...` : firstLines;
     return {
       submittedId: submissionRecord.connectionId,
       submittedAt: submissionRecord.submittedAt,
-      codePreview,
+      codePreview: this.createCodePreview(submissionRecord.code, 4, 220),
     };
+  }
+
+  private createCodePreview(
+    code: string,
+    maxLines: number,
+    maxLength: number,
+  ): string {
+    const normalizedCode = code.trim();
+    const firstLines = normalizedCode.split("\n").slice(0, maxLines).join("\n");
+
+    return firstLines.length > maxLength
+      ? `${firstLines.slice(0, maxLength)}...`
+      : firstLines;
   }
 }

@@ -96,6 +96,15 @@ export class ActivityRegistry {
     return this.toSnapshot(existingEntry);
   }
 
+  getActivitySnapshot(activityId: string): ActivityStateSnapshot | null {
+    const existingEntry = this.entriesByActivityId.get(activityId);
+    if (!existingEntry) {
+      return null;
+    }
+    
+    return this.toSnapshot(existingEntry);
+  }
+
   getAllActivitySnapshots(): ActivityStateSnapshot[] {
     return Array.from(this.entriesByActivityId.values())
       .map((entry) => this.toSnapshot(entry))

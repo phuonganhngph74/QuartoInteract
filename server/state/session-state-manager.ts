@@ -21,6 +21,10 @@ export class SessionStateManager {
     return this.activityRegistry.ensureActivity(activityId, type);
   }
 
+  getActivitySnapshot(activityId: string): ActivityStateSnapshot | null {
+    return this.activityRegistry.getActivitySnapshot(activityId);
+  }
+
   updateActivityRevealState(
     activityId: string,
     type: ActivityType,

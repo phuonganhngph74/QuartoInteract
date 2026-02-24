@@ -257,3 +257,28 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+[data-peer-solutions] {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #faf5ff;
+  border: 1px solid #d8b4fe;
+}
+
+[data-peer-solutions] p {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+[data-peer-solutions-output] {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #1e1b4b;
+  color: #e9d5ff;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
