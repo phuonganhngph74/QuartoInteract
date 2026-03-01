@@ -98,6 +98,44 @@ No code submission update received yet.</pre
       </section>
 
       <section class="card">
+        <h2>Timer Controls</h2>
+
+        <div class="field">
+          <label for="timer-activity-id">Activity ID</label>
+          <input
+            id="timer-activity-id"
+            type="text"
+            value="code_swap_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="timer-activity-type">Activity Type</label>
+          <select id="timer-activity-type">
+            <option value="quiz">quiz</option>
+            <option value="poll">poll</option>
+            <option value="code">code</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="timer-duration-seconds">Duration (seconds)</label>
+          <input id="timer-duration-seconds" type="number" min="1" value="90" />
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="timer-start-button" type="button">Start</button>
+          <button id="timer-stop-button" type="button">Stop</button>
+          <button id="timer-clear-button" type="button">Clear</button>
+        </div>
+
+        <pre id="timer-output">No activity timers received yet.</pre>
+      </section>
+
+      <section class="card">
         <h2>Quiz Reveal Controls</h2>
 
         <div class="field">

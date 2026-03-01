@@ -62,6 +62,6 @@ export function isActivityPhase(value: unknown): value is ActivityPhase {
   );
 }
 
-function isActivityType(value: unknown): value is ActivityType {
+export function isActivityType(value: unknown): value is ActivityType {
   return value === "quiz" || value === "poll" || value === "code";
 }

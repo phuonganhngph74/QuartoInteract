@@ -1,5 +1,6 @@
 import type { ActivityType, UserRole } from "./base.js";
 import { CodeActivityStateSummary } from "./code-editor.js";
+import { ActivityTimerStatePayload } from "./timer.js";
 import { ActivityPhase } from "./tps.js";
 
 export interface ConnectPayload {
@@ -18,6 +19,7 @@ export interface ActivityStateSummary {
   createdAt: number;
   phase: ActivityPhase;
   phaseUpdatedAt: number | null;
+  timer: ActivityTimerStatePayload;
   revealState: {
     revealed: boolean;
     updatedAt: number | null;

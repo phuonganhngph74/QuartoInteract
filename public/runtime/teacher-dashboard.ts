@@ -10,6 +10,7 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
+import { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
   renderCodeSubmissionSummaryList,
@@ -32,6 +33,11 @@ import {
   renderActivityPhaseSummaryList,
   renderLatestPhaseChange,
 } from "./teacher/tps-phase-controls.js";
+import {
+  registerTpsTimerControls,
+  renderActivityTimerSummaryList,
+  renderLatestTimerState,
+} from "./teacher/tps-timer-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -41,6 +47,7 @@ type TeacherServerMessage =
   | QuizRevealStateMessage
   | PollAggregateMessage
   | CodeSubmissionUpdateMessage
+  | TimerStateMessage
   | PhaseChangeMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
@@ -93,6 +100,23 @@ const tpsDoneButtonElement =
 const tpsPhaseOutputElement =
   document.querySelector<HTMLElement>("#tps-phase-output");
 
+const timerActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#timer-activity-id");
+const timerActivityTypeSelectElement =
+  document.querySelector<HTMLSelectElement>("#timer-activity-type");
+const timerDurationInputElement = document.querySelector<HTMLInputElement>(
+  "#timer-duration-seconds",
+);
+const timerStartButtonElement = document.querySelector<HTMLButtonElement>(
+  "#timer-start-button",
+);
+const timerStopButtonElement =
+  document.querySelector<HTMLButtonElement>("#timer-stop-button");
+const timerClearButtonElement = document.querySelector<HTMLButtonElement>(
+  "#timer-clear-button",
+);
+const timerOutputElement = document.querySelector<HTMLElement>("#timer-output");
+
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
@@ -112,7 +136,14 @@ if (
   !tpsPairButtonElement ||
   !tpsShareButtonElement ||
   !tpsDoneButtonElement ||
-  !tpsPhaseOutputElement
+  !tpsPhaseOutputElement ||
+  !timerActivityIdInputElement ||
+  !timerActivityTypeSelectElement ||
+  !timerDurationInputElement ||
+  !timerStartButtonElement ||
+  !timerStopButtonElement ||
+  !timerClearButtonElement ||
+  !timerOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -136,6 +167,13 @@ const tpsPairButtonElementNode = tpsPairButtonElement;
 const tpsShareButtonElementNode = tpsShareButtonElement;
 const tpsDoneButtonElementNode = tpsDoneButtonElement;
 const tpsPhaseOutputElementNode = tpsPhaseOutputElement;
+const timerActivityIdInputElementNode = timerActivityIdInputElement;
+const timerActivityTypeSelectElementNode = timerActivityTypeSelectElement;
+const timerDurationInputElementNode = timerDurationInputElement;
+const timerStartButtonElementNode = timerStartButtonElement;
+const timerStopButtonElementNode = timerStopButtonElement;
+const timerClearButtonElementNode = timerClearButtonElement;
+const timerOutputElementNode = timerOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -156,6 +194,17 @@ registerTpsPhaseControls({
   shareButtonElement: tpsShareButtonElementNode,
   doneButtonElement: tpsDoneButtonElementNode,
   outputElement: tpsPhaseOutputElementNode,
+});
+
+registerTpsTimerControls({
+  getSocket: () => teacherSocket,
+  activityIdInputElement: timerActivityIdInputElementNode,
+  activityTypeSelectElement: timerActivityTypeSelectElementNode,
+  durationInputElement: timerDurationInputElementNode,
+  startButtonElement: timerStartButtonElementNode,
+  stopButtonElement: timerStopButtonElementNode,
+  clearButtonElement: timerClearButtonElementNode,
+  outputElement: timerOutputElementNode,
 });
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
@@ -280,6 +329,12 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       tpsPhaseOutputElementNode,
       message.payload.activities,
     );
+
+    renderActivityTimerSummaryList(
+      timerOutputElementNode,
+      message.payload.activities,
+    );
+
     return;
   }
 
@@ -300,6 +355,11 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "phase_change") {
     renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "timer_state") {
+    renderLatestTimerState(timerOutputElementNode, message);
     return;
   }
 

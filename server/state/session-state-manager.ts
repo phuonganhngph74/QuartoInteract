@@ -1,3 +1,4 @@
+import { TimerAction } from "../../src/shared/ws/timer.js";
 import { ActivityPhase } from "../../src/shared/ws/tps.js";
 import { CodeSubmissionStore } from "../code-editor/code-submission-store.js";
 import { PollStore } from "../poll/poll-store.js";
@@ -35,6 +36,10 @@ export class SessionStateManager {
 
   updateActivityPhase(activityId: string, type: ActivityType, phase: ActivityPhase): ActivityStateSnapshot {
     return this.activityRegistry.setPhase(activityId, type, phase);
+  }
+
+  updateActivityTimer(activityId: string, type: ActivityType, action: TimerAction, durationMs?: number): ActivityStateSnapshot {
+    return this.activityRegistry.updateTimer(activityId, type, action, durationMs);
   }
 
   createSessionStateSnapshot(): SessionStateSnapshot {

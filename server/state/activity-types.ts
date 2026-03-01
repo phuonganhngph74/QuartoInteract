@@ -1,3 +1,4 @@
+import { ActivityTimerStatePayload } from "../../src/shared/ws/timer.js";
 import { ActivityPhase } from "../../src/shared/ws/tps.js";
 
 export type ActivityType = "quiz" | "poll" | "code";
@@ -13,5 +14,6 @@ export interface ActivityStateSnapshot {
   createdAt: number;
   phase: ActivityPhase;
   phaseUpdatedAt: number | null;
+  timer: ActivityTimerStatePayload;
   revealState: ActivityRevealStateSnapshot;
 }

@@ -44,6 +44,10 @@ import {
   type PhaseChangeMessage,
 } from "../src/shared/ws/tps.js";
 import { PeerSolutionsMessage } from "../src/shared/ws/peer.js";
+import {
+  isTimerUpdateMessage,
+  TimerStateMessage,
+} from "../src/shared/ws/timer.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -68,14 +72,13 @@ type OutboundMessage =
   | CodeSubmissionAckMessage
   | CodeSubmissionUpdateMessage
   | PhaseChangeMessage
-  | PeerSolutionsMessage;
+  | PeerSolutionsMessage
+  | TimerStateMessage;
 
 type TeacherBroadcastMessage =
   | QuizAggregateMessage
   | PollAggregateMessage
   | CodeSubmissionUpdateMessage;
-
-type BroadcastMessage = QuizRevealStateMessage | PhaseChangeMessage;
 
 const quizStore = new QuizStore();
 const pollStore = new PollStore();
@@ -174,6 +177,19 @@ export function createApplicationWebSocketServer(
         return;
       }
 
+      if (isTimerUpdateMessage(parsedMessage)) {
+        handleTimerUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.activityType,
+          parsedMessage.payload.action,
+          parsedMessage.payload.durationMs,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
       if (isQuizRevealUpdateMessage(parsedMessage)) {
         handleQuizRevealUpdateMessage(
           socket,
@@ -262,7 +278,11 @@ function handleInitialConnectMessage(
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
 
-  syncPairPhasePeerSolutions(socket, connectionContext, initialStateSyncMessage.payload.activities);
+  syncPairPhasePeerSolutions(
+    socket,
+    connectionContext,
+    initialStateSyncMessage.payload.activities,
+  );
 }
 
 function handleQuizAnswerMessage(
@@ -394,6 +414,44 @@ async function handleCodeRunMessage(
   sendMessage(socket, codeResultMessage);
 }
 
+function handleTimerUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  activityType: "quiz" | "poll" | "code",
+  action: "start" | "stop" | "clear",
+  durationMs: number | undefined,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may control timers.",
+      },
+    });
+    return;
+  }
+
+  const updatedActivityState = sessionStateManager.updateActivityTimer(
+    activityId,
+    activityType,
+    action,
+    durationMs,
+  );
+
+  const timerStateMesage: TimerStateMessage = {
+    type: "timer_state",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      activityType: updatedActivityState.type,
+      timer: updatedActivityState.timer,
+    },
+  };
+
+  broadcastToAll(connectionContexts, timerStateMesage);
+}
+
 function handleCodeSubmitMessage(
   socket: WebSocket,
   activityId: string,
@@ -424,8 +482,12 @@ function handleCodeSubmitMessage(
     submissionResult.submissionUpdateMessage,
   );
 
-  const currentActivitySnapshot = sessionStateManager.getActivitySnapshot(activityId);
-  if (currentActivitySnapshot?.phase === "PAIR" && currentActivitySnapshot?.type === "code") {
+  const currentActivitySnapshot =
+    sessionStateManager.getActivitySnapshot(activityId);
+  if (
+    currentActivitySnapshot?.phase === "PAIR" &&
+    currentActivitySnapshot?.type === "code"
+  ) {
     broadcastPeerSolutionsToStudents(connectionContexts, activityId);
   }
 }
@@ -531,16 +593,22 @@ function broadcastToTeachers(
 
 function broadcastToAll(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizRevealStateMessage | PhaseChangeMessage,
+  message: QuizRevealStateMessage | PhaseChangeMessage | TimerStateMessage,
 ) {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);
   }
 }
 
-function syncPairPhasePeerSolutions(socket: WebSocket, connectionContext: ConnectionContext, activities: Array<{
-  activityId: string; type: "quiz" | "poll" | "code"; phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE";}>) {
-
+function syncPairPhasePeerSolutions(
+  socket: WebSocket,
+  connectionContext: ConnectionContext,
+  activities: Array<{
+    activityId: string;
+    type: "quiz" | "poll" | "code";
+    phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE";
+  }>,
+) {
   if (connectionContext.role !== "student") {
     return;
   }
@@ -550,27 +618,46 @@ function syncPairPhasePeerSolutions(socket: WebSocket, connectionContext: Connec
       continue;
     }
 
-    sendMessage(socket, createPeerSolutionsMessage(activity.activityId, connectionContext.connectionId));
+    sendMessage(
+      socket,
+      createPeerSolutionsMessage(
+        activity.activityId,
+        connectionContext.connectionId,
+      ),
+    );
   }
 }
 
-function broadcastPeerSolutionsToStudents(connectionContexts: Map<WebSocket, ConnectionContext>, activityId: string) {
+function broadcastPeerSolutionsToStudents(
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+  activityId: string,
+) {
   for (const [socket, connectionContext] of connectionContexts.entries()) {
     if (connectionContext.role !== "student") {
       continue;
     }
 
-    sendMessage(socket, createPeerSolutionsMessage(activityId, connectionContext.connectionId));
+    sendMessage(
+      socket,
+      createPeerSolutionsMessage(activityId, connectionContext.connectionId),
+    );
   }
 }
 
-function createPeerSolutionsMessage(activityId: string, requesterConnectionId: string): PeerSolutionsMessage {
+function createPeerSolutionsMessage(
+  activityId: string,
+  requesterConnectionId: string,
+): PeerSolutionsMessage {
   return {
     type: "peer_solutions",
     payload: {
       activityId,
-      solutions: codeSubmissionStore.getPeerSolutionPreviews(activityId, requesterConnectionId, 3),
+      solutions: codeSubmissionStore.getPeerSolutionPreviews(
+        activityId,
+        requesterConnectionId,
+        3,
+      ),
       generatedAt: Date.now(),
     },
-  }
+  };
 }

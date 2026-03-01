@@ -14,6 +14,7 @@ import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
   handleCodeResultMessage,
@@ -24,13 +25,17 @@ import {
   updateCodeEditorStatus,
 } from "./code-editor/code-editor-dom.js";
 import { CodeMirrorEditorAdapterFactory } from "./code-editor/codemirror-adapter.js";
-import { hidePeerSolutions, renderPeerSolutions } from "./code-editor/peer-solutions-view.js";
+import {
+  hidePeerSolutions,
+  renderPeerSolutions,
+} from "./code-editor/peer-solutions-view.js";
 import { registerPollControler } from "./poll/poll-controller.js";
 import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
+import { applyActivityTimerState } from "./tps/timer-display.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -41,6 +46,7 @@ type StudentServerMessage =
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | PeerSolutionsMessage
+  | TimerStateMessage
   | PhaseChangeMessage
   | StateSyncMessage;
 
@@ -215,9 +221,17 @@ function handleStudentServerMessage(message: StudentServerMessage) {
   if (message.type === "phase_change") {
     applyActivityPhase(message.payload.activityId, message.payload.phase);
 
-    if (message.payload.activityType === "code" && message.payload.phase !== "PAIR") {
+    if (
+      message.payload.activityType === "code" &&
+      message.payload.phase !== "PAIR"
+    ) {
       hidePeerSolutions(message.payload.activityId);
     }
+    return;
+  }
+
+  if (message.type === "timer_state") {
+    applyActivityTimerState(message.payload.activityId, message.payload.timer);
     return;
   }
 
@@ -231,6 +245,7 @@ function applyActivityStateFromSessionSnapshot(
 ) {
   for (const activitySummary of activitiesSummaries) {
     applyActivityPhase(activitySummary.activityId, activitySummary.phase);
+    applyActivityTimerState(activitySummary.activityId, activitySummary.timer);
 
     if (activitySummary.type === "quiz") {
       applyQuizRevealState(
