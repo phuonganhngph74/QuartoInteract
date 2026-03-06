@@ -14,6 +14,7 @@ import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
 import { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
@@ -36,6 +37,7 @@ import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
 import { applyActivityTimerState } from "./tps/timer-display.js";
+import {applyPinnedSubmissionState, hidePinnedSubmission} from "./code-editor/share-artifact-view.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -46,6 +48,7 @@ type StudentServerMessage =
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | PeerSolutionsMessage
+  | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage
   | StateSyncMessage;
@@ -213,6 +216,14 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
+  if (message.type === "pinned_submission_state") {
+    applyPinnedSubmissionState(
+      message.payload.activityId,
+      message.payload.pinnedSubmission,
+    );
+    return;
+  }
+
   if (message.type === "quiz_reveal_state") {
     applyQuizRevealState(message.payload.activityId, message.payload.revealed);
     return;
@@ -227,6 +238,14 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     ) {
       hidePeerSolutions(message.payload.activityId);
     }
+
+    if (
+      message.payload.activityType === "code" &&
+      message.payload.phase !== "SHARE"
+    ) {
+      hidePinnedSubmission(message.payload.activityId);
+    }
+
     return;
   }
 
@@ -252,6 +271,21 @@ function applyActivityStateFromSessionSnapshot(
         activitySummary.activityId,
         activitySummary.revealState.revealed,
       );
+    }
+
+    if (activitySummary.type === "code") {
+      if (activitySummary.phase !== "PAIR") {
+        hidePeerSolutions(activitySummary.activityId);
+      }
+
+      if (activitySummary.phase === "SHARE") {
+        applyPinnedSubmissionState(
+          activitySummary.activityId,
+          activitySummary.pinnedSubmission,
+        );
+      } else {
+        hidePinnedSubmission(activitySummary.activityId);
+      }
     }
   }
 }

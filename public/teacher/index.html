@@ -136,6 +136,40 @@ No code submission update received yet.</pre
       </section>
 
       <section class="card">
+        <h2>Share Controls</h2>
+
+        <div class="field">
+          <label for="share-activity-id">Activity ID</label>
+          <input
+            id="share-activity-id"
+            type="text"
+            value="code_swap_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="share-submitter-id">Submitter ID</label>
+          <input
+            id="share-submitter-id"
+            type="text"
+            placeholder="Paste the submitter ID from the code submissions list"
+          />
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="share-pin-button" type="button">Pin submission</button>
+          <button id="share-clear-button" type="button">
+            Clear pinned submission
+          </button>
+        </div>
+
+        <pre id="share-output">No pinned submission state received yet.</pre>
+      </section>
+
+      <section class="card">
         <h2>Quiz Reveal Controls</h2>
 
         <div class="field">

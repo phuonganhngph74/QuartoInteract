@@ -17,6 +17,12 @@
   text-align: left;
 }
 
+.reveal .slides section.present {
+  max-height: 92vh;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
 .reveal h1,
 .reveal h2,
 .reveal h3 {
@@ -295,4 +301,29 @@
   background: #fff7ed;
   border: 1px solid #fdba74;
   color: #c2410c;
+}
+
+[data-shared-submission] {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #ecfeff;
+  border: 1px solid #67e8f9;
+}
+
+[data-shared-submission] p {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+[data-shared-submission-output] {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #083344;
+  color: #cffafe;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }

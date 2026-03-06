@@ -1,3 +1,4 @@
+import { SharedSubmissionPreview } from "../../src/shared/ws/share.js";
 import { ActivityTimerStatePayload } from "../../src/shared/ws/timer.js";
 import { ActivityPhase } from "../../src/shared/ws/tps.js";
 
@@ -15,5 +16,7 @@ export interface ActivityStateSnapshot {
   phase: ActivityPhase;
   phaseUpdatedAt: number | null;
   timer: ActivityTimerStatePayload;
+  pinnedSubmission: SharedSubmissionPreview | null;
+  pinnedSubmissionUpdatedAt: number | null;
   revealState: ActivityRevealStateSnapshot;
 }

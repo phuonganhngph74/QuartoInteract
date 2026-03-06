@@ -1,4 +1,8 @@
-import { ActivityTimerStatePayload, TimerAction } from "../../src/shared/ws/timer.js";
+import { SharedSubmissionPreview } from "../../src/shared/ws/share.js";
+import {
+  ActivityTimerStatePayload,
+  TimerAction,
+} from "../../src/shared/ws/timer.js";
 import { ActivityPhase } from "../../src/shared/ws/tps.js";
 import type { ActivityStateSnapshot, ActivityType } from "./activity-types.js";
 
@@ -9,6 +13,8 @@ interface ActivityRegistryEntry {
   phase: ActivityPhase;
   phaseUpdatedAt: number | null;
   timer: ActivityTimerStatePayload;
+  pinnedSubmission: SharedSubmissionPreview | null;
+  pinnedSubmissionUpdatedAt: number | null;
   revealed: boolean;
   revealUpdatedAt: number | null;
 }
@@ -35,6 +41,8 @@ export class ActivityRegistry {
       phase: "INACTIVE",
       phaseUpdatedAt: null,
       timer: createEmptyTimerState(),
+      pinnedSubmission: null,
+      pinnedSubmissionUpdatedAt: null,
       revealed: false,
       revealUpdatedAt: null,
     };
@@ -72,6 +80,8 @@ export class ActivityRegistry {
         phase: "INACTIVE",
         phaseUpdatedAt: null,
         timer: createEmptyTimerState(),
+        pinnedSubmission: null,
+        pinnedSubmissionUpdatedAt: null,
         revealed,
         revealUpdatedAt: Date.now(),
       };
@@ -101,6 +111,8 @@ export class ActivityRegistry {
         phase,
         phaseUpdatedAt: Date.now(),
         timer: createEmptyTimerState(),
+        pinnedSubmission: null,
+        pinnedSubmissionUpdatedAt: null,
         revealed: false,
         revealUpdatedAt: null,
       };
@@ -115,25 +127,38 @@ export class ActivityRegistry {
     return this.toSnapshot(existingEntry);
   }
 
-  updateTimer(activityId: string, type: ActivityType, action: TimerAction, durationMs?: number): ActivityStateSnapshot {
-    const existingEntry = this.entriesByActivityId.get(activityId) ?? this.createActivityEntry(activityId, type);
-    existingEntry.timer = applyTimerAction(existingEntry.timer, action, durationMs);
+  updateTimer(
+    activityId: string,
+    type: ActivityType,
+    action: TimerAction,
+    durationMs?: number,
+  ): ActivityStateSnapshot {
+    const existingEntry =
+      this.entriesByActivityId.get(activityId) ??
+      this.createActivityEntry(activityId, type);
+    existingEntry.timer = applyTimerAction(
+      existingEntry.timer,
+      action,
+      durationMs,
+    );
 
     this.entriesByActivityId.set(activityId, existingEntry);
     return this.toSnapshot(existingEntry);
   }
 
-  private createAcivityEntry(activityId: string, type: ActivityType): ActivityRegistryEntry {
-    return {
-      activityId,
-      type,
-      createdAt: Date.now(),
-      phase: "INACTIVE",
-      phaseUpdatedAt: null,
-      timer: createEmptyTimerState(),
-      revealed: false,
-      revealUpdatedAt: null,
-    }
+  updatePinnedSubmission(
+    activityId: string,
+    type: ActivityType,
+    pinnedSubmission: SharedSubmissionPreview | null,
+  ): ActivityStateSnapshot {
+    const existingEntry =
+      this.entriesByActivityId.get(activityId) ??
+      this.createActivityEntry(activityId, type);
+    existingEntry.pinnedSubmission = pinnedSubmission;
+    existingEntry.pinnedSubmissionUpdatedAt = Date.now();
+
+    this.entriesByActivityId.set(activityId, existingEntry);
+    return this.toSnapshot(existingEntry);
   }
 
   private toSnapshot(entry: ActivityRegistryEntry): ActivityStateSnapshot {
@@ -144,6 +169,8 @@ export class ActivityRegistry {
       phase: entry.phase,
       phaseUpdatedAt: entry.phaseUpdatedAt,
       timer: entry.timer,
+      pinnedSubmission: entry.pinnedSubmission,
+      pinnedSubmissionUpdatedAt: entry.pinnedSubmissionUpdatedAt,
       revealState: {
         revealed: entry.revealed,
         updatedAt: entry.revealUpdatedAt,
@@ -151,7 +178,10 @@ export class ActivityRegistry {
     };
   }
 
-  private createActivityEntry(activityId: string, type: ActivityType): ActivityRegistryEntry {
+  private createActivityEntry(
+    activityId: string,
+    type: ActivityType,
+  ): ActivityRegistryEntry {
     return {
       activityId,
       type,
@@ -159,9 +189,11 @@ export class ActivityRegistry {
       phase: "INACTIVE",
       phaseUpdatedAt: null,
       timer: createEmptyTimerState(),
+      pinnedSubmission: null,
+      pinnedSubmissionUpdatedAt: null,
       revealed: false,
       revealUpdatedAt: null,
-    }
+    };
   }
 }
 
@@ -173,10 +205,14 @@ function createEmptyTimerState(): ActivityTimerStatePayload {
     startedAt: null,
     endsAt: null,
     updatedAt: null,
-  }
+  };
 }
 
-function applyTimerAction(currentTimer: ActivityTimerStatePayload, action: TimerAction, durationMs?: number): ActivityTimerStatePayload {
+function applyTimerAction(
+  currentTimer: ActivityTimerStatePayload,
+  action: TimerAction,
+  durationMs?: number,
+): ActivityTimerStatePayload {
   const now = Date.now();
 
   if (action === "clear") {
@@ -187,11 +223,14 @@ function applyTimerAction(currentTimer: ActivityTimerStatePayload, action: Timer
       startedAt: null,
       endsAt: null,
       updatedAt: now,
-    }
+    };
   }
 
   if (action === "start") {
-    const normalizedDurationMs = typeof durationMs === "number" && durationMs > 0 ? durationMs : currentTimer.remainingMs ?? currentTimer.durationMs ?? 60000;
+    const normalizedDurationMs =
+      typeof durationMs === "number" && durationMs > 0
+        ? durationMs
+        : (currentTimer.remainingMs ?? currentTimer.durationMs ?? 60000);
     return {
       running: true,
       durationMs: normalizedDurationMs,
@@ -199,11 +238,14 @@ function applyTimerAction(currentTimer: ActivityTimerStatePayload, action: Timer
       startedAt: now,
       endsAt: now + normalizedDurationMs,
       updatedAt: now,
-    }
+    };
   }
 
   if (action === "stop") {
-    const remainingMs = currentTimer.running && currentTimer.endsAt ? Math.max(0, currentTimer.endsAt - now): currentTimer.remainingMs ?? currentTimer.durationMs ?? null;
+    const remainingMs =
+      currentTimer.running && currentTimer.endsAt
+        ? Math.max(0, currentTimer.endsAt - now)
+        : (currentTimer.remainingMs ?? currentTimer.durationMs ?? null);
     return {
       running: false,
       durationMs: currentTimer.durationMs,
@@ -211,7 +253,7 @@ function applyTimerAction(currentTimer: ActivityTimerStatePayload, action: Timer
       startedAt: currentTimer.startedAt,
       endsAt: null,
       updatedAt: now,
-    }
+    };
   }
   return currentTimer;
 }

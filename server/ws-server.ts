@@ -48,6 +48,10 @@ import {
   isTimerUpdateMessage,
   TimerStateMessage,
 } from "../src/shared/ws/timer.js";
+import {
+  isPinSubmissionUpdateMessage,
+  PinnedSubmissionStateMessage,
+} from "../src/shared/ws/share.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -73,7 +77,8 @@ type OutboundMessage =
   | CodeSubmissionUpdateMessage
   | PhaseChangeMessage
   | PeerSolutionsMessage
-  | TimerStateMessage;
+  | TimerStateMessage
+  | PinnedSubmissionStateMessage;
 
 type TeacherBroadcastMessage =
   | QuizAggregateMessage
@@ -195,6 +200,18 @@ export function createApplicationWebSocketServer(
           socket,
           parsedMessage.payload.activityId,
           parsedMessage.payload.revealed,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isPinSubmissionUpdateMessage(parsedMessage)) {
+        handlePinSubmissionUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.action,
+          parsedMessage.payload.submittedId,
           existingContext,
           connectionContexts,
         );
@@ -548,6 +565,62 @@ function handlePhaseUpdateMessage(
   }
 }
 
+function handlePinSubmissionUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  action: "pin" | "clear",
+  submittedId: string | null,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may pin or clear shared submissions.",
+      },
+    });
+    return;
+  }
+
+  sessionStateManager.ensureActivityRegistered(activityId, "code");
+
+  let pinnedSubmission = null;
+
+  if (action === "pin") {
+    pinnedSubmission = codeSubmissionStore.getSharedSubmisionPreview(
+      activityId,
+      submittedId ?? "",
+    );
+
+    if (!pinnedSubmission) {
+      sendMessage(socket, {
+        type: "connect_error",
+        payload: {
+          message: "The specified submission to pin does not exist.",
+        },
+      });
+      return;
+    }
+  }
+
+  const updatedActivityState = sessionStateManager.updatePinnedSubmission(
+    activityId,
+    "code",
+    pinnedSubmission,
+  );
+  const pinnedSubmissionStateMessage: PinnedSubmissionStateMessage = {
+    type: "pinned_submission_state",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      pinnedSubmission: updatedActivityState.pinnedSubmission,
+      updatedAt: updatedActivityState.pinnedSubmissionUpdatedAt ?? Date.now(),
+    },
+  };
+
+  broadcastToAll(connectionContexts, pinnedSubmissionStateMessage);
+}
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -593,7 +666,11 @@ function broadcastToTeachers(
 
 function broadcastToAll(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizRevealStateMessage | PhaseChangeMessage | TimerStateMessage,
+  message:
+    | QuizRevealStateMessage
+    | PhaseChangeMessage
+    | TimerStateMessage
+    | PinnedSubmissionStateMessage,
 ) {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);

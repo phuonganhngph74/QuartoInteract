@@ -1,5 +1,5 @@
-import { PhaseChangeMessage } from "../../../src/shared/ws/tps.js";
-import { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
+import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
+import type { PhaseChangeMessage } from "../../../src/shared/ws/tps.js";
 
 export interface TpsPhaseControlsDependencies {
   getSocket(): WebSocket | null;
@@ -14,7 +14,7 @@ export interface TpsPhaseControlsDependencies {
 
 export function registerTpsPhaseControls(
   dependencies: TpsPhaseControlsDependencies,
-) {
+): void {
   const {
     getSocket,
     activityIdInputElement,
@@ -70,7 +70,7 @@ export function registerTpsPhaseControls(
 export function renderLatestPhaseChange(
   targetElement: HTMLElement,
   message: PhaseChangeMessage,
-) {
+): void {
   renderActivityPhaseSummaryList(targetElement, [
     {
       activityId: message.payload.activityId,
@@ -78,6 +78,16 @@ export function renderLatestPhaseChange(
       createdAt: message.payload.changedAt,
       phase: message.payload.phase,
       phaseUpdatedAt: message.payload.changedAt,
+      timer: {
+        running: false,
+        durationMs: null,
+        remainingMs: null,
+        startedAt: null,
+        endsAt: null,
+        updatedAt: null,
+      },
+      pinnedSubmission: null,
+      pinnedSubmissionUpdatedAt: null,
       revealState: {
         revealed: false,
         updatedAt: null,
@@ -89,7 +99,7 @@ export function renderLatestPhaseChange(
 export function renderActivityPhaseSummaryList(
   targetElement: HTMLElement,
   summaries: ActivityStateSummary[],
-) {
+): void {
   if (summaries.length === 0) {
     targetElement.textContent = "No activity phase updates received yet.";
     return;
@@ -112,7 +122,7 @@ function sendPhaseUpdate(
   activityType: string,
   phase: string,
   targetElement: HTMLElement,
-) {
+): void {
   const socket = getSocket();
 
   if (!activityId) {

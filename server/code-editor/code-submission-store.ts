@@ -4,6 +4,7 @@ import {
 } from "../../src/shared/ws/code-editor.js";
 
 import type { PeerSolutionPreview } from "../../src/shared/ws/peer.js";
+import { SharedSubmissionPreview } from "../../src/shared/ws/share.js";
 
 export interface CodeSubmissionRecord {
   activityId: string;
@@ -86,6 +87,26 @@ export class CodeSubmissionStore {
       submittedAt: submissionRecord.submittedAt,
       codePreview: this.createCodePreview(submissionRecord.code, 8, 320),
     }));
+  }
+
+  getSharedSubmisionPreview(
+    activityId: string,
+    submittedId: string,
+  ): SharedSubmissionPreview | null {
+    const activitySubmissions =
+      this.submissionsByActivityId.get(activityId) ??
+      new Map<string, CodeSubmissionRecord>();
+    const matchingSubmission = activitySubmissions.get(submittedId);
+
+    if (!matchingSubmission) {
+      return null;
+    }
+
+    return {
+      submittedId: matchingSubmission.connectionId,
+      submittedAt: matchingSubmission.submittedAt,
+      codePreview: this.createCodePreview(matchingSubmission.code, 20, 1000),
+    };
   }
 
   private createTeacherPreview(

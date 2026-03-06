@@ -10,6 +10,7 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
+import { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
 import { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
@@ -38,6 +39,11 @@ import {
   renderActivityTimerSummaryList,
   renderLatestTimerState,
 } from "./teacher/tps-timer-controls.js";
+import {
+  registerShareControls,
+  renderPinnedSubmissionState,
+  renderPinnedSubmissionSummaryList,
+} from "./teacher/share-controls.js"
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -47,6 +53,7 @@ type TeacherServerMessage =
   | QuizRevealStateMessage
   | PollAggregateMessage
   | CodeSubmissionUpdateMessage
+  | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage;
 
@@ -117,6 +124,18 @@ const timerClearButtonElement = document.querySelector<HTMLButtonElement>(
 );
 const timerOutputElement = document.querySelector<HTMLElement>("#timer-output");
 
+const shareActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#share-activity-id");
+const shareSubmitterIdInputElement =
+  document.querySelector<HTMLInputElement>("#share-submitter-id");
+const sharePinButtonElement =
+  document.querySelector<HTMLButtonElement>("#share-pin-button");
+const shareClearButtonElement =
+  document.querySelector<HTMLButtonElement>("#share-clear-button");
+const shareOutputElement =
+  document.querySelector<HTMLElement>("#share-output");
+
+
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
@@ -143,7 +162,12 @@ if (
   !timerStartButtonElement ||
   !timerStopButtonElement ||
   !timerClearButtonElement ||
-  !timerOutputElement
+  !timerOutputElement ||
+  !shareActivityIdInputElement ||
+  !shareSubmitterIdInputElement ||
+  !sharePinButtonElement ||
+  !shareClearButtonElement ||
+  !shareOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -174,6 +198,11 @@ const timerStartButtonElementNode = timerStartButtonElement;
 const timerStopButtonElementNode = timerStopButtonElement;
 const timerClearButtonElementNode = timerClearButtonElement;
 const timerOutputElementNode = timerOutputElement;
+const shareActivityIdInputElementNode = shareActivityIdInputElement;
+const shareSubmittedIdInputElementNode = shareSubmitterIdInputElement;
+const sharePinButtonElementNode = sharePinButtonElement;
+const shareClearButtonElementNode = shareClearButtonElement;
+const shareOutputElementNode = shareOutputElement;
 
 let teacherSocket: WebSocket | null = null;
 
@@ -205,6 +234,15 @@ registerTpsTimerControls({
   stopButtonElement: timerStopButtonElementNode,
   clearButtonElement: timerClearButtonElementNode,
   outputElement: timerOutputElementNode,
+});
+
+registerShareControls({
+  getSocket: () => teacherSocket,
+  activityIdInputElement: shareActivityIdInputElementNode,
+  submittedIdInputElement: shareSubmittedIdInputElementNode,
+  pinButtonElement: sharePinButtonElementNode,
+  clearButtonElement: shareClearButtonElementNode,
+  outputElement: shareOutputElementNode,
 });
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
@@ -335,6 +373,11 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       message.payload.activities,
     );
 
+    renderPinnedSubmissionSummaryList(
+      shareOutputElementNode,
+      message.payload.activities,
+    )
+
     return;
   }
 
@@ -360,6 +403,11 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "timer_state") {
     renderLatestTimerState(timerOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "pinned_submission_state") {
+    renderPinnedSubmissionState(shareOutputElementNode, message);
     return;
   }
 
