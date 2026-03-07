@@ -68,6 +68,7 @@
 
 <div
   class="qi-code-editor"
+  data-prevent-swipe="true"
   data-activity-id="code_swap_01"
   data-starter-code="public class Solution {
   public static int[] swap(int a, int b) {
@@ -84,4 +85,11 @@
 
   <p data-code-status>No code action triggered yet.</p>
   <pre data-code-output>Execution output will appear here.</pre>
+
+  <div data-peer-solutions hidden><p><strong>Peer solutions during Pair phase</strong></p><pre data-peer-solutions-output>No peer submissions are available yet.</pre></div>
+
+  <div data-shared-submission hidden>
+  <p><strong>Shared submission during Share phase</strong></p>
+  <pre data-shared-submission-output>No shared submission is pinned.</pre>
+</div>
 </div>

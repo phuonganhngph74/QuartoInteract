@@ -1,3 +1,6 @@
+import { SharedSubmissionPreview } from "../../src/shared/ws/share.js";
+import { TimerAction } from "../../src/shared/ws/timer.js";
+import { ActivityPhase } from "../../src/shared/ws/tps.js";
 import { CodeSubmissionStore } from "../code-editor/code-submission-store.js";
 import { PollStore } from "../poll/poll-store.js";
 import { QuizStore } from "../quiz/quiz-store.js";
@@ -20,6 +23,10 @@ export class SessionStateManager {
     return this.activityRegistry.ensureActivity(activityId, type);
   }
 
+  getActivitySnapshot(activityId: string): ActivityStateSnapshot | null {
+    return this.activityRegistry.getActivitySnapshot(activityId);
+  }
+
   updateActivityRevealState(
     activityId: string,
     type: ActivityType,
@@ -28,6 +35,39 @@ export class SessionStateManager {
     return this.activityRegistry.setRevealState(activityId, type, revealed);
   }
 
+  updateActivityPhase(
+    activityId: string,
+    type: ActivityType,
+    phase: ActivityPhase,
+  ): ActivityStateSnapshot {
+    return this.activityRegistry.setPhase(activityId, type, phase);
+  }
+
+  updateActivityTimer(
+    activityId: string,
+    type: ActivityType,
+    action: TimerAction,
+    durationMs?: number,
+  ): ActivityStateSnapshot {
+    return this.activityRegistry.updateTimer(
+      activityId,
+      type,
+      action,
+      durationMs,
+    );
+  }
+
+  updatePinnedSubmission(
+    activityId: string,
+    type: ActivityType,
+    pinnedSubmission: SharedSubmissionPreview | null,
+  ): ActivityStateSnapshot {
+    return this.activityRegistry.updatePinnedSubmission(
+      activityId,
+      type,
+      pinnedSubmission,
+    );
+  }
   createSessionStateSnapshot(): SessionStateSnapshot {
     return {
       activities: this.activityRegistry.getAllActivitySnapshots(),

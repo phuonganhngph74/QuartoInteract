@@ -17,8 +17,8 @@ import {
   type ConnectAckMessage,
   type ConnectErrorMessage,
   type StateSyncMessage,
-  type UserRole,
 } from "../src/shared/ws/connect.js";
+import { type UserRole } from "../src/shared/ws/base.js";
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
@@ -39,6 +39,19 @@ import {
   isCodeRunMessage,
   isCodeSubmitMessage,
 } from "../src/shared/ws/code-editor.js";
+import {
+  isPhaseUpdateMessage,
+  type PhaseChangeMessage,
+} from "../src/shared/ws/tps.js";
+import { PeerSolutionsMessage } from "../src/shared/ws/peer.js";
+import {
+  isTimerUpdateMessage,
+  TimerStateMessage,
+} from "../src/shared/ws/timer.js";
+import {
+  isPinSubmissionUpdateMessage,
+  PinnedSubmissionStateMessage,
+} from "../src/shared/ws/share.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -49,6 +62,28 @@ interface ConnectionContext {
 interface WebSocketRuntimeConfig {
   teacherPassword: string;
 }
+
+type OutboundMessage =
+  | ConnectAckMessage
+  | ConnectErrorMessage
+  | StateSyncMessage
+  | QuizSubmissionAckMessage
+  | QuizAggregateMessage
+  | QuizRevealStateMessage
+  | PollSubmissionAckMessage
+  | PollAggregateMessage
+  | CodeResultMessage
+  | CodeSubmissionAckMessage
+  | CodeSubmissionUpdateMessage
+  | PhaseChangeMessage
+  | PeerSolutionsMessage
+  | TimerStateMessage
+  | PinnedSubmissionStateMessage;
+
+type TeacherBroadcastMessage =
+  | QuizAggregateMessage
+  | PollAggregateMessage
+  | CodeSubmissionUpdateMessage;
 
 const quizStore = new QuizStore();
 const pollStore = new PollStore();
@@ -135,11 +170,48 @@ export function createApplicationWebSocketServer(
         return;
       }
 
+      if (isPhaseUpdateMessage(parsedMessage)) {
+        handlePhaseUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.activityType,
+          parsedMessage.payload.phase,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isTimerUpdateMessage(parsedMessage)) {
+        handleTimerUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.activityType,
+          parsedMessage.payload.action,
+          parsedMessage.payload.durationMs,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
       if (isQuizRevealUpdateMessage(parsedMessage)) {
         handleQuizRevealUpdateMessage(
           socket,
           parsedMessage.payload.activityId,
           parsedMessage.payload.revealed,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isPinSubmissionUpdateMessage(parsedMessage)) {
+        handlePinSubmissionUpdateMessage(
+          socket,
+          parsedMessage.payload.activityId,
+          parsedMessage.payload.action,
+          parsedMessage.payload.submittedId,
           existingContext,
           connectionContexts,
         );
@@ -222,6 +294,12 @@ function handleInitialConnectMessage(
 
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
+
+  syncPairPhasePeerSolutions(
+    socket,
+    connectionContext,
+    initialStateSyncMessage.payload.activities,
+  );
 }
 
 function handleQuizAnswerMessage(
@@ -353,7 +431,51 @@ async function handleCodeRunMessage(
   sendMessage(socket, codeResultMessage);
 }
 
-function handleCodeSubmitMessage(socket: WebSocket, activityId: string, code: string, connectionContext: ConnectionContext, connectionContexts: Map<WebSocket, ConnectionContext>) {
+function handleTimerUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  activityType: "quiz" | "poll" | "code",
+  action: "start" | "stop" | "clear",
+  durationMs: number | undefined,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may control timers.",
+      },
+    });
+    return;
+  }
+
+  const updatedActivityState = sessionStateManager.updateActivityTimer(
+    activityId,
+    activityType,
+    action,
+    durationMs,
+  );
+
+  const timerStateMesage: TimerStateMessage = {
+    type: "timer_state",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      activityType: updatedActivityState.type,
+      timer: updatedActivityState.timer,
+    },
+  };
+
+  broadcastToAll(connectionContexts, timerStateMesage);
+}
+
+function handleCodeSubmitMessage(
+  socket: WebSocket,
+  activityId: string,
+  code: string,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -376,6 +498,127 @@ function handleCodeSubmitMessage(socket: WebSocket, activityId: string, code: st
     connectionContexts,
     submissionResult.submissionUpdateMessage,
   );
+
+  const currentActivitySnapshot =
+    sessionStateManager.getActivitySnapshot(activityId);
+  if (
+    currentActivitySnapshot?.phase === "PAIR" &&
+    currentActivitySnapshot?.type === "code"
+  ) {
+    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  }
+}
+
+function handlePhaseUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  activityType: "quiz" | "poll" | "code",
+  phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may update activity phases.",
+      },
+    });
+    return;
+  }
+
+  const currentSnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    activityType,
+  );
+
+  if (!isValidPhaseTransition(currentSnapshot.phase, phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Invalid phase transition from ${currentSnapshot.phase} to ${phase}.`,
+      },
+    });
+    return;
+  }
+
+  const updatedActivityState = sessionStateManager.updateActivityPhase(
+    activityId,
+    activityType,
+    phase,
+  );
+
+  const phaseChangeMessage: PhaseChangeMessage = {
+    type: "phase_change",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      activityType: updatedActivityState.type,
+      phase: updatedActivityState.phase,
+      changedAt: updatedActivityState.phaseUpdatedAt ?? Date.now(),
+    },
+  };
+
+  broadcastToAll(connectionContexts, phaseChangeMessage);
+
+  if (activityType === "code" && phase === "PAIR") {
+    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  }
+}
+
+function handlePinSubmissionUpdateMessage(
+  socket: WebSocket,
+  activityId: string,
+  action: "pin" | "clear",
+  submittedId: string | null,
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+) {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may pin or clear shared submissions.",
+      },
+    });
+    return;
+  }
+
+  sessionStateManager.ensureActivityRegistered(activityId, "code");
+
+  let pinnedSubmission = null;
+
+  if (action === "pin") {
+    pinnedSubmission = codeSubmissionStore.getSharedSubmissionPreview(
+      activityId,
+      submittedId ?? "",
+    );
+
+    if (!pinnedSubmission) {
+      sendMessage(socket, {
+        type: "connect_error",
+        payload: {
+          message: "The specified submission to pin does not exist.",
+        },
+      });
+      return;
+    }
+  }
+
+  const updatedActivityState = sessionStateManager.updatePinnedSubmission(
+    activityId,
+    "code",
+    pinnedSubmission,
+  );
+  const pinnedSubmissionStateMessage: PinnedSubmissionStateMessage = {
+    type: "pinned_submission_state",
+    payload: {
+      activityId: updatedActivityState.activityId,
+      pinnedSubmission: updatedActivityState.pinnedSubmission,
+      updatedAt: updatedActivityState.pinnedSubmissionUpdatedAt ?? Date.now(),
+    },
+  };
+
+  broadcastToAll(connectionContexts, pinnedSubmissionStateMessage);
 }
 
 function tryParseJson(value: string): unknown {
@@ -386,30 +629,31 @@ function tryParseJson(value: string): unknown {
   }
 }
 
-function sendMessage(
-  socket: WebSocket,
-  message:
-    | ConnectAckMessage
-    | ConnectErrorMessage
-    | StateSyncMessage
-    | QuizSubmissionAckMessage
-    | QuizAggregateMessage
-    | QuizRevealStateMessage
-    | PollSubmissionAckMessage
-    | PollAggregateMessage
-    | CodeResultMessage
-    | CodeSubmissionAckMessage
-    | CodeSubmissionUpdateMessage,
-) {
+function sendMessage(socket: WebSocket, message: OutboundMessage) {
   socket.send(JSON.stringify(message));
+}
+
+function isValidPhaseTransition(
+  currentPhase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+  nextPhase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+): boolean {
+  const validTransitions: Record<
+    "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE",
+    Array<"INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE">
+  > = {
+    INACTIVE: ["THINK"],
+    THINK: ["PAIR", "INACTIVE", "DONE"],
+    PAIR: ["SHARE", "THINK", "DONE"],
+    SHARE: ["DONE", "THINK"],
+    DONE: ["THINK"],
+  };
+
+  return validTransitions[currentPhase].includes(nextPhase);
 }
 
 function broadcastToTeachers(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message:
-    | QuizAggregateMessage
-    | PollAggregateMessage
-    | CodeSubmissionUpdateMessage,
+  message: TeacherBroadcastMessage,
 ) {
   for (const [socket, context] of connectionContexts.entries()) {
     if (context.role !== "teacher") {
@@ -422,9 +666,75 @@ function broadcastToTeachers(
 
 function broadcastToAll(
   connectionContexts: Map<WebSocket, ConnectionContext>,
-  message: QuizRevealStateMessage,
+  message:
+    | QuizRevealStateMessage
+    | PhaseChangeMessage
+    | TimerStateMessage
+    | PinnedSubmissionStateMessage,
 ) {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);
   }
+}
+
+function syncPairPhasePeerSolutions(
+  socket: WebSocket,
+  connectionContext: ConnectionContext,
+  activities: Array<{
+    activityId: string;
+    type: "quiz" | "poll" | "code";
+    phase: "INACTIVE" | "THINK" | "PAIR" | "SHARE" | "DONE";
+  }>,
+) {
+  if (connectionContext.role !== "student") {
+    return;
+  }
+
+  for (const activity of activities) {
+    if (activity.type !== "code" || activity.phase !== "PAIR") {
+      continue;
+    }
+
+    sendMessage(
+      socket,
+      createPeerSolutionsMessage(
+        activity.activityId,
+        connectionContext.connectionId,
+      ),
+    );
+  }
+}
+
+function broadcastPeerSolutionsToStudents(
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+  activityId: string,
+) {
+  for (const [socket, connectionContext] of connectionContexts.entries()) {
+    if (connectionContext.role !== "student") {
+      continue;
+    }
+
+    sendMessage(
+      socket,
+      createPeerSolutionsMessage(activityId, connectionContext.connectionId),
+    );
+  }
+}
+
+function createPeerSolutionsMessage(
+  activityId: string,
+  requesterConnectionId: string,
+): PeerSolutionsMessage {
+  return {
+    type: "peer_solutions",
+    payload: {
+      activityId,
+      solutions: codeSubmissionStore.getPeerSolutionPreviews(
+        activityId,
+        requesterConnectionId,
+        3,
+      ),
+      generatedAt: Date.now(),
+    },
+  };
 }

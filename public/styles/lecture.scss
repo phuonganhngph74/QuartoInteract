@@ -17,6 +17,12 @@
   text-align: left;
 }
 
+.reveal .slides section.present {
+  max-height: 92vh;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
 .reveal h1,
 .reveal h2,
 .reveal h3 {
@@ -206,6 +212,118 @@
   color: #e2e8f0;
   overflow-x: auto;
   white-space: pre-wrap;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.qi-activity-phase-banner {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.qi-activity-phase-banner-inactive {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.qi-activity-phase-banner-think {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.qi-activity-phase-banner-pair {
+  background: #faf5ff;
+  border-color: #d8b4fe;
+  color: #7e22ce;
+}
+
+.qi-activity-phase-banner-share {
+  background: #ecfeff;
+  border-color: #67e8f9;
+  color: #0f766e;
+}
+
+.qi-activity-phase-banner-done {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+.qi-code-editor-actions button:disabled,
+.qi-quiz button:disabled,
+.qi-poll button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+[data-peer-solutions] {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #faf5ff;
+  border: 1px solid #d8b4fe;
+}
+
+[data-peer-solutions] p {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+[data-peer-solutions-output] {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #1e1b4b;
+  color: #e9d5ff;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.qi-activity-timer {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  margin-right: 0.5rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #c2410c;
+}
+
+[data-shared-submission] {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #ecfeff;
+  border: 1px solid #67e8f9;
+}
+
+[data-shared-submission] p {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+[data-shared-submission-output] {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #083344;
+  color: #cffafe;
+  white-space: pre-wrap;
+  overflow-x: auto;
   font-size: 0.9rem;
   line-height: 1.5;
 }

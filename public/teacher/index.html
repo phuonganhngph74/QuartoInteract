@@ -58,7 +58,115 @@
 
       <section class="card">
         <h2>Latest Code Submission Updates</h2>
-        <pre id="code-submission-output">No code submission update received yet.</pre>
+        <pre id="code-submission-output">
+No code submission update received yet.</pre
+        >
+      </section>
+
+      <section class="card">
+        <h2>TPS Phase Controls</h2>
+
+        <div class="field">
+          <label for="tps-activity-id">Activity ID</label>
+          <input
+            id="tps-activity-id"
+            type="text"
+            value="quiz_scope_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="tps-activity-type">Activity Type</label>
+          <select id="tps-activity-type">
+            <option value="quiz">quiz</option>
+            <option value="poll">poll</option>
+            <option value="code">code</option>
+          </select>
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="tps-think-button" type="button">Think</button>
+          <button id="tps-pair-button" type="button">Pair</button>
+          <button id="tps-share-button" type="button">Share</button>
+          <button id="tps-done-button" type="button">Done</button>
+        </div>
+
+        <pre id="tps-phase-output">No activity phases received yet.</pre>
+      </section>
+
+      <section class="card">
+        <h2>Timer Controls</h2>
+
+        <div class="field">
+          <label for="timer-activity-id">Activity ID</label>
+          <input
+            id="timer-activity-id"
+            type="text"
+            value="code_swap_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="timer-activity-type">Activity Type</label>
+          <select id="timer-activity-type">
+            <option value="quiz">quiz</option>
+            <option value="poll">poll</option>
+            <option value="code">code</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="timer-duration-seconds">Duration (seconds)</label>
+          <input id="timer-duration-seconds" type="number" min="1" value="90" />
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="timer-start-button" type="button">Start</button>
+          <button id="timer-stop-button" type="button">Stop</button>
+          <button id="timer-clear-button" type="button">Clear</button>
+        </div>
+
+        <pre id="timer-output">No activity timers received yet.</pre>
+      </section>
+
+      <section class="card">
+        <h2>Share Controls</h2>
+
+        <div class="field">
+          <label for="share-activity-id">Activity ID</label>
+          <input
+            id="share-activity-id"
+            type="text"
+            value="code_swap_01"
+            placeholder="Enter the activity ID"
+          />
+        </div>
+
+        <div class="field">
+          <label for="share-submitter-id">Submitter ID</label>
+          <input
+            id="share-submitter-id"
+            type="text"
+            placeholder="Paste the submitter ID from the code submissions list"
+          />
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="share-pin-button" type="button">Pin submission</button>
+          <button id="share-clear-button" type="button">
+            Clear pinned submission
+          </button>
+        </div>
+
+        <pre id="share-output">No pinned submission state received yet.</pre>
       </section>
 
       <section class="card">

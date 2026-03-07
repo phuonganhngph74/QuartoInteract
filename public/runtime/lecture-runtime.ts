@@ -8,11 +8,15 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
+import { PeerSolutionsMessage } from "../../src/shared/ws/peer.js";
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
+import { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
+import { TimerStateMessage } from "../../src/shared/ws/timer.js";
+import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
   handleCodeResultMessage,
   registerCodeEditorController,
@@ -22,11 +26,18 @@ import {
   updateCodeEditorStatus,
 } from "./code-editor/code-editor-dom.js";
 import { CodeMirrorEditorAdapterFactory } from "./code-editor/codemirror-adapter.js";
+import {
+  hidePeerSolutions,
+  renderPeerSolutions,
+} from "./code-editor/peer-solutions-view.js";
 import { registerPollControler } from "./poll/poll-controller.js";
 import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
+import { applyActivityPhase } from "./tps/phase-banner.js";
+import { applyActivityTimerState } from "./tps/timer-display.js";
+import {applyPinnedSubmissionState, hidePinnedSubmission} from "./code-editor/share-artifact-view.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -36,6 +47,10 @@ type StudentServerMessage =
   | PollSubmissionAckMessage
   | CodeResultMessage
   | CodeSubmissionAckMessage
+  | PeerSolutionsMessage
+  | PinnedSubmissionStateMessage
+  | TimerStateMessage
+  | PhaseChangeMessage
   | StateSyncMessage;
 
 let studentSocket: WebSocket | null = null;
@@ -44,6 +59,7 @@ initializeLectureRuntime();
 
 function initializeLectureRuntime() {
   attachConnectionBadge();
+  applyDefaultInactiveState();
   connectStudentSocket();
 
   registerQuizController({
@@ -58,6 +74,26 @@ function initializeLectureRuntime() {
     getSocket: () => studentSocket,
     editorAdapterFactory: new CodeMirrorEditorAdapterFactory(),
   });
+}
+
+function applyDefaultInactiveState() {
+  const activityIds = new Set<string>();
+
+  for (const quizBinding of findQuizBindings()) {
+    activityIds.add(quizBinding.activityId);
+  }
+
+  for (const pollBinding of findPollBindings()) {
+    activityIds.add(pollBinding.activityId);
+  }
+
+  for (const codeBinding of findCodeEditorBindings()) {
+    activityIds.add(codeBinding.activityId);
+  }
+
+  for (const activityId of activityIds) {
+    applyActivityPhase(activityId, "INACTIVE");
+  }
 }
 
 function connectStudentSocket() {
@@ -172,6 +208,20 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "code_result") {
     handleCodeResultMessage(message);
+    return;
+  }
+
+  if (message.type === "peer_solutions") {
+    renderPeerSolutions(message);
+    return;
+  }
+
+  if (message.type === "pinned_submission_state") {
+    applyPinnedSubmissionState(
+      message.payload.activityId,
+      message.payload.pinnedSubmission,
+    );
+    return;
   }
 
   if (message.type === "quiz_reveal_state") {
@@ -179,24 +229,64 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
-  if (message.type === "state_sync") {
-    applyRevealStateFromSessionSnapshot(message.payload.activities);
+  if (message.type === "phase_change") {
+    applyActivityPhase(message.payload.activityId, message.payload.phase);
+
+    if (
+      message.payload.activityType === "code" &&
+      message.payload.phase !== "PAIR"
+    ) {
+      hidePeerSolutions(message.payload.activityId);
+    }
+
+    if (
+      message.payload.activityType === "code" &&
+      message.payload.phase !== "SHARE"
+    ) {
+      hidePinnedSubmission(message.payload.activityId);
+    }
+
+    return;
   }
-  return;
+
+  if (message.type === "timer_state") {
+    applyActivityTimerState(message.payload.activityId, message.payload.timer);
+    return;
+  }
+
+  if (message.type === "state_sync") {
+    applyActivityStateFromSessionSnapshot(message.payload.activities);
+  }
 }
 
-function applyRevealStateFromSessionSnapshot(
+function applyActivityStateFromSessionSnapshot(
   activitiesSummaries: ActivityStateSummary[],
 ) {
   for (const activitySummary of activitiesSummaries) {
-    if (activitySummary.type !== "quiz") {
-      continue;
+    applyActivityPhase(activitySummary.activityId, activitySummary.phase);
+    applyActivityTimerState(activitySummary.activityId, activitySummary.timer);
+
+    if (activitySummary.type === "quiz") {
+      applyQuizRevealState(
+        activitySummary.activityId,
+        activitySummary.revealState.revealed,
+      );
     }
 
-    applyQuizRevealState(
-      activitySummary.activityId,
-      activitySummary.revealState.revealed,
-    );
+    if (activitySummary.type === "code") {
+      if (activitySummary.phase !== "PAIR") {
+        hidePeerSolutions(activitySummary.activityId);
+      }
+
+      if (activitySummary.phase === "SHARE") {
+        applyPinnedSubmissionState(
+          activitySummary.activityId,
+          activitySummary.pinnedSubmission,
+        );
+      } else {
+        hidePinnedSubmission(activitySummary.activityId);
+      }
+    }
   }
 }
 
