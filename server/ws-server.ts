@@ -588,7 +588,7 @@ function handlePinSubmissionUpdateMessage(
   let pinnedSubmission = null;
 
   if (action === "pin") {
-    pinnedSubmission = codeSubmissionStore.getSharedSubmisionPreview(
+    pinnedSubmission = codeSubmissionStore.getSharedSubmissionPreview(
       activityId,
       submittedId ?? "",
     );

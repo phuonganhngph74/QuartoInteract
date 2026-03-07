@@ -89,7 +89,7 @@ export class CodeSubmissionStore {
     }));
   }
 
-  getSharedSubmisionPreview(
+  getSharedSubmissionPreview(
     activityId: string,
     submittedId: string,
   ): SharedSubmissionPreview | null {
