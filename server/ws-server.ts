@@ -53,6 +53,12 @@ import {
   PinnedSubmissionStateMessage,
 } from "../src/shared/ws/share.js";
 
+import {
+  isPeerVisibilityAllowedInPhase,
+  isSharePinningAllowedInPhase,
+  isStudentSubmissionAllowedInPhase,
+} from "./tps/activity-phase-rules.js";
+
 interface ConnectionContext {
   connectionId: string;
   role: UserRole;
@@ -319,7 +325,20 @@ function handleQuizAnswerMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "quiz");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "quiz",
+  );
+
+  if (!isStudentSubmissionAllowedInPhase("quiz", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Quiz answers cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   const quizSubmissionResult = quizService.submitAnswer(
     activityId,
@@ -385,7 +404,20 @@ function handlePollAnswerMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "poll");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "poll",
+  );
+
+  if (!isStudentSubmissionAllowedInPhase("poll", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Poll answers cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   const pollSubmissionResult = pollService.submitAnswer(
     activityId,
@@ -416,7 +448,20 @@ async function handleCodeRunMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
+
+  if (!isStudentSubmissionAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Code cannot be run during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   const codeResultPayload = await codeExecutionService.runCode(
     activityId,
@@ -486,7 +531,20 @@ function handleCodeSubmitMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
+
+  if (!isStudentSubmissionAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Code cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   const submissionResult = codeSubmissionService.submitCode(
     activityId,
@@ -502,8 +560,8 @@ function handleCodeSubmitMessage(
   const currentActivitySnapshot =
     sessionStateManager.getActivitySnapshot(activityId);
   if (
-    currentActivitySnapshot?.phase === "PAIR" &&
-    currentActivitySnapshot?.type === "code"
+    currentActivitySnapshot?.type === "code" &&
+    isPeerVisibilityAllowedInPhase("code", currentActivitySnapshot.phase)
   ) {
     broadcastPeerSolutionsToStudents(connectionContexts, activityId);
   }
@@ -560,8 +618,28 @@ function handlePhaseUpdateMessage(
 
   broadcastToAll(connectionContexts, phaseChangeMessage);
 
-  if (activityType === "code" && phase === "PAIR") {
+  if (
+    activityType === "code" &&
+    isPeerVisibilityAllowedInPhase("code", phase)
+  ) {
     broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  }
+
+  if (activityType === "code" && phase !== "SHARE") {
+    const updatedPinnedSubmissionState =
+      sessionStateManager.updatePinnedSubmission(activityId, "code", null);
+
+    const pinnedSubmissionStateMessage: PinnedSubmissionStateMessage = {
+      type: "pinned_submission_state",
+      payload: {
+        activityId: updatedPinnedSubmissionState.activityId,
+        pinnedSubmission: null,
+        updatedAt:
+          updatedPinnedSubmissionState.pinnedSubmissionUpdatedAt ?? Date.now(),
+      },
+    };
+
+    broadcastToAll(connectionContexts, pinnedSubmissionStateMessage);
   }
 }
 
@@ -583,7 +661,17 @@ function handlePinSubmissionUpdateMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(activityId, "code");
+
+  if (!isSharePinningAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Submissions cannot be pinned or cleared during the ${activitySnapshot.phase} phase.`,
+      },
+    })
+    return;
+  }
 
   let pinnedSubmission = null;
 
