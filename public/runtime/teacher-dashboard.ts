@@ -14,6 +14,7 @@ import { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
 import { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
+  attachCodeSubmissionFilterControls,
   renderCodeSubmissionSummaryList,
   renderLatestCodeSubmissionUpdate,
 } from "./teacher/code-submission-view.js";
@@ -43,7 +44,7 @@ import {
   registerShareControls,
   renderPinnedSubmissionState,
   renderPinnedSubmissionSummaryList,
-} from "./teacher/share-controls.js"
+} from "./teacher/share-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -126,15 +127,15 @@ const timerOutputElement = document.querySelector<HTMLElement>("#timer-output");
 
 const shareActivityIdInputElement =
   document.querySelector<HTMLInputElement>("#share-activity-id");
-const shareSubmitterIdInputElement =
-  document.querySelector<HTMLInputElement>("#share-submitter-id");
+const shareSubmitterIdInputElement = document.querySelector<HTMLInputElement>(
+  "#share-submitter-id",
+);
 const sharePinButtonElement =
   document.querySelector<HTMLButtonElement>("#share-pin-button");
-const shareClearButtonElement =
-  document.querySelector<HTMLButtonElement>("#share-clear-button");
-const shareOutputElement =
-  document.querySelector<HTMLElement>("#share-output");
-
+const shareClearButtonElement = document.querySelector<HTMLButtonElement>(
+  "#share-clear-button",
+);
+const shareOutputElement = document.querySelector<HTMLElement>("#share-output");
 
 if (
   !teacherLoginForm ||
@@ -244,6 +245,8 @@ registerShareControls({
   clearButtonElement: shareClearButtonElementNode,
   outputElement: shareOutputElementNode,
 });
+
+attachCodeSubmissionFilterControls(codeSubmissionOutputElementNode);
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
@@ -376,7 +379,7 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
     renderPinnedSubmissionSummaryList(
       shareOutputElementNode,
       message.payload.activities,
-    )
+    );
 
     return;
   }

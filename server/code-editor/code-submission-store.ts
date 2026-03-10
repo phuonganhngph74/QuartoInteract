@@ -1,5 +1,6 @@
 import {
   CodeActivityStateSummary,
+  CodeResultPayload,
   CodeSubmissionPreview,
 } from "../../src/shared/ws/code-editor.js";
 
@@ -11,6 +12,7 @@ export interface CodeSubmissionRecord {
   connectionId: string;
   code: string;
   submittedAt: number;
+  latestResult: CodeResultPayload | null;
 }
 
 type SubmissionMap = Map<string, CodeSubmissionRecord>;
@@ -22,6 +24,7 @@ export class CodeSubmissionStore {
     activityId: string,
     connectionId: string,
     code: string,
+    latestResult: CodeResultPayload | null,
   ): CodeSubmissionRecord {
     const activitySubmissions =
       this.submissionsByActivityId.get(activityId) ??
@@ -31,6 +34,7 @@ export class CodeSubmissionStore {
       connectionId,
       code,
       submittedAt: Date.now(),
+      latestResult,
     };
 
     activitySubmissions.set(connectionId, submissionRecord);
@@ -52,7 +56,7 @@ export class CodeSubmissionStore {
   getSubmissionSummary(activityId: string): CodeActivityStateSummary {
     const latestSubmissions = this.getLatestSubmissions(activityId);
     const previewItems = latestSubmissions
-      .slice(0, 5)
+      .slice(0, 20)
       .map((submissionRecord) => this.createTeacherPreview(submissionRecord));
 
     return {
@@ -112,10 +116,26 @@ export class CodeSubmissionStore {
   private createTeacherPreview(
     submissionRecord: CodeSubmissionRecord,
   ): CodeSubmissionPreview {
+    const latestResult = submissionRecord.latestResult;
+    const passedCount =
+      latestResult?.tests.filter((testResult) => testResult.passed).length ?? 0;
+    const failedCount =
+      latestResult?.tests.filter((testResult) => !testResult.passed).length ??
+      0;
+
     return {
       submittedId: submissionRecord.connectionId,
       submittedAt: submissionRecord.submittedAt,
       codePreview: this.createCodePreview(submissionRecord.code, 4, 220),
+      compiled: latestResult?.compiled ?? false,
+      passed:
+        !!latestResult &&
+        latestResult.compiled &&
+        !latestResult.runtimeError &&
+        !latestResult.timeout &&
+        failedCount === 0,
+      passedCount,
+      failedCount,
     };
   }
 

@@ -10,11 +10,13 @@ describe("CodeSubmissionStore", () => {
       "code_swap_01",
       "student-1",
       "public class Solution { }",
+      null,
     );
     submissionStore.storeSubmission(
       "code_swap_01",
       "student-2",
       "public class Solution { static int x = 1; }",
+      null,
     );
 
     const summary = submissionStore.getSubmissionSummary("code_swap_01");
@@ -31,16 +33,19 @@ describe("CodeSubmissionStore", () => {
       "code_swap_01",
       "student-1",
       "public class Solution { static int a = 1; }",
+      null,
     );
     submissionStore.storeSubmission(
       "code_swap_01",
       "student-2",
       "public class Solution { static int b = 2; }",
+      null,
     );
     submissionStore.storeSubmission(
       "code_swap_01",
       "student-3",
       "public class Solution { static int c = 3; }",
+      null,
     );
 
     const peerSolutions = submissionStore.getPeerSolutionPreviews(
@@ -60,6 +65,7 @@ describe("CodeSubmissionStore", () => {
       "code_swap_01",
       "student-42",
       "public class Solution {\n  public static int[] swap(int a, int b) { return new int[] { b, a }; }\n}",
+      null,
     );
 
     const sharedPreview = submissionStore.getSharedSubmissionPreview(

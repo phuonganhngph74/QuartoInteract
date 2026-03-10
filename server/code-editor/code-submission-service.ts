@@ -1,4 +1,5 @@
 import {
+  CodeResultPayload,
   type CodeSubmissionAckMessage,
   type CodeSubmissionUpdateMessage,
 } from "../../src/shared/ws/code-editor.js";
@@ -16,11 +17,13 @@ export class CodeSubmissionService {
     activityId: string,
     connectionId: string,
     code: string,
+    latestResult: CodeResultPayload,
   ): CodeSubmissionResult {
     const submissionRecord = this.codeSubmissionStore.storeSubmission(
       activityId,
       connectionId,
       code,
+      latestResult,
     );
 
     const submissionSummary =

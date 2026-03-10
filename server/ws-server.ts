@@ -166,7 +166,7 @@ export function createApplicationWebSocketServer(
       }
 
       if (isCodeSubmitMessage(parsedMessage)) {
-        handleCodeSubmitMessage(
+        await handleCodeSubmitMessage(
           socket,
           parsedMessage.payload.activityId,
           parsedMessage.payload.code,
@@ -514,7 +514,7 @@ function handleTimerUpdateMessage(
   broadcastToAll(connectionContexts, timerStateMesage);
 }
 
-function handleCodeSubmitMessage(
+async function handleCodeSubmitMessage(
   socket: WebSocket,
   activityId: string,
   code: string,
@@ -546,10 +546,16 @@ function handleCodeSubmitMessage(
     return;
   }
 
+  const codeResultPayload = await codeExecutionService.runCode(
+    activityId,
+    code,
+  );
+
   const submissionResult = codeSubmissionService.submitCode(
     activityId,
     connectionContext.connectionId,
     code,
+    codeResultPayload,
   );
   sendMessage(socket, submissionResult.submissionAckMessage);
   broadcastToTeachers(
@@ -661,7 +667,10 @@ function handlePinSubmissionUpdateMessage(
     return;
   }
 
-  const activitySnapshot = sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
 
   if (!isSharePinningAllowedInPhase("code", activitySnapshot.phase)) {
     sendMessage(socket, {
@@ -669,7 +678,7 @@ function handlePinSubmissionUpdateMessage(
       payload: {
         message: `Submissions cannot be pinned or cleared during the ${activitySnapshot.phase} phase.`,
       },
-    })
+    });
     return;
   }
 

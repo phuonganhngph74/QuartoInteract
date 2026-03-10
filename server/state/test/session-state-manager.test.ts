@@ -30,6 +30,7 @@ describe("SessionStateManager", () => {
       "code_swap_01",
       "student-1",
       "public class Solution { }",
+      null,
     );
 
     const snapshot = sessionStateManager.createSessionStateSnapshot();
