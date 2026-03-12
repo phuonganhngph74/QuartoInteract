@@ -5,6 +5,7 @@ export default defineConfig({
     environment: "node",
     include: [
       "server/**/*.test.ts",
+      "server/**/*.smoke.test.ts",
     ],
   },
 });
