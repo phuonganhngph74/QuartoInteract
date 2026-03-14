@@ -46,6 +46,21 @@ export function applyActivityTimerState(
   }
 }
 
+export function hideActivityTimer(activityId: string) {
+  stopTimerInterval(activityId);
+
+  const timerElements = document.querySelectorAll<HTMLElement>(
+    `.qi-quiz[data-activity-id="${activityId}"] [data-activity-timer], ` +
+      `.qi-poll[data-activity-id="${activityId}"] [data-activity-timer], ` +
+      `.qi-code-editor[data-activity-id="${activityId}"] [data-activity-timer]`,
+  );
+
+  for (const timerElement of timerElements) {
+    timerElement.hidden = true;
+    timerElement.textContent = "";
+  }
+}
+
 function isClearedTimerState(timer: ActivityTimerStatePayload): boolean {
   return (
     timer.durationMs === null &&

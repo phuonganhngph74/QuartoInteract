@@ -36,7 +36,7 @@ import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
-import { applyActivityTimerState } from "./tps/timer-display.js";
+import { applyActivityTimerState, hideActivityTimer } from "./tps/timer-display.js";
 import {applyPinnedSubmissionState, hidePinnedSubmission} from "./code-editor/share-artifact-view.js";
 
 type StudentServerMessage =
@@ -262,6 +262,8 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 function applyActivityStateFromSessionSnapshot(
   activitiesSummaries: ActivityStateSummary[],
 ) {
+  resetActivityUiBeforeStateSync();
+
   for (const activitySummary of activitiesSummaries) {
     applyActivityPhase(activitySummary.activityId, activitySummary.phase);
     applyActivityTimerState(activitySummary.activityId, activitySummary.timer);
@@ -287,6 +289,26 @@ function applyActivityStateFromSessionSnapshot(
         hidePinnedSubmission(activitySummary.activityId);
       }
     }
+  }
+}
+
+function resetActivityUiBeforeStateSync() {
+  for (const quizBinding of findQuizBindings()) {
+    applyActivityPhase(quizBinding.activityId, "INACTIVE");
+    hideActivityTimer(quizBinding.activityId);
+    applyQuizRevealState(quizBinding.activityId, false);
+  }
+
+  for (const pollBinding of findPollBindings()) {
+    applyActivityPhase(pollBinding.activityId, "INACTIVE");
+    hideActivityTimer(pollBinding.activityId);
+  }
+
+  for (const codeBinding of findCodeEditorBindings()) {
+    applyActivityPhase(codeBinding.activityId, "INACTIVE");
+    hideActivityTimer(codeBinding.activityId);
+    hidePeerSolutions(codeBinding.activityId);
+    hidePinnedSubmission(codeBinding.activityId);
   }
 }
 

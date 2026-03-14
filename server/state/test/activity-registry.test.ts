@@ -35,7 +35,7 @@ describe("ActivityRegistry", () => {
     expect(updatedSnapshot.phaseUpdatedAt).not.toBeNull();
   });
 
-  it("starts, stops, and clears the timer state", async () => {
+  it("starts, stops, and clears the timer state", () => {
     const activityRegistry = new ActivityRegistry();
 
     activityRegistry.ensureActivity("code_swap_01", "code");
@@ -76,6 +76,7 @@ describe("ActivityRegistry", () => {
     const activityRegistry = new ActivityRegistry();
 
     activityRegistry.ensureActivity("code_swap_01", "code");
+    activityRegistry.setPhase("code_swap_01", "code", "SHARE");
 
     const updatedSnapshot = activityRegistry.updatePinnedSubmission(
       "code_swap_01",
@@ -89,6 +90,61 @@ describe("ActivityRegistry", () => {
 
     expect(updatedSnapshot.pinnedSubmission?.submittedId).toBe("student-42");
     expect(updatedSnapshot.pinnedSubmissionUpdatedAt).not.toBeNull();
+  });
+
+  it("resets reveal state when re-entering THINK phase", () => {
+    const activityRegistry = new ActivityRegistry();
+
+    activityRegistry.ensureActivity("quiz_scope_01", "quiz");
+    activityRegistry.setRevealState("quiz_scope_01", "quiz", true);
+
+    const thinkSnapshot = activityRegistry.setPhase(
+      "quiz_scope_01",
+      "quiz",
+      "THINK",
+    );
+
+    expect(thinkSnapshot.phase).toBe("THINK");
+    expect(thinkSnapshot.revealState.revealed).toBe(false);
+  });
+
+  it("clears pinned submission and timer when moving to DONE", () => {
+    const activityRegistry = new ActivityRegistry();
+
+    activityRegistry.ensureActivity("code_swap_01", "code");
+    activityRegistry.updateTimer("code_swap_01", "code", "start", 60000);
+    activityRegistry.updatePinnedSubmission("code_swap_01", "code", {
+      submittedId: "student-1",
+      submittedAt: 123,
+      codePreview: "public class Solution {}",
+    });
+
+    const doneSnapshot = activityRegistry.setPhase(
+      "code_swap_01",
+      "code",
+      "DONE",
+    );
+
+    expect(doneSnapshot.phase).toBe("DONE");
+    expect(doneSnapshot.timer.running).toBe(false);
+    expect(doneSnapshot.timer.durationMs).toBeNull();
+    expect(doneSnapshot.pinnedSubmission).toBeNull();
+  });
+
+  it("normalizes an expired running timer when reading a snapshot", async () => {
+    const activityRegistry = new ActivityRegistry();
+
+    activityRegistry.ensureActivity("code_swap_01", "code");
+    activityRegistry.updateTimer("code_swap_01", "code", "start", 1);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    const snapshot = activityRegistry.getActivitySnapshot("code_swap_01");
+
+    expect(snapshot).not.toBeNull();
+    expect(snapshot?.timer.running).toBe(false);
+    expect(snapshot?.timer.remainingMs).toBe(0);
+    expect(snapshot?.timer.endsAt).toBeNull();
   });
 
   it("returns all activity snapshots sorted by creation order", () => {

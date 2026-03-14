@@ -54,9 +54,9 @@ describe("SessionStateManager", () => {
     const phaseSnapshot = sessionStateManager.updateActivityPhase(
       "code_swap_01",
       "code",
-      "PAIR",
+      "SHARE",
     );
-    expect(phaseSnapshot.phase).toBe("PAIR");
+    expect(phaseSnapshot.phase).toBe("SHARE");
 
     const timerSnapshot = sessionStateManager.updateActivityTimer(
       "code_swap_01",
