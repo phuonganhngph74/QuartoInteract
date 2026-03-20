@@ -43,7 +43,12 @@ import {
   isPhaseUpdateMessage,
   type PhaseChangeMessage,
 } from "../src/shared/ws/tps.js";
-import { PeerSolutionsMessage } from "../src/shared/ws/peer.js";
+import {
+  type PeerSolutionsMessage,
+  type PeerIdentityModeStateMessage,
+  isPeerIdentityModeUpdateMessage,
+} from "../src/shared/ws/peer.js";
+import { PeerIdentityManager } from "./peer/peer-identity-manager.js";
 import {
   isTimerUpdateMessage,
   TimerStateMessage,
@@ -63,6 +68,7 @@ interface ConnectionContext {
   connectionId: string;
   role: UserRole;
   authenticatedAt: number;
+  displayName: string | null;
 }
 
 interface WebSocketRuntimeConfig {
@@ -83,6 +89,7 @@ type OutboundMessage =
   | CodeSubmissionUpdateMessage
   | PhaseChangeMessage
   | PeerSolutionsMessage
+  | PeerIdentityModeStateMessage
   | TimerStateMessage
   | PinnedSubmissionStateMessage;
 
@@ -106,6 +113,8 @@ const sessionStateManager = new SessionStateManager(
   pollStore,
   codeSubmissionStore,
 );
+
+const peerIdentityManager = new PeerIdentityManager();
 
 export function createApplicationWebSocketServer(
   httpServer: HttpServer,
@@ -182,6 +191,16 @@ export function createApplicationWebSocketServer(
           parsedMessage.payload.activityId,
           parsedMessage.payload.activityType,
           parsedMessage.payload.phase,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isPeerIdentityModeUpdateMessage(parsedMessage)) {
+        handlePeerIdentityModeUpdateMessage(
+          socket,
+          parsedMessage.payload.mode,
           existingContext,
           connectionContexts,
         );
@@ -280,6 +299,13 @@ function handleInitialConnectMessage(
     connectionId: randomUUID(),
     role: requestedRole,
     authenticatedAt: Date.now(),
+    displayName:
+      requestedRole === "student"
+        ? normalizeStudentDisplayName(
+            parsedMessage.payload.displayName,
+            parsedMessage.payload.role,
+          )
+        : null,
   };
 
   connectionContexts.set(socket, connectionContext);
@@ -295,7 +321,10 @@ function handleInitialConnectMessage(
 
   const initialStateSyncMessage: StateSyncMessage = {
     type: "state_sync",
-    payload: sessionStateManager.createSessionStateSnapshot(),
+    payload: {
+      ...sessionStateManager.createSessionStateSnapshot(),
+      peerIdentityMode: peerIdentityManager.getMode(),
+    },
   };
 
   sendMessage(socket, connectAckMessage);
@@ -304,6 +333,7 @@ function handleInitialConnectMessage(
   syncPairPhasePeerSolutions(
     socket,
     connectionContext,
+    connectionContexts,
     initialStateSyncMessage.payload.activities,
   );
 }
@@ -430,6 +460,50 @@ function handlePollAnswerMessage(
     connectionContexts,
     pollSubmissionResult.pollAggregateMessage,
   );
+}
+
+function handlePeerIdentityModeUpdateMessage(
+  socket: WebSocket,
+  mode: "anonymous" | "pseudonym",
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may update the peer identity mode.",
+      },
+    });
+    return;
+  }
+
+  peerIdentityManager.updateMode(mode);
+
+  const peerIdentityModeStateMessage: PeerIdentityModeStateMessage = {
+    type: "peer_identity_mode_state",
+    payload: {
+      mode: peerIdentityManager.getMode(),
+      updatedAt: peerIdentityManager.getUpdatedAt(),
+    },
+  };
+
+  broadcastToAll(connectionContexts, peerIdentityModeStateMessage);
+
+  const activitySnapshots =
+    sessionStateManager.createSessionStateSnapshot().activities;
+
+  for (const activitySnapshot of activitySnapshots) {
+    if (
+      activitySnapshot.type === "code" &&
+      isPeerVisibilityAllowedInPhase("code", activitySnapshot.phase)
+    ) {
+      broadcastPeerSolutionsToStudents(
+        connectionContexts,
+        activitySnapshot.activityId,
+      );
+    }
+  }
 }
 
 async function handleCodeRunMessage(
@@ -766,9 +840,10 @@ function broadcastToAll(
   message:
     | QuizRevealStateMessage
     | PhaseChangeMessage
+    | PeerIdentityModeStateMessage
     | TimerStateMessage
     | PinnedSubmissionStateMessage,
-) {
+): void {
   for (const socket of connectionContexts.keys()) {
     sendMessage(socket, message);
   }
@@ -777,6 +852,7 @@ function broadcastToAll(
 function syncPairPhasePeerSolutions(
   socket: WebSocket,
   connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
   activities: Array<{
     activityId: string;
     type: "quiz" | "poll" | "code";
@@ -797,6 +873,7 @@ function syncPairPhasePeerSolutions(
       createPeerSolutionsMessage(
         activity.activityId,
         connectionContext.connectionId,
+        connectionContexts,
       ),
     );
   }
@@ -805,7 +882,7 @@ function syncPairPhasePeerSolutions(
 function broadcastPeerSolutionsToStudents(
   connectionContexts: Map<WebSocket, ConnectionContext>,
   activityId: string,
-) {
+): void {
   for (const [socket, connectionContext] of connectionContexts.entries()) {
     if (connectionContext.role !== "student") {
       continue;
@@ -813,7 +890,11 @@ function broadcastPeerSolutionsToStudents(
 
     sendMessage(
       socket,
-      createPeerSolutionsMessage(activityId, connectionContext.connectionId),
+      createPeerSolutionsMessage(
+        activityId,
+        connectionContext.connectionId,
+        connectionContexts,
+      ),
     );
   }
 }
@@ -821,6 +902,7 @@ function broadcastPeerSolutionsToStudents(
 function createPeerSolutionsMessage(
   activityId: string,
   requesterConnectionId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
 ): PeerSolutionsMessage {
   return {
     type: "peer_solutions",
@@ -829,9 +911,52 @@ function createPeerSolutionsMessage(
       solutions: codeSubmissionStore.getPeerSolutionPreviews(
         activityId,
         requesterConnectionId,
-        3,
+        {
+          mode: peerIdentityManager.getMode(),
+          resolvePseudonym: (connectionId) =>
+            resolvePeerDisplayName(connectionId, connectionContexts),
+          limit: 3,
+        },
       ),
       generatedAt: Date.now(),
     },
   };
+}
+
+function normalizeStudentDisplayName(
+  rawDisplayName: string | undefined,
+  role: "student" | "teacher",
+): string | null {
+  if (role !== "student") {
+    return null;
+  }
+
+  const trimmedValue = rawDisplayName?.trim() ?? "";
+
+  if (!trimmedValue) {
+    return createFallbackDisplayName();
+  }
+
+  const sanitizedValue = trimmedValue.replace(/\s+/g, " ").slice(0, 24);
+
+  return sanitizedValue || createFallbackDisplayName();
+}
+
+function createFallbackDisplayName(): string {
+  return `student-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function resolvePeerDisplayName(
+  connectionId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): string {
+  for (const connectionContext of connectionContexts.values()) {
+    if (connectionContext.connectionId === connectionId) {
+      return (
+        connectionContext.displayName ?? `student-${connectionId.slice(0, 4)}`
+      );
+    }
+  }
+
+  return `student-${connectionId.slice(0, 4)}`;
 }

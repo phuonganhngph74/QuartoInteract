@@ -10,9 +10,9 @@ import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
-import { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
-import { TimerStateMessage } from "../../src/shared/ws/timer.js";
-import { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
+import type { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
+import type { TimerStateMessage } from "../../src/shared/ws/timer.js";
+import type { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
   attachCodeSubmissionFilterControls,
   renderCodeSubmissionSummaryList,
@@ -45,6 +45,12 @@ import {
   renderPinnedSubmissionState,
   renderPinnedSubmissionSummaryList,
 } from "./teacher/share-controls.js";
+import type { PeerIdentityModeStateMessage } from "../../src/shared/ws/peer.js";
+import {
+  registerPeerIdentityControls,
+  renderPeerIdentityModeFromStateSync,
+  renderPeerIdentityModeState,
+} from "./teacher/peer-identity-controls.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -54,6 +60,7 @@ type TeacherServerMessage =
   | QuizRevealStateMessage
   | PollAggregateMessage
   | CodeSubmissionUpdateMessage
+  | PeerIdentityModeStateMessage
   | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage;
@@ -108,6 +115,15 @@ const tpsDoneButtonElement =
 const tpsPhaseOutputElement =
   document.querySelector<HTMLElement>("#tps-phase-output");
 
+const peerIdentityModeSelectElement = document.querySelector<HTMLSelectElement>(
+  "#peer-identity-mode",
+);
+const peerIdentityUpdateButtonElement =
+  document.querySelector<HTMLButtonElement>("#peer-identity-update-button");
+const peerIdentityOutputElement = document.querySelector<HTMLElement>(
+  "#peer-identity-output",
+);
+
 const timerActivityIdInputElement =
   document.querySelector<HTMLInputElement>("#timer-activity-id");
 const timerActivityTypeSelectElement =
@@ -157,6 +173,9 @@ if (
   !tpsShareButtonElement ||
   !tpsDoneButtonElement ||
   !tpsPhaseOutputElement ||
+  !peerIdentityModeSelectElement ||
+  !peerIdentityUpdateButtonElement ||
+  !peerIdentityOutputElement ||
   !timerActivityIdInputElement ||
   !timerActivityTypeSelectElement ||
   !timerDurationInputElement ||
@@ -192,6 +211,9 @@ const tpsPairButtonElementNode = tpsPairButtonElement;
 const tpsShareButtonElementNode = tpsShareButtonElement;
 const tpsDoneButtonElementNode = tpsDoneButtonElement;
 const tpsPhaseOutputElementNode = tpsPhaseOutputElement;
+const peerIdentityModeSelectElementNode = peerIdentityModeSelectElement;
+const peerIdentityUpdateButtonElementNode = peerIdentityUpdateButtonElement;
+const peerIdentityOutputElementNode = peerIdentityOutputElement;
 const timerActivityIdInputElementNode = timerActivityIdInputElement;
 const timerActivityTypeSelectElementNode = timerActivityTypeSelectElement;
 const timerDurationInputElementNode = timerDurationInputElement;
@@ -224,6 +246,13 @@ registerTpsPhaseControls({
   shareButtonElement: tpsShareButtonElementNode,
   doneButtonElement: tpsDoneButtonElementNode,
   outputElement: tpsPhaseOutputElementNode,
+});
+
+registerPeerIdentityControls({
+  getSocket: () => teacherSocket,
+  modeSelectElement: peerIdentityModeSelectElementNode,
+  updateButtonElement: peerIdentityUpdateButtonElementNode,
+  outputElement: peerIdentityOutputElementNode,
 });
 
 registerTpsTimerControls({
@@ -376,6 +405,17 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       message.payload.activities,
     );
 
+    renderPeerIdentityModeFromStateSync(
+      peerIdentityOutputElementNode,
+      message.payload.peerIdentityMode,
+    );
+
+    peerIdentityModeSelectElementNode.value = message.payload.peerIdentityMode;
+    renderActivityTimerSummaryList(
+      timerOutputElementNode,
+      message.payload.activities,
+    );
+
     renderPinnedSubmissionSummaryList(
       shareOutputElementNode,
       message.payload.activities,
@@ -403,7 +443,6 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
     renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
     return;
   }
-
   if (message.type === "timer_state") {
     renderLatestTimerState(timerOutputElementNode, message);
     return;
@@ -411,6 +450,12 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "pinned_submission_state") {
     renderPinnedSubmissionState(shareOutputElementNode, message);
+    return;
+  }
+
+  if (message.type === "peer_identity_mode_state") {
+    renderPeerIdentityModeState(peerIdentityOutputElementNode, message);
+    peerIdentityModeSelectElementNode.value = message.payload.mode;
     return;
   }
 
@@ -430,12 +475,9 @@ function appendLogLine(message: string) {
 
 function tryParseServerMessage(
   rawMessage: string,
-): ConnectAckMessage | ConnectErrorMessage | StateSyncMessage | null {
+): TeacherServerMessage | null {
   try {
-    return JSON.parse(rawMessage) as
-      | ConnectAckMessage
-      | ConnectErrorMessage
-      | StateSyncMessage;
+    return JSON.parse(rawMessage) as TeacherServerMessage;
   } catch {
     return null;
   }

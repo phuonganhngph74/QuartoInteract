@@ -72,6 +72,8 @@ export function renderLatestTimerState(
       phase: "INACTIVE",
       phaseUpdatedAt: null,
       timer: message.payload.timer,
+      pinnedSubmission: null,
+      pinnedSubmissionUpdatedAt: null,
       revealState: {
         revealed: false,
         updatedAt: null,

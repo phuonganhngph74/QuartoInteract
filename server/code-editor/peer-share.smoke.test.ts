@@ -20,13 +20,42 @@ describe("code peer/share smoke", () => {
     const peerPreviews = context.codeSubmissionStore.getPeerSolutionPreviews(
       "code_swap_01",
       "student-2",
-      3,
+      {
+        mode: "anonymous",
+        resolvePseudonym: () => "unused",
+        limit: 3,
+      },
     );
 
     expect(isPeerVisibilityAllowedInPhase("code", "PAIR")).toBe(true);
     expect(peerPreviews.length).toBeGreaterThan(0);
     expect(peerPreviews.every((preview) => preview.label.startsWith("Peer"))).toBe(
       true,
+    );
+  });
+
+  it("supports pseudonym-based peer labels", () => {
+    const context = createTestContext();
+    seedCodeActivity(context);
+
+    const peerPreviews = context.codeSubmissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-3",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) =>
+          connectionId === "student-1"
+            ? "lionking"
+            : connectionId === "student-2"
+              ? "justin bieber"
+              : "fallback-user",
+        limit: 3,
+      },
+    );
+
+    expect(peerPreviews.map((preview) => preview.label)).toContain("lionking");
+    expect(peerPreviews.map((preview) => preview.label)).toContain(
+      "justin bieber",
     );
   });
 

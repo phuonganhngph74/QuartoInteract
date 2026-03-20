@@ -8,7 +8,10 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
-import { PeerSolutionsMessage } from "../../src/shared/ws/peer.js";
+import {
+  PeerIdentityModeStateMessage,
+  PeerSolutionsMessage,
+} from "../../src/shared/ws/peer.js";
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
@@ -36,8 +39,14 @@ import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
-import { applyActivityTimerState, hideActivityTimer } from "./tps/timer-display.js";
-import {applyPinnedSubmissionState, hidePinnedSubmission} from "./code-editor/share-artifact-view.js";
+import {
+  applyActivityTimerState,
+  hideActivityTimer,
+} from "./tps/timer-display.js";
+import {
+  applyPinnedSubmissionState,
+  hidePinnedSubmission,
+} from "./code-editor/share-artifact-view.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -48,6 +57,7 @@ type StudentServerMessage =
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | PeerSolutionsMessage
+  | PeerIdentityModeStateMessage
   | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage
@@ -125,6 +135,7 @@ function connectStudentSocket() {
         type: "connect",
         payload: {
           role: "student",
+          displayName: getOrCreateStudentDisplayName(),
         },
       }),
     );
@@ -349,4 +360,37 @@ function tryParseServerMessage(
     console.error("Failed to parse server message:", error);
     return null;
   }
+}
+
+function getOrCreateStudentDisplayName(): string {
+  const storageKey = "qi_student_display_name";
+  const existingDisplayName = window.localStorage.getItem(storageKey);
+
+  if (existingDisplayName && existingDisplayName.trim()) {
+    return existingDisplayName.trim();
+  }
+
+  const promptedDisplayName = window.prompt(
+    "Chosse a display name for Pair phase. This can be a pseudonym like LionKing or JustinBieber.",
+    "",
+  );
+
+  const normalizedDisplayName = normalizeDisplayName(promptedDisplayName);
+  window.localStorage.setItem(storageKey, normalizedDisplayName);
+  return normalizedDisplayName;
+}
+
+function normalizeDisplayName(rawValue: string | null): string {
+  const trimmedValue = rawValue?.trim() ?? "";
+
+  if (!trimmedValue) {
+    return createFallbackDisplayName();
+  }
+
+  const sanitizedValue = trimmedValue.replace(/\s+/g, " ").slice(0, 24);
+  return sanitizedValue || createFallbackDisplayName();
+}
+
+function createFallbackDisplayName(): string {
+  return `student-${Math.random().toString(36).slice(2, 6)}`;
 }

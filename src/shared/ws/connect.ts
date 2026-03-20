@@ -1,5 +1,6 @@
 import type { ActivityType, UserRole } from "./base.js";
 import { CodeActivityStateSummary } from "./code-editor.js";
+import { PeerIdentityMode } from "./peer.js";
 import { SharedSubmissionPreview } from "./share.js";
 import { ActivityTimerStatePayload } from "./timer.js";
 import { ActivityPhase } from "./tps.js";
@@ -7,6 +8,7 @@ import { ActivityPhase } from "./tps.js";
 export interface ConnectPayload {
   role: UserRole;
   password?: string;
+  displayName?: string;
 }
 
 export interface ConnectMessage {
@@ -66,6 +68,7 @@ export interface StateSyncMessage {
     quizActivities: QuizActivityStateSummary[];
     pollActivities: PollActivityStateSummary[];
     codeActivities: CodeActivityStateSummary[];
+    peerIdentityMode: PeerIdentityMode;
     serverTime: number;
   };
 }

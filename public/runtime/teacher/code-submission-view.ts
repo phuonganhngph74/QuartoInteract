@@ -1,8 +1,8 @@
 import {
-  CodeActivityStateSummary,
-  CodeSubmissionPreview,
-  CodeSubmissionUpdateMessage,
-} from "../../../src/shared/ws/code-editor";
+  type CodeActivityStateSummary,
+  type CodeSubmissionPreview,
+  type CodeSubmissionUpdateMessage,
+} from "../../../src/shared/ws/code-editor.js";
 
 let latestCodeSubmissionSummaries: CodeActivityStateSummary[] = [];
 

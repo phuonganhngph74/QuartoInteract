@@ -128,6 +128,30 @@ No code submission update received yet.</pre
       </section>
 
       <section class="card">
+        <h2>Peer Identity Controls</h2>
+
+        <div class="field">
+          <label for="peer-identity-mode">Peer identity mode</label>
+          <select id="peer-identity-mode">
+            <option value="pseudonym">pseudonym</option>
+            <option value="anonymous">anonymous</option>
+          </select>
+        </div>
+
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+        >
+          <button id="peer-identity-update-button" type="button">
+            Update peer identity mode
+          </button>
+        </div>
+
+        <pre id="peer-identity-output">
+Current peer identity mode: pseudonym</pre
+        >
+      </section>
+
+      <section class="card">
         <h2>Timer Controls</h2>
 
         <div class="field">

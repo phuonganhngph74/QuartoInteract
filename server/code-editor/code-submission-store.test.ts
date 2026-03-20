@@ -51,7 +51,7 @@ describe("CodeSubmissionStore", () => {
     ).toBe(true);
   });
 
-  it("excludes the requester from peer solution previews", () => {
+  it("returns anonymous peer labels when anonymous mode is active", () => {
     const submissionStore = new CodeSubmissionStore();
 
     submissionStore.storeSubmission(
@@ -76,13 +76,47 @@ describe("CodeSubmissionStore", () => {
     const peerSolutions = submissionStore.getPeerSolutionPreviews(
       "code_swap_01",
       "student-2",
-      3,
+      {
+        mode: "anonymous",
+        resolvePseudonym: () => "should-not-be-used",
+        limit: 3,
+      },
     );
 
     expect(peerSolutions.length).toBe(2);
-    expect(
-      peerSolutions.every((solution) => solution.label.startsWith("Peer")),
-    ).toBe(true);
+    expect(peerSolutions[0]?.label).toBe("Peer 1");
+    expect(peerSolutions[1]?.label).toBe("Peer 2");
+  });
+
+  it("returns pseudonym labels when pseudonym mode is active", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    submissionStore.storeSubmission(
+      "code_swap_01",
+      "student-1",
+      "public class Solution { static int a = 1; }",
+      null,
+    );
+    submissionStore.storeSubmission(
+      "code_swap_01",
+      "student-2",
+      "public class Solution { static int b = 2; }",
+      null,
+    );
+
+    const peerSolutions = submissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-2",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) =>
+          connectionId === "student-1" ? "lionking" : "fallback-name",
+        limit: 3,
+      },
+    );
+
+    expect(peerSolutions.length).toBe(1);
+    expect(peerSolutions[0]?.label).toBe("lionking");
   });
 
   it("returns a shared submission preview for a specific submitter", () => {
