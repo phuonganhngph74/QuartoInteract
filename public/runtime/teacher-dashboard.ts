@@ -51,6 +51,7 @@ import {
   renderPeerIdentityModeFromStateSync,
   renderPeerIdentityModeState,
 } from "./teacher/peer-identity-controls.js";
+import { createActivityNavigationController } from "./teacher/activity-navigation.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -77,6 +78,25 @@ const connectionStatusElement =
   document.querySelector<HTMLElement>("#connection-status");
 const connectionLogElement =
   document.querySelector<HTMLElement>("#connection-log");
+
+const dashboardLiveBadgeElement = document.querySelector<HTMLElement>(
+  "#dashboard-live-badge",
+);
+const dashboardActivityNavElement = document.querySelector<HTMLElement>(
+  "#dashboard-activity-nav",
+);
+const dashboardActivitySelectElement =
+  document.querySelector<HTMLSelectElement>("#dashboard-activity-select");
+const dashboardSelectedActivityTitleElement =
+  document.querySelector<HTMLElement>("#dashboard-selected-activity-title");
+const dashboardSelectedActivityMetaElement =
+  document.querySelector<HTMLElement>("#dashboard-selected-activity-meta");
+const dashboardPhaseBadgeElement = document.querySelector<HTMLElement>(
+  "#dashboard-phase-badge",
+);
+const dashboardTimerBadgeElement = document.querySelector<HTMLElement>(
+  "#dashboard-timer-badge",
+);
 
 const quizAggregateOutputElement = document.querySelector<HTMLElement>(
   "#quiz-aggregate-output",
@@ -153,12 +173,22 @@ const shareClearButtonElement = document.querySelector<HTMLButtonElement>(
 );
 const shareOutputElement = document.querySelector<HTMLElement>("#share-output");
 
+const codeFilterActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#code-filter-activity-id");
+
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
   !teacherConnectButton ||
   !connectionStatusElement ||
   !connectionLogElement ||
+  !dashboardLiveBadgeElement ||
+  !dashboardActivityNavElement ||
+  !dashboardActivitySelectElement ||
+  !dashboardSelectedActivityTitleElement ||
+  !dashboardSelectedActivityMetaElement ||
+  !dashboardPhaseBadgeElement ||
+  !dashboardTimerBadgeElement ||
   !quizAggregateOutputElement ||
   !quizRevealActivityIdInputElement ||
   !quizRevealButtonElement ||
@@ -187,7 +217,8 @@ if (
   !shareSubmitterIdInputElement ||
   !sharePinButtonElement ||
   !shareClearButtonElement ||
-  !shareOutputElement
+  !shareOutputElement ||
+  !codeFilterActivityIdInputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -197,6 +228,15 @@ const teacherPasswordInputElement = teacherPasswordInput;
 const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
+const dashboardLiveBadgeElementNode = dashboardLiveBadgeElement;
+const dashboardActivityNavElementNode = dashboardActivityNavElement;
+const dashboardActivitySelectElementNode = dashboardActivitySelectElement;
+const dashboardSelectedActivityTitleElementNode =
+  dashboardSelectedActivityTitleElement;
+const dashboardSelectedActivityMetaElementNode =
+  dashboardSelectedActivityMetaElement;
+const dashboardPhaseBadgeElementNode = dashboardPhaseBadgeElement;
+const dashboardTimerBadgeElementNode = dashboardTimerBadgeElement;
 const quizAggregateOutputElementNode = quizAggregateOutputElement;
 const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
 const quizRevealButtonElementNode = quizRevealButtonElement;
@@ -226,8 +266,29 @@ const shareSubmittedIdInputElementNode = shareSubmitterIdInputElement;
 const sharePinButtonElementNode = sharePinButtonElement;
 const shareClearButtonElementNode = shareClearButtonElement;
 const shareOutputElementNode = shareOutputElement;
+const codeFilterActivityIdInputElementNode = codeFilterActivityIdInputElement;
 
 let teacherSocket: WebSocket | null = null;
+
+const activityNavigationController = createActivityNavigationController({
+  navigationContainerElement: dashboardActivityNavElement,
+  navigationSelectElement: dashboardActivitySelectElement,
+  selectedTitleElement: dashboardSelectedActivityTitleElement,
+  selectedMetaElement: dashboardSelectedActivityMetaElement,
+  selectedPhaseBadgeElement: dashboardPhaseBadgeElement,
+  selectedTimerBadgeElement: dashboardTimerBadgeElement,
+  utilityInputElements: {
+    quizRevealActivityIdInputElement: quizRevealActivityIdInputElementNode,
+    tpsActivityIdInputElement: tpsActivityIdInputElementNode,
+    tpsActivityTypeSelectElement: tpsActivityTypeSelectElementNode,
+    timerActivityIdInputElement: timerActivityIdInputElementNode,
+    timerActivityTypeSelectElement: timerActivityTypeSelectElementNode,
+    shareActivityIdInputElement: shareActivityIdInputElementNode,
+    codeFilterActivityIdInputElement: codeFilterActivityIdInputElementNode,
+  },
+});
+
+activityNavigationController.bootstrapFallbackActivities();
 
 registerQuizRevealControls({
   getSocket: () => teacherSocket,
@@ -298,6 +359,7 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
 
   teacherConnectButtonElement.disabled = true;
   updateStatus("Connecting to WebSocket server...", "default");
+  updateLiveBadge("Connecting", false);
   appendLogLine("Opening teacher WebSocket connection...");
 
   const webSocketProtocol =
@@ -329,6 +391,7 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
     const parsed = tryParseServerMessage(event.data);
     if (!parsed) {
       updateStatus("Received invalid message from server.", "error");
+      updateLiveBadge("Error", false);
       appendLogLine("Failed to parse server message.");
       teacherConnectButtonElement.disabled = false;
       return;
@@ -339,12 +402,14 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
 
   socket.addEventListener("close", () => {
     appendLogLine("WebSocket connection closed.");
+    updateLiveBadge("Offline", false);
     teacherConnectButtonElement.disabled = false;
     teacherSocket = null;
   });
 
   socket.addEventListener("error", () => {
     updateStatus("WebSocket connection error occurred.", "error");
+    updateLiveBadge("Error", false);
     appendLogLine("WebSocket connection error.");
     teacherConnectButtonElement.disabled = false;
   });
@@ -359,18 +424,27 @@ function updateStatus(
     variant === "default" ? "status" : `status ${variant}`;
 }
 
+function updateLiveBadge(label: string, connected: boolean): void {
+  dashboardLiveBadgeElementNode.textContent = label;
+  dashboardLiveBadgeElementNode.className = connected
+    ? "dashboard-chip dashboard-chip-live"
+    : "dashboard-chip dashboard-chip-live-offline";
+}
+
 function handleTeacherServerMessage(message: TeacherServerMessage) {
   if (message.type === "connect_ack") {
     updateStatus(
       `Connected as ${message.payload.role}. Connection ID: ${message.payload.connectionId}`,
       "connected",
     );
+    updateLiveBadge("Live", true);
     teacherConnectButtonElement.disabled = false;
     return;
   }
 
   if (message.type === "connect_error") {
     updateStatus(message.payload.message, "error");
+    updateLiveBadge("Error", false);
     teacherConnectButtonElement.disabled = false;
     return;
   }
@@ -378,6 +452,10 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   if (message.type === "state_sync") {
     appendLogLine(
       `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
+    );
+
+    activityNavigationController.applyActivityStateSummaries(
+      message.payload.activities,
     );
 
     renderQuizAggregatesSummaryList(
@@ -441,10 +519,18 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "phase_change") {
     renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
+    activityNavigationController.applyPhaseChange(
+      message.payload.activityId,
+      message.payload.phase,
+    );
     return;
   }
   if (message.type === "timer_state") {
     renderLatestTimerState(timerOutputElementNode, message);
+    activityNavigationController.applyTimerState(
+      message.payload.activityId,
+      message.payload.timer,
+    );
     return;
   }
 
