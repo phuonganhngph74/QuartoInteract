@@ -95,7 +95,7 @@ function updateTimerText(timerElement: HTMLElement, remainingMs: number): void {
   timerElement.textContent = `Timer: ${formatRemainingTime(remainingMs)}`;
 }
 
-function formatRemainingTime(remainingMs: number): string {
+export function formatRemainingTime(remainingMs: number): string {
   const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
