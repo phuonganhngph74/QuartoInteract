@@ -43,6 +43,7 @@ body {
   border-radius: var(--dashboard-radius);
   box-shadow: var(--dashboard-shadow);
   padding: 20px 22px;
+  min-width: 0;
 }
 
 .dashboard-hero {
@@ -147,7 +148,7 @@ body {
 
 .dashboard-layout {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -156,6 +157,7 @@ body {
 .dashboard-main {
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .dashboard-activity-nav-card h2,
@@ -223,15 +225,22 @@ body {
   line-height: 1.5;
 }
 
+#connection-log {
+  max-height: 360px;
+  overflow: auto;
+}
+
 .dashboard-stack {
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .dashboard-two-column {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+  align-items: start;
 }
 
 .field {
@@ -328,5 +337,213 @@ button:hover {
 
   .dashboard-activity-select {
     display: block;
+  }
+}
+
+.dashboard-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dashboard-metric-card {
+  border: 1px solid var(--dashboard-border);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf9 0%, #ffffff 100%);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  min-height: 132px;
+}
+
+.dashboard-metric-label {
+  color: var(--dashboard-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.dashboard-metric-value {
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.dashboard-metric-meta {
+  color: var(--dashboard-muted);
+  font-size: 0.92rem;
+}
+
+.dashboard-panel-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+
+#dashboard-activity-chart,
+#dashboard-recent-submissions {
+  min-height: 220px;
+}
+
+#dashboard-recent-submissions {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.dashboard-empty-state {
+  padding: 18px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: var(--dashboard-muted);
+}
+
+.dashboard-distribution-chart {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-distribution-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 86px;
+  gap: 12px;
+  align-items: center;
+}
+
+.dashboard-distribution-label {
+  font-weight: 600;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.dashboard-distribution-bar-track {
+  height: 14px;
+  border-radius: 999px;
+  background: #ede9e1;
+  overflow: hidden;
+}
+
+.dashboard-distribution-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #355cde 0%, #6d8cff 100%);
+}
+
+.dashboard-distribution-value {
+  text-align: right;
+  color: var(--dashboard-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-submission-list {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-submission-card {
+  border: 1px solid var(--dashboard-border);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-submission-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dashboard-submission-title {
+  font-weight: 700;
+}
+
+.dashboard-submission-meta {
+  color: var(--dashboard-muted);
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+
+.dashboard-submission-tests {
+  color: var(--dashboard-muted);
+  font-size: 0.92rem;
+}
+
+.dashboard-submission-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.dashboard-submission-badge-pass {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.12);
+}
+
+.dashboard-submission-badge-fail {
+  color: #b45309;
+  background: rgba(180, 83, 9, 0.12);
+}
+
+.dashboard-submission-badge-error {
+  color: #b91c1c;
+  background: rgba(185, 28, 28, 0.12);
+}
+
+.dashboard-code-preview {
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #111827;
+  color: #e5e7eb;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1120px) {
+  .dashboard-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-distribution-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-distribution-value {
+    text-align: left;
+  }
+}
+
+@media (max-width: 720px) {
+  .teacher-dashboard-page {
+    padding: 16px;
+  }
+
+  .dashboard-card {
+    padding: 18px;
+  }
+
+  .dashboard-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-login-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-login-row .field {
+    min-width: 0;
   }
 }

@@ -1,6 +1,7 @@
 import type { ActivityType, UserRole } from "./base.js";
 import { CodeActivityStateSummary } from "./code-editor.js";
 import { PeerIdentityMode } from "./peer.js";
+import { SessionPresenceStatePayload } from "./presence.js";
 import { SharedSubmissionPreview } from "./share.js";
 import { ActivityTimerStatePayload } from "./timer.js";
 import { ActivityPhase } from "./tps.js";
@@ -69,6 +70,7 @@ export interface StateSyncMessage {
     pollActivities: PollActivityStateSummary[];
     codeActivities: CodeActivityStateSummary[];
     peerIdentityMode: PeerIdentityMode;
+    sessionPresence: SessionPresenceStatePayload;
     serverTime: number;
   };
 }

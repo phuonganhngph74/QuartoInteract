@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
-import { WebSocketServer, type WebSocket, type RawData } from "ws";
+import { WebSocket, WebSocketServer, type RawData } from "ws";
 
 import { QuizService } from "./quiz/quiz-service.js";
 import { QuizStore } from "./quiz/quiz-store.js";
@@ -63,6 +63,7 @@ import {
   isSharePinningAllowedInPhase,
   isStudentSubmissionAllowedInPhase,
 } from "./tps/activity-phase-rules.js";
+import { SessionPresenceStateMessage } from "../src/shared/ws/presence.js";
 
 interface ConnectionContext {
   connectionId: string;
@@ -91,7 +92,8 @@ type OutboundMessage =
   | PeerSolutionsMessage
   | PeerIdentityModeStateMessage
   | TimerStateMessage
-  | PinnedSubmissionStateMessage;
+  | PinnedSubmissionStateMessage
+  | SessionPresenceStateMessage;
 
 type TeacherBroadcastMessage =
   | QuizAggregateMessage
@@ -253,6 +255,7 @@ export function createApplicationWebSocketServer(
 
     socket.on("close", () => {
       connectionContexts.delete(socket);
+      broadcastSessionPresenceToTeachers(connectionContexts);
     });
   });
 
@@ -324,11 +327,14 @@ function handleInitialConnectMessage(
     payload: {
       ...sessionStateManager.createSessionStateSnapshot(),
       peerIdentityMode: peerIdentityManager.getMode(),
+      sessionPresence: createSessionPresencePayload(connectionContexts),
     },
   };
 
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
+
+  broadcastSessionPresenceToTeachers(connectionContexts);
 
   syncPairPhasePeerSolutions(
     socket,
@@ -959,4 +965,42 @@ function resolvePeerDisplayName(
   }
 
   return `student-${connectionId.slice(0, 4)}`;
+}
+
+function broadcastSessionPresenceToTeachers(
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  const sessionPresenceStateMessage: SessionPresenceStateMessage = {
+    type: "session_presence_state",
+    payload: createSessionPresencePayload(connectionContexts),
+  };
+
+  for (const [socket, connectionContext] of connectionContexts.entries()) {
+    if (connectionContext.role !== "teacher") {
+      continue;
+    }
+
+    sendMessage(socket, sessionPresenceStateMessage);
+  }
+}
+
+function createSessionPresencePayload(
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): SessionPresenceStateMessage["payload"] {
+  let studentCount = 0;
+  let teacherCount = 0;
+  for (const connectionContext of connectionContexts.values()) {
+    if (connectionContext.role === "student") {
+      studentCount += 1;
+      continue;
+    }
+
+    teacherCount += 1;
+  }
+
+  return {
+    studentCount,
+    teacherCount,
+    updatedAt: Date.now(),
+  };
 }

@@ -90,6 +90,43 @@
           <section class="dashboard-main">
             <div class="dashboard-stack">
               <section class="dashboard-card dashboard-section-card">
+                <h2>Live overview</h2>
+                <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
+                  <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
+                </div>
+              </section>
+
+              <div class="dashboard-two-column">
+                <section class="dashboard-card dashboard-section-card">
+                  <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
+                  <p
+                    id="dashboard-activity-chart-subtitle"
+                    class="dashboard-helper-text"
+                  >
+                    Choose an activity from the navigation.
+                  </p>
+                  <div
+                    id="dashboard-activity-chart"
+                    class="dashboard-panel-body"
+                  >
+                    <div class="dashboard-empty-state">No live activity selected.</div>
+                  </div>
+                </section>
+
+                <section class="dashboard-card dashboard-section-card">
+                  <h2>Recent code submissions</h2>
+                  <div
+                    id="dashboard-recent-submissions"
+                    class="dashboard-panel-body"
+                  >
+                    <div class="dashboard-empty-state">
+                      Select a code activity to inspect recent submissions.
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <section class="dashboard-card dashboard-section-card">
                 <h2>Code submission filters</h2>
                 <p class="dashboard-helper-text">
                   The selected activity is synced automatically. Sorting and filtering stay active for code activities.
@@ -271,7 +308,7 @@
               </div>
 
               <section class="dashboard-card dashboard-section-card">
-                <h2>Latest code submission updates</h2>
+                <h2>Detailed code submissions</h2>
                 <pre id="code-submission-output">No code submission update received yet.</pre>
               </section>
             </div>

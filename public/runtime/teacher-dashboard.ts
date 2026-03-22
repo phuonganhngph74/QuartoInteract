@@ -1,7 +1,13 @@
-import { CodeSubmissionUpdateMessage } from "../../src/shared/ws/code-editor.js";
 import {
+  CodeActivityStateSummary,
+  CodeSubmissionUpdateMessage,
+} from "../../src/shared/ws/code-editor.js";
+import {
+  ActivityStateSummary,
   ConnectAckMessage,
   ConnectErrorMessage,
+  PollActivityStateSummary,
+  QuizActivityStateSummary,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
 import { PollAggregateMessage } from "../../src/shared/ws/poll.js";
@@ -52,6 +58,9 @@ import {
   renderPeerIdentityModeState,
 } from "./teacher/peer-identity-controls.js";
 import { createActivityNavigationController } from "./teacher/activity-navigation.js";
+import type { SessionPresenceStateMessage } from "../../src/shared/ws/presence.js";
+import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
+import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -62,6 +71,7 @@ type TeacherServerMessage =
   | PollAggregateMessage
   | CodeSubmissionUpdateMessage
   | PeerIdentityModeStateMessage
+  | SessionPresenceStateMessage
   | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage;
@@ -96,6 +106,21 @@ const dashboardPhaseBadgeElement = document.querySelector<HTMLElement>(
 );
 const dashboardTimerBadgeElement = document.querySelector<HTMLElement>(
   "#dashboard-timer-badge",
+);
+
+const dashboardMetricsGridElement = document.querySelector<HTMLElement>(
+  "#dashboard-metrics-grid",
+);
+const dashboardActivityChartTitleElement = document.querySelector<HTMLElement>(
+  "#dashboard-activity-chart-title",
+);
+const dashboardActivityChartSubtitleElement =
+  document.querySelector<HTMLElement>("#dashboard-activity-chart-subtitle");
+const dashboardActivityChartElement = document.querySelector<HTMLElement>(
+  "#dashboard-activity-chart",
+);
+const dashboardRecentSubmissionsElement = document.querySelector<HTMLElement>(
+  "#dashboard-recent-submissions",
 );
 
 const quizAggregateOutputElement = document.querySelector<HTMLElement>(
@@ -189,6 +214,11 @@ if (
   !dashboardSelectedActivityMetaElement ||
   !dashboardPhaseBadgeElement ||
   !dashboardTimerBadgeElement ||
+  !dashboardMetricsGridElement ||
+  !dashboardActivityChartTitleElement ||
+  !dashboardActivityChartSubtitleElement ||
+  !dashboardActivityChartElement ||
+  !dashboardRecentSubmissionsElement ||
   !quizAggregateOutputElement ||
   !quizRevealActivityIdInputElement ||
   !quizRevealButtonElement ||
@@ -229,14 +259,12 @@ const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
 const dashboardLiveBadgeElementNode = dashboardLiveBadgeElement;
-const dashboardActivityNavElementNode = dashboardActivityNavElement;
-const dashboardActivitySelectElementNode = dashboardActivitySelectElement;
-const dashboardSelectedActivityTitleElementNode =
-  dashboardSelectedActivityTitleElement;
-const dashboardSelectedActivityMetaElementNode =
-  dashboardSelectedActivityMetaElement;
-const dashboardPhaseBadgeElementNode = dashboardPhaseBadgeElement;
-const dashboardTimerBadgeElementNode = dashboardTimerBadgeElement;
+const dashboardMetricsGridElementNode = dashboardMetricsGridElement;
+const dashboardActivityChartTitleElementNode = dashboardActivityChartTitleElement;
+const dashboardActivityChartSubtitleElementNode =
+  dashboardActivityChartSubtitleElement;
+const dashboardActivityChartElementNode = dashboardActivityChartElement;
+const dashboardRecentSubmissionsElementNode = dashboardRecentSubmissionsElement;
 const quizAggregateOutputElementNode = quizAggregateOutputElement;
 const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
 const quizRevealButtonElementNode = quizRevealButtonElement;
@@ -269,6 +297,11 @@ const shareOutputElementNode = shareOutputElement;
 const codeFilterActivityIdInputElementNode = codeFilterActivityIdInputElement;
 
 let teacherSocket: WebSocket | null = null;
+let latestActivitySummaries: ActivityStateSummary[] = [];
+let latestQuizActivitySummaries: QuizActivityStateSummary[] = [];
+let latestPollActivitySummaries: PollActivityStateSummary[] = [];
+let latestCodeActivitySummaries: CodeActivityStateSummary[] = [];
+let latestSessionPresence: SessionPresenceStateMessage["payload"] | null = null;
 
 const activityNavigationController = createActivityNavigationController({
   navigationContainerElement: dashboardActivityNavElement,
@@ -289,6 +322,9 @@ const activityNavigationController = createActivityNavigationController({
 });
 
 activityNavigationController.bootstrapFallbackActivities();
+activityNavigationController.subscribe(() => {
+  renderDashboardOverview();
+});
 
 registerQuizRevealControls({
   getSocket: () => teacherSocket,
@@ -454,6 +490,12 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
     );
 
+    latestActivitySummaries = message.payload.activities;
+    latestQuizActivitySummaries = message.payload.quizActivities;
+    latestPollActivitySummaries = message.payload.pollActivities;
+    latestCodeActivitySummaries = message.payload.codeActivities;
+    latestSessionPresence = message.payload.sessionPresence;
+
     activityNavigationController.applyActivityStateSummaries(
       message.payload.activities,
     );
@@ -499,34 +541,42 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       message.payload.activities,
     );
 
+    renderDashboardOverview();
     return;
   }
 
   if (message.type === "quiz_aggregate") {
-    renderLatestQuizAggregate(quizAggregateOutputElementNode, message);
+    upsertQuizAggregate(message);
+    renderDashboardOverview();
     return;
   }
 
   if (message.type === "poll_aggregate") {
-    renderLatestPollAggregate(pollAggregateOutputElementNode, message);
+    upsertPollAggregate(message);
+    renderDashboardOverview();
     return;
   }
 
   if (message.type === "code_submission_update") {
+    upsertCodeActivitySummary(message.payload);
     renderLatestCodeSubmissionUpdate(codeSubmissionOutputElementNode, message);
+    renderDashboardOverview();
     return;
   }
 
   if (message.type === "phase_change") {
     renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
+    upsertActivityPhase(message.payload.activityId, message.payload.phase);
     activityNavigationController.applyPhaseChange(
       message.payload.activityId,
       message.payload.phase,
     );
     return;
   }
+
   if (message.type === "timer_state") {
     renderLatestTimerState(timerOutputElementNode, message);
+    upsertActivityTimer(message.payload.activityId, message.payload.timer);
     activityNavigationController.applyTimerState(
       message.payload.activityId,
       message.payload.timer,
@@ -545,9 +595,120 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
     return;
   }
 
+  if (message.type === "session_presence_state") {
+    latestSessionPresence = message.payload;
+    renderDashboardOverview();
+    return;
+  }
+
   if (message.type === "quiz_reveal_state") {
     renderQuizRevealState(quizRevealStateOutputElementNode, message);
   }
+}
+
+function renderDashboardOverview() {
+  renderDashboardMetrics(dashboardMetricsGridElementNode, {
+    selectedActivity: activityNavigationController.getSelectedActivity(),
+    activities: latestActivitySummaries,
+    quizActivities: latestQuizActivitySummaries,
+    pollActivities: latestPollActivitySummaries,
+    codeActivities: latestCodeActivitySummaries,
+    sessionPresence: latestSessionPresence,
+  });
+
+  renderSelectedActivityPanels(
+    dashboardActivityChartTitleElementNode,
+    dashboardActivityChartSubtitleElementNode,
+    dashboardActivityChartElementNode,
+    dashboardRecentSubmissionsElementNode,
+    {
+      selectedActivity: activityNavigationController.getSelectedActivity(),
+      quizActivities: latestQuizActivitySummaries,
+      pollActivities: latestPollActivitySummaries,
+      codeActivities: latestCodeActivitySummaries,
+    },
+  );
+}
+
+function upsertQuizAggregate(message: QuizAggregateMessage) {
+  const nextSummary: QuizActivityStateSummary = {
+    activityId: message.payload.activityId,
+    totalSubmissions: message.payload.totalSubmissions,
+    distribution: message.payload.distribution,
+    updatedAt: message.payload.updatedAt,
+  };
+
+  latestQuizActivitySummaries = upsertSummaryByActivityId(
+    latestQuizActivitySummaries,
+    nextSummary,
+  );
+}
+
+function upsertCodeActivitySummary(nextSummary: CodeActivityStateSummary) {
+  latestCodeActivitySummaries = upsertSummaryByActivityId(
+    latestCodeActivitySummaries,
+    nextSummary,
+  );
+}
+
+function upsertActivityPhase(
+  activityId: string,
+  phase: ActivityStateSummary["phase"],
+) {
+  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
+    activitySummary.activityId === activityId
+      ? {
+          ...activitySummary,
+          phase,
+          phaseUpdatedAt: Date.now(),
+        }
+      : activitySummary,
+  );
+}
+
+function upsertActivityTimer(
+  activityId: string,
+  timer: ActivityStateSummary["timer"],
+) {
+  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
+    activitySummary.activityId === activityId
+      ? {
+          ...activitySummary,
+          timer,
+        }
+      : activitySummary,
+  );
+}
+
+function upsertSummaryByActivityId<T extends { activityId: string }>(
+  summaries: T[],
+  nextSummary: T,
+): T[] {
+  const existingIndex = summaries.findIndex(
+    (summary) => summary.activityId === nextSummary.activityId,
+  );
+
+  if (existingIndex < 0) {
+    return [...summaries, nextSummary];
+  }
+
+  const nextSummaries = [...summaries];
+  nextSummaries[existingIndex] = nextSummary;
+  return nextSummaries;
+}
+
+function upsertPollAggregate(message: PollAggregateMessage) {
+  const nextSummary: PollActivityStateSummary = {
+    activityId: message.payload.activityId,
+    totalSubmissions: message.payload.totalSubmissions,
+    distribution: message.payload.distribution,
+    updatedAt: message.payload.updatedAt,
+  };
+
+  latestPollActivitySummaries = upsertSummaryByActivityId(
+    latestPollActivitySummaries,
+    nextSummary,
+  );
 }
 
 function appendLogLine(message: string) {

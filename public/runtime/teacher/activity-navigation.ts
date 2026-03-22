@@ -1,8 +1,8 @@
-import { ActivityType } from "../../../src/shared/ws/base";
-import { ActivityStateSummary } from "../../../src/shared/ws/connect";
-import { ActivityTimerStatePayload } from "../../../src/shared/ws/timer";
-import { ActivityPhase } from "../../../src/shared/ws/tps";
-import { formatRemainingTime } from "../tps/timer-display";
+import type { ActivityType } from "../../../src/shared/ws/base.js";
+import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
+import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
+import type { ActivityPhase } from "../../../src/shared/ws/tps.js";
+import { formatRemainingTime } from "../tps/timer-display.js";
 
 interface ActivityDisplayMetadata {
   title: string;
@@ -10,14 +10,17 @@ interface ActivityDisplayMetadata {
   order: number;
 }
 
-interface ActivityViewModel {
+export interface SelectedActivitySummary {
   activityId: string;
   type: ActivityType;
   title: string;
   subtitle: string;
-  order: number;
   phase: ActivityPhase;
   timer: ActivityTimerStatePayload;
+}
+
+interface ActivityViewModel extends SelectedActivitySummary {
+  order: number;
 }
 
 interface UtilityInputElements {
@@ -35,6 +38,8 @@ export interface ActivityNavigationController {
   applyActivityStateSummaries(activitySummaries: ActivityStateSummary[]): void;
   applyPhaseChange(activityId: string, phase: ActivityPhase): void;
   applyTimerState(activityId: string, timer: ActivityTimerStatePayload): void;
+  getSelectedActivity(): SelectedActivitySummary | null;
+  subscribe(listener: () => void): void;
 }
 
 export interface ActivityNavigationDependencies {
@@ -80,12 +85,13 @@ export function createActivityNavigationController(
 
   let activities: ActivityViewModel[] = [];
   let selectedActivityId: string | null = null;
+  const listeners: Array<() => void> = [];
 
   navigationSelectElement.addEventListener("change", () => {
     setSelectedActivity(navigationSelectElement.value);
   });
 
-  function bootstrapFallbackActivities() {
+  function bootstrapFallbackActivities(): void {
     if (activities.length > 0) {
       return;
     }
@@ -106,7 +112,7 @@ export function createActivityNavigationController(
 
   function applyActivityStateSummaries(
     activitySummaries: ActivityStateSummary[],
-  ) {
+  ): void {
     if (activitySummaries.length === 0) {
       bootstrapFallbackActivities();
       return;
@@ -137,7 +143,7 @@ export function createActivityNavigationController(
 
     if (
       !selectedActivityId ||
-      activities.some((activity) => activity.activityId === selectedActivityId)
+      !activities.some((activity) => activity.activityId === selectedActivityId)
     ) {
       selectedActivityId = activities[0].activityId ?? null;
     }
@@ -146,7 +152,7 @@ export function createActivityNavigationController(
     renderSelectedActivity();
   }
 
-  function applyPhaseChange(activityId: string, phase: ActivityPhase) {
+  function applyPhaseChange(activityId: string, phase: ActivityPhase): void {
     const matchingActivity = activities.find(
       (activity) => activity.activityId === activityId,
     );
@@ -162,7 +168,7 @@ export function createActivityNavigationController(
   function applyTimerState(
     activityId: string,
     timer: ActivityTimerStatePayload,
-  ) {
+  ): void {
     const matchingActivity = activities.find(
       (activity) => activity.activityId === activityId,
     );
@@ -174,7 +180,30 @@ export function createActivityNavigationController(
     renderSelectedActivity();
   }
 
-  function setSelectedActivity(activityId: string) {
+  function getSelectedActivity(): SelectedActivitySummary | null {
+    const selectedActivity = activities.find(
+      (activity) => activity.activityId === selectedActivityId,
+    );
+
+    if (!selectedActivity) {
+      return null;
+    }
+
+    return {
+      activityId: selectedActivity.activityId,
+      type: selectedActivity.type,
+      title: selectedActivity.title,
+      subtitle: selectedActivity.subtitle,
+      phase: selectedActivity.phase,
+      timer: selectedActivity.timer,
+    };
+  }
+
+  function subscribe(listener: () => void): void {
+    listeners.push(listener);
+  }
+
+  function setSelectedActivity(activityId: string): void {
     if (!activities.some((activity) => activity.activityId === activityId)) {
       return;
     }
@@ -184,7 +213,7 @@ export function createActivityNavigationController(
     renderSelectedActivity();
   }
 
-  function renderNavigation() {
+  function renderNavigation(): void {
     navigationContainerElement.innerHTML = "";
 
     for (const activity of activities) {
@@ -220,7 +249,7 @@ export function createActivityNavigationController(
     }
   }
 
-  function renderSelectedActivity() {
+  function renderSelectedActivity(): void {
     const selectedActivity =
       activities.find(
         (activity) => activity.activityId === selectedActivityId,
@@ -250,9 +279,10 @@ export function createActivityNavigationController(
     );
 
     syncUtilityInputs(selectedActivity);
+    notifyListeners();
   }
 
-  function syncUtilityInputs(activity: ActivityViewModel | null) {
+  function syncUtilityInputs(activity: ActivityViewModel | null): void {
     const nextActivityId = activity?.activityId ?? "";
     const nextActivityType = activity?.type ?? "quiz";
 
@@ -279,11 +309,19 @@ export function createActivityNavigationController(
     }
   }
 
+  function notifyListeners(): void {
+    for (const listener of listeners) {
+      listener();
+    }
+  }
+
   return {
     bootstrapFallbackActivities,
     applyActivityStateSummaries,
     applyPhaseChange,
     applyTimerState,
+    getSelectedActivity,
+    subscribe,
   };
 }
 
