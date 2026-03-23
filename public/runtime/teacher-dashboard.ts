@@ -61,6 +61,8 @@ import { createActivityNavigationController } from "./teacher/activity-navigatio
 import type { SessionPresenceStateMessage } from "../../src/shared/ws/presence.js";
 import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
 import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
+import { createContextualControlsController } from "./teacher/contextual-controls.js";
+import { createCodeReviewWorkspaceController } from "./teacher/code-review-workspace.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -121,6 +123,51 @@ const dashboardActivityChartElement = document.querySelector<HTMLElement>(
 );
 const dashboardRecentSubmissionsElement = document.querySelector<HTMLElement>(
   "#dashboard-recent-submissions",
+);
+const dashboardCodeFilterSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-code-filter-section",
+);
+const dashboardPeerIdentitySectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-peer-identity-controls-section",
+);
+const dashboardTimerSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-timer-section",
+);
+const dashboardRevealSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-reveal-section",
+);
+const dashboardCodeReviewSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-code-review-section",
+);
+const dashboardDetailedCodeSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-detailed-code-section",
+);
+const dashboardSubmissionRailElement = document.querySelector<HTMLElement>(
+  "#dashboard-submission-rail",
+);
+const dashboardReviewPreviewTitleElement = document.querySelector<HTMLElement>(
+  "#dashboard-review-preview-title",
+);
+const dashboardReviewPreviewMetaElement = document.querySelector<HTMLElement>(
+  "#dashboard-review-preview-meta",
+);
+const dashboardReviewPreviewStatusElement = document.querySelector<HTMLElement>(
+  "#dashboard-review-preview-status",
+);
+const dashboardReviewPreviewTestsElement = document.querySelector<HTMLElement>(
+  "#dashboard-review-preview-tests",
+);
+const dashboardReviewPreviewCodeElement = document.querySelector<HTMLElement>(
+  "#dashboard-review-preview-code",
+);
+const dashboardReviewPinButtonElement =
+  document.querySelector<HTMLButtonElement>("#dashboard-review-pin-button");
+const dashboardReviewClearPinButtonElement =
+  document.querySelector<HTMLButtonElement>(
+    "#dashboard-review-clear-pin-button",
+  );
+const dashboardCodeReviewStatusElement = document.querySelector<HTMLElement>(
+  "#dashboard-code-review-status",
 );
 
 const quizAggregateOutputElement = document.querySelector<HTMLElement>(
@@ -219,6 +266,21 @@ if (
   !dashboardActivityChartSubtitleElement ||
   !dashboardActivityChartElement ||
   !dashboardRecentSubmissionsElement ||
+  !dashboardCodeFilterSectionElement ||
+  !dashboardPeerIdentitySectionElement ||
+  !dashboardTimerSectionElement ||
+  !dashboardRevealSectionElement ||
+  !dashboardCodeReviewSectionElement ||
+  !dashboardDetailedCodeSectionElement ||
+  !dashboardSubmissionRailElement ||
+  !dashboardReviewPreviewTitleElement ||
+  !dashboardReviewPreviewMetaElement ||
+  !dashboardReviewPreviewStatusElement ||
+  !dashboardReviewPreviewTestsElement ||
+  !dashboardReviewPreviewCodeElement ||
+  !dashboardReviewPinButtonElement ||
+  !dashboardReviewClearPinButtonElement ||
+  !dashboardCodeReviewStatusElement ||
   !quizAggregateOutputElement ||
   !quizRevealActivityIdInputElement ||
   !quizRevealButtonElement ||
@@ -260,11 +322,37 @@ const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
 const dashboardLiveBadgeElementNode = dashboardLiveBadgeElement;
 const dashboardMetricsGridElementNode = dashboardMetricsGridElement;
-const dashboardActivityChartTitleElementNode = dashboardActivityChartTitleElement;
+const dashboardActivityChartTitleElementNode =
+  dashboardActivityChartTitleElement;
 const dashboardActivityChartSubtitleElementNode =
   dashboardActivityChartSubtitleElement;
 const dashboardActivityChartElementNode = dashboardActivityChartElement;
 const dashboardRecentSubmissionsElementNode = dashboardRecentSubmissionsElement;
+const dashboardCodeFilterSectionElementNode = dashboardCodeFilterSectionElement;
+const dashboardPeerIdentitySectionElementNode =
+  dashboardPeerIdentitySectionElement;
+const dashboardTimerSectionElementNode = dashboardTimerSectionElement;
+const dashboardRevealSectionElementNode = dashboardRevealSectionElement;
+const dashboardCodeReviewSectionElementNode = dashboardCodeReviewSectionElement;
+const dashboardDetailedCodeSectionElementNode =
+  dashboardDetailedCodeSectionElement;
+const dashboardSubmissionRailElementNode = dashboardSubmissionRailElement;
+const dashboardReviewPreviewTitleElementNode =
+  dashboardReviewPreviewTitleElement;
+const dashboardReviewPreviewMetaElementNode =
+  dashboardReviewPreviewMetaElement;
+const dashboardReviewPreviewStatusElementNode =
+  dashboardReviewPreviewStatusElement;
+const dashboardReviewPreviewTestsElementNode =
+  dashboardReviewPreviewTestsElement;
+const dashboardReviewPreviewCodeElementNode =
+  dashboardReviewPreviewCodeElement;
+const dashboardReviewPinButtonElementNode =
+  dashboardReviewPinButtonElement;
+const dashboardReviewClearPinButtonElementNode =
+  dashboardReviewClearPinButtonElement;
+const dashboardCodeReviewStatusElementNode =
+  dashboardCodeReviewStatusElement;
 const quizAggregateOutputElementNode = quizAggregateOutputElement;
 const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
 const quizRevealButtonElementNode = quizRevealButtonElement;
@@ -319,6 +407,35 @@ const activityNavigationController = createActivityNavigationController({
     shareActivityIdInputElement: shareActivityIdInputElementNode,
     codeFilterActivityIdInputElement: codeFilterActivityIdInputElementNode,
   },
+});
+
+const contextualControlsController = createContextualControlsController({
+  codeFilterSectionElement: dashboardCodeFilterSectionElementNode,
+  peerIdentitySectionElement: dashboardPeerIdentitySectionElementNode,
+  timerSectionElement: dashboardTimerSectionElementNode,
+  revealSectionElement: dashboardRevealSectionElementNode,
+  codeReviewSectionElement: dashboardCodeReviewSectionElementNode,
+  detailedCodeSectionElement: dashboardDetailedCodeSectionElementNode,
+  phaseButtonElements: {
+    think: tpsThinkButtonElementNode,
+    pair: tpsPairButtonElementNode,
+    share: tpsShareButtonElementNode,
+    done: tpsDoneButtonElementNode,
+  },
+});
+
+const codeReviewWorkspaceController = createCodeReviewWorkspaceController({
+  getSocket: () => teacherSocket,
+  sectionElement: dashboardCodeReviewSectionElementNode,
+  submissionRailElement: dashboardSubmissionRailElementNode,
+  previewTitleElement: dashboardReviewPreviewTitleElementNode,
+  previewMetaElement: dashboardReviewPreviewMetaElementNode,
+  previewStatusElement: dashboardReviewPreviewStatusElementNode,
+  previewTestsElement: dashboardReviewPreviewTestsElementNode,
+  previewCodeElement: dashboardReviewPreviewCodeElementNode,
+  pinButtonElement: dashboardReviewPinButtonElementNode,
+  clearPinButtonElement: dashboardReviewClearPinButtonElementNode,
+  workspaceStatusElement: dashboardCodeReviewStatusElementNode,
 });
 
 activityNavigationController.bootstrapFallbackActivities();
@@ -585,7 +702,8 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   }
 
   if (message.type === "pinned_submission_state") {
-    renderPinnedSubmissionState(shareOutputElementNode, message);
+    upsertPinnedSubmissionState(message.payload.activityId, message.payload.pinnedSubmission, message.payload.updatedAt);
+    renderDashboardOverview();
     return;
   }
 
@@ -607,8 +725,12 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 }
 
 function renderDashboardOverview() {
+  const selectedActivity = activityNavigationController.getSelectedActivity();
+
+  contextualControlsController.applySelectedActivity(selectedActivity);
+
   renderDashboardMetrics(dashboardMetricsGridElementNode, {
-    selectedActivity: activityNavigationController.getSelectedActivity(),
+    selectedActivity,
     activities: latestActivitySummaries,
     quizActivities: latestQuizActivitySummaries,
     pollActivities: latestPollActivitySummaries,
@@ -622,12 +744,18 @@ function renderDashboardOverview() {
     dashboardActivityChartElementNode,
     dashboardRecentSubmissionsElementNode,
     {
-      selectedActivity: activityNavigationController.getSelectedActivity(),
+      selectedActivity,
       quizActivities: latestQuizActivitySummaries,
       pollActivities: latestPollActivitySummaries,
       codeActivities: latestCodeActivitySummaries,
     },
   );
+
+  codeReviewWorkspaceController.render({
+    selectedActivity,
+    activitySummaries: latestActivitySummaries,
+    codeActivities: latestCodeActivitySummaries,
+  });
 }
 
 function upsertQuizAggregate(message: QuizAggregateMessage) {
@@ -708,6 +836,22 @@ function upsertPollAggregate(message: PollAggregateMessage) {
   latestPollActivitySummaries = upsertSummaryByActivityId(
     latestPollActivitySummaries,
     nextSummary,
+  );
+}
+
+function upsertPinnedSubmissionState(
+  activityId: string,
+  pinnedSubmission: ActivityStateSummary["pinnedSubmission"],
+  updatedAt: number,
+): void {
+  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
+    activitySummary.activityId === activityId
+      ? {
+          ...activitySummary,
+          pinnedSubmission,
+          pinnedSubmissionUpdatedAt: updatedAt,
+        }
+      : activitySummary,
   );
 }
 

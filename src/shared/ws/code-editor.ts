@@ -58,6 +58,9 @@ export interface CodeSubmissionPreview {
   passed: boolean;
   passedCount: number;
   failedCount: number;
+  compilationError?: string;
+  runtimeError?: string;
+  timeout?: boolean;
 }
 
 export interface CodeActivityStateSummary {

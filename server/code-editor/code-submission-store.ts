@@ -94,8 +94,8 @@ export class CodeSubmissionStore {
         (submissionRecord) =>
           submissionRecord.connectionId !== excludeConnectionId,
       )
-      .slice(0, options.limit);
-      
+      .slice(0, options.limit ?? 2);
+
     return latestSubmissions.map((submissionRecord, index) => ({
       label:
         options.mode === "anonymous"
@@ -139,7 +139,7 @@ export class CodeSubmissionStore {
     return {
       submittedId: submissionRecord.connectionId,
       submittedAt: submissionRecord.submittedAt,
-      codePreview: this.createCodePreview(submissionRecord.code, 4, 220),
+      codePreview: this.createCodePreview(submissionRecord.code, 6, 420),
       compiled: latestResult?.compiled ?? false,
       passed:
         !!latestResult &&
@@ -149,6 +149,9 @@ export class CodeSubmissionStore {
         failedCount === 0,
       passedCount,
       failedCount,
+      compilationError: latestResult?.compilationError,
+      runtimeError: latestResult?.runtimeError,
+      timeout: latestResult?.timeout,
     };
   }
 

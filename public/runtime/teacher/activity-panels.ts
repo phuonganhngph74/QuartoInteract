@@ -77,6 +77,12 @@ export function renderSelectedActivityPanels(
   const compileErrorCount = latestSubmissions.filter(
     (submission) => !submission.compiled,
   ).length;
+  const runtimeErrorCount = latestSubmissions.filter(
+    (submission) => !!submission.runtimeError,
+  ).length;
+  const timeoutCount = latestSubmissions.filter(
+    (submission) => !!submission.timeout,
+  ).length;
   const failingTestCount = latestSubmissions.filter(
     (submission) => submission.compiled && !submission.passed,
   ).length;
@@ -89,6 +95,8 @@ export function renderSelectedActivityPanels(
     passingCount,
     failingTestCount,
     compileErrorCount,
+    runtimeErrorCount,
+    timeoutCount,
   });
 
   recentSubmissionsElement.innerHTML =
@@ -136,6 +144,8 @@ function renderCodeOutcomeChart(input: {
   passingCount: number;
   failingTestCount: number;
   compileErrorCount: number;
+  runtimeErrorCount: number;
+  timeoutCount: number;
 }): string {
   if (input.total === 0) {
     return `<div class="dashboard-empty-state">No submissions for this activity yet.</div>`;
@@ -153,6 +163,14 @@ function renderCodeOutcomeChart(input: {
     {
       label: "Compilation errors",
       count: input.compileErrorCount,
+    },
+    {
+      label: "Runtime errors",
+      count: input.runtimeErrorCount,
+    },
+    {
+      label: "Timeouts",
+      count: input.timeoutCount,
     },
   ];
 
@@ -188,7 +206,7 @@ function renderRecentCodeSubmissions(
   return (
     `<div class="dashboard-submission-list">` +
     submissions
-      .slice(0, 5)
+      .slice(0, 4)
       .map((submission) => renderSubmissionCard(submission))
       .join("") +
     `</div>`
@@ -196,16 +214,7 @@ function renderRecentCodeSubmissions(
 }
 
 function renderSubmissionCard(submission: CodeSubmissionPreview): string {
-  const statusLabel = !submission.compiled
-    ? "Compilation error"
-    : submission.passed
-      ? "Passed all tests"
-      : "Failed tests";
-  const statusVariant = !submission.compiled
-    ? "dashboard-submission-badge-error"
-    : submission.passed
-      ? "dashboard-submission-badge-pass"
-      : "dashboard-submission-badge-fail";
+  const { label, variant } = getSubmissionStatusPresentation(submission);
 
   return (
     `<article class="dashboard-submission-card">` +
@@ -216,7 +225,7 @@ function renderSubmissionCard(submission: CodeSubmissionPreview): string {
       submission.submittedAt,
     ).toLocaleTimeString()}</div>` +
     `</div>` +
-    `<span class="dashboard-submission-badge ${statusVariant}">${statusLabel}</span>` +
+    `<span class="dashboard-submission-badge ${variant}">${label}</span>` +
     `</div>` +
     `<div class="dashboard-submission-tests">${submission.passedCount} passed · ${submission.failedCount} failed</div>` +
     `<pre class="dashboard-code-preview">${escapeHtml(
@@ -224,6 +233,38 @@ function renderSubmissionCard(submission: CodeSubmissionPreview): string {
     )}</pre>` +
     `</article>`
   );
+}
+
+function getSubmissionStatusPresentation(submission: CodeSubmissionPreview): {
+  label: string;
+  variant: string;
+} {
+  if (submission.timeout) {
+    return { label: "Timeout", variant: "dashboard-submission-badge-timeout" };
+  }
+
+  if (submission.runtimeError) {
+    return {
+      label: "Runtime Error",
+      variant: "dashboard-submission-badge-error",
+    };
+  }
+
+  if (!submission.compiled) {
+    return {
+      label: "Compile Error",
+      variant: "dashboard-submission-badge-error",
+    };
+  }
+
+  if (submission.passed) {
+    return { label: "Passed", variant: "dashboard-submission-badge-pass" };
+  }
+
+  return {
+    label: "Failed Tests",
+    variant: "dashboard-submission-badge-fail",
+  }
 }
 
 function escapeHtml(value: string): string {

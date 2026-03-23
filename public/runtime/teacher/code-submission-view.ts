@@ -139,6 +139,27 @@ function renderSubmissionPreview(
   );
 }
 
+export function renderSubmissionStatusLabel(
+  submissionPreview: CodeSubmissionPreview,
+): string {
+  if (submissionPreview.timeout) {
+    return "Timed out";
+  }
+
+  if (submissionPreview.runtimeError) {
+    return "Runtime error";
+  }
+  if (!submissionPreview.compiled) {
+    return "Compilation error";
+  }
+
+  if (submissionPreview.passed) {
+    return "Passed all tests";
+  }
+
+  return "Failed tests";
+}
+
 function getInputValue(selector: string): string | null {
   return (
     document.querySelector<HTMLInputElement>(selector)?.value.trim() || null

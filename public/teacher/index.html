@@ -81,7 +81,10 @@
               <pre id="connection-log">Waiting for WebSocket activity...</pre>
             </section>
 
-            <section class="dashboard-card dashboard-status-card">
+            <section
+              id="dashboard-peer-identity-section"
+              class="dashboard-card dashboard-status-card"
+            >
               <h2>Current peer identity mode</h2>
               <pre id="peer-identity-output">Current peer identity mode: pseudonym</pre>
             </section>
@@ -126,7 +129,10 @@
                 </section>
               </div>
 
-              <section class="dashboard-card dashboard-section-card">
+              <section
+                id="dashboard-code-filter-section"
+                class="dashboard-card dashboard-section-card"
+              >
                 <h2>Code submission filters</h2>
                 <p class="dashboard-helper-text">
                   The selected activity is synced automatically. Sorting and filtering stay active for code activities.
@@ -185,7 +191,10 @@
                   <pre id="tps-phase-output">No activity phases received yet.</pre>
                 </section>
 
-                <section class="dashboard-card dashboard-section-card">
+                <section
+                  id="dashboard-peer-identity-controls-section"
+                  class="dashboard-card dashboard-section-card"
+                >
                   <h2>Peer identity controls</h2>
 
                   <div class="field">
@@ -205,7 +214,10 @@
               </div>
 
               <div class="dashboard-two-column">
-                <section class="dashboard-card dashboard-section-card">
+                <section
+                  id="dashboard-timer-section"
+                  class="dashboard-card dashboard-section-card"
+                >
                   <h2>Timer controls</h2>
                   <p class="dashboard-helper-text">
                     The timer always follows the selected activity.
@@ -241,7 +253,10 @@
                   <pre id="timer-output">No activity timers received yet.</pre>
                 </section>
 
-                <section class="dashboard-card dashboard-section-card">
+                <section
+                  id="dashboard-reveal-section"
+                  class="dashboard-card dashboard-section-card"
+                >
                   <h2>Reveal controls</h2>
                   <p class="dashboard-helper-text">
                     Reveal controls are relevant when the selected activity is a quiz.
@@ -265,52 +280,77 @@
                 </section>
               </div>
 
-              <section class="dashboard-card dashboard-section-card">
-                <h2>Share controls</h2>
+              <section
+                id="dashboard-code-review-section"
+                class="dashboard-card dashboard-section-card"
+              >
+                <h2>Code review workspace</h2>
                 <p class="dashboard-helper-text">
-                  Pinning still uses the selected code activity. The manual submitter field will be redesigned in Batch 16C.
+                  Review submissions, inspect status details, and pin directly from the selected code activity.
                 </p>
 
                 <div class="visually-hidden">
                   <label for="share-activity-id">Activity ID</label>
                   <input id="share-activity-id" type="text" />
-                </div>
-
-                <div class="field">
                   <label for="share-submitter-id">Submitter ID</label>
-                  <input
-                    id="share-submitter-id"
-                    type="text"
-                    placeholder="Paste the submitter ID from the code submissions list"
-                  />
-                </div>
-
-                <div class="dashboard-button-row">
+                  <input id="share-submitter-id" type="text" />
                   <button id="share-pin-button" type="button">Pin submission</button>
-                  <button id="share-clear-button" type="button">
-                    Clear pinned submission
-                  </button>
+                  <button id="share-clear-button" type="button">Clear pinned submission</button>
+                  <pre id="share-output">No pinned submission state received yet.</pre>
                 </div>
 
-                <pre id="share-output">No pinned submission state received yet.</pre>
+                <div class="dashboard-code-review-section">
+                  <div id="dashboard-submission-rail" class="dashboard-submission-rail">
+                    <div class="dashboard-empty-state">No code submissions are available yet.</div>
+                  </div>
+
+                  <section class="dashboard-review-preview">
+                    <div class="dashboard-review-preview-top">
+                      <div>
+                        <div id="dashboard-review-preview-title" class="dashboard-review-preview-title">
+                          No submission selected
+                        </div>
+                        <div id="dashboard-review-preview-meta" class="dashboard-review-preview-meta">
+                          Waiting for a code activity.
+                        </div>
+                      </div>
+                      <div class="dashboard-review-actions">
+                        <button id="dashboard-review-pin-button" type="button">
+                          Pin selected submission
+                        </button>
+                        <button id="dashboard-review-clear-pin-button" type="button">
+                          Clear pin
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="dashboard-review-preview-status" class="dashboard-review-preview-status">
+                      No submission status available.
+                    </div>
+                    <div id="dashboard-review-preview-tests" class="dashboard-review-preview-tests">
+                      No test summary available.
+                    </div>
+                    <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
+No code preview available.
+                    </pre>
+                  </section>
+
+                  <pre id="dashboard-code-review-status">Select a code activity to review submissions.</pre>
+                </div>
               </section>
 
-              <div class="dashboard-two-column">
-                <section class="dashboard-card dashboard-section-card">
-                  <h2>Quiz aggregate</h2>
-                  <pre id="quiz-aggregate-output">No quiz aggregate received yet.</pre>
-                </section>
-
-                <section class="dashboard-card dashboard-section-card">
-                  <h2>Poll aggregate</h2>
-                  <pre id="poll-aggregate-output">No poll aggregate received yet.</pre>
-                </section>
-              </div>
-
-              <section class="dashboard-card dashboard-section-card">
+              <section
+                id="dashboard-detailed-code-section"
+                class="dashboard-card dashboard-section-card"
+              >
                 <h2>Detailed code submissions</h2>
                 <pre id="code-submission-output">No code submission update received yet.</pre>
               </section>
+
+              <div class="visually-hidden">
+                <pre id="quiz-aggregate-output">No quiz aggregate received yet.</pre>
+                <pre id="poll-aggregate-output">No poll aggregate received yet.</pre>
+              </div>
             </div>
           </section>
         </div>
