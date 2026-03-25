@@ -921,7 +921,7 @@ function createPeerSolutionsMessage(
           mode: peerIdentityManager.getMode(),
           resolvePseudonym: (connectionId) =>
             resolvePeerDisplayName(connectionId, connectionContexts),
-          limit: 3,
+          limit: 2,
         },
       ),
       generatedAt: Date.now(),
