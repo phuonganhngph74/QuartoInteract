@@ -96,11 +96,7 @@ export function createActivityNavigationController(
       return;
     }
 
-    activities = [
-      createFallbackActivity("quiz_scope_01", "quiz"),
-      createFallbackActivity("code_swap_01", "code"),
-      createFallbackActivity("poll_confidence_01", "poll"),
-    ];
+    activities = createFallbackActivities();
 
     if (!selectedActivityId) {
       selectedActivityId = "code_swap_01";
@@ -118,28 +114,35 @@ export function createActivityNavigationController(
       return;
     }
 
-    activities = activitySummaries
-      .map((activitySummary) => {
-        const metadata = getActivityDisplayMetadata(
-          activitySummary.activityId,
-          activitySummary.type,
-        );
-        return {
-          activityId: activitySummary.activityId,
-          type: activitySummary.type,
-          title: metadata.title,
-          subtitle: metadata.subtitle,
-          order: metadata.order,
-          phase: activitySummary.phase,
-          timer: activitySummary.timer,
-        };
-      })
-      .sort((leftActivity, rightActivity) => {
+    const activitiesById = new Map<string, ActivityViewModel>(
+      createFallbackActivities().map((activity) => [activity.activityId, activity]),
+    );
+
+    for (const activitySummary of activitySummaries) {
+      const metadata = getActivityDisplayMetadata(
+        activitySummary.activityId,
+        activitySummary.type,
+      );
+
+      activitiesById.set(activitySummary.activityId, {
+        activityId: activitySummary.activityId,
+        type: activitySummary.type,
+        title: metadata.title,
+        subtitle: metadata.subtitle,
+        order: metadata.order,
+        phase: activitySummary.phase,
+        timer: activitySummary.timer,
+      });
+    }
+
+    activities = Array.from(activitiesById.values()).sort(
+      (leftActivity, rightActivity) => {
         if (leftActivity.order !== rightActivity.order) {
           return leftActivity.order - rightActivity.order;
         }
         return leftActivity.activityId.localeCompare(rightActivity.activityId);
-      });
+      },
+    );
 
     if (
       !selectedActivityId ||
@@ -323,6 +326,14 @@ export function createActivityNavigationController(
     getSelectedActivity,
     subscribe,
   };
+}
+
+function createFallbackActivities(): ActivityViewModel[] {
+  return [
+    createFallbackActivity("quiz_scope_01", "quiz"),
+    createFallbackActivity("code_swap_01", "code"),
+    createFallbackActivity("poll_confidence_01", "poll"),
+  ];
 }
 
 function createFallbackActivity(
