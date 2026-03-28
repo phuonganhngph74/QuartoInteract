@@ -1,3 +1,4 @@
+import { getActivityNavigationMetadata } from "../../../src/shared/activity-catalog.js";
 import type { ActivityType } from "../../../src/shared/ws/base.js";
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
@@ -52,23 +53,17 @@ export interface ActivityNavigationDependencies {
   utilityInputElements: UtilityInputElements;
 }
 
-const fallbackMetadataByActivityId: Record<string, ActivityDisplayMetadata> = {
-  quiz_scope_01: {
-    title: "Slide 8 · Conceptual quiz",
-    subtitle: "EP 1 · Quiz + Peer Instruction",
-    order: 10,
-  },
-  code_swap_01: {
-    title: "Slide 14 · Swap exercise",
-    subtitle: "EP 2 · Code + TPS",
-    order: 20,
-  },
-  poll_confidence_01: {
-    title: "Slide 22 · Confidence poll",
-    subtitle: "EP 3 · Confidence poll",
-    order: 30,
-  },
-};
+const catalogMetadata = getActivityNavigationMetadata();
+const fallbackMetadataByActivityId = Object.fromEntries(
+  catalogMetadata.map((metadata) => [
+    metadata.activityId,
+    {
+      title: metadata.title,
+      subtitle: metadata.subtitle,
+      order: metadata.order,
+    }
+  ])
+) as Record<string, ActivityDisplayMetadata>;
 
 export function createActivityNavigationController(
   dependencies: ActivityNavigationDependencies,

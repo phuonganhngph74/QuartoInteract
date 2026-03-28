@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { CodeResultPayload } from "../../src/shared/ws/code-editor.js";
+import { getLectureCodeActivityDefinition } from "../activities/server-activity-catalog.js";
 import { buildJavaTestHarnessSource } from "./java-harness-template.js";
 import path from "node:path";
 import os from "node:os";
 import { promises as fs } from "node:fs";
-import { exitCode, kill } from "node:process";
 import { spawn } from "node:child_process";
 
 interface DockerCommanResult {
@@ -27,13 +27,15 @@ export class CodeExecutionService {
   }
 
   async runCode(activityId: string, code: string): Promise<CodeResultPayload> {
-    const testHarnessSource = buildJavaTestHarnessSource(activityId);
+    const codeActivityDefinition =
+      getLectureCodeActivityDefinition(activityId);
 
-    if (!testHarnessSource) {
+    if (!codeActivityDefinition) {
       return {
         activityId,
         compiled: false,
-        compilationError: `No test harness available for activity ID: ${activityId}`,
+        compilationError:
+          "No declarative code activity definition is registered for this activity.",
         tests: [],
         receivedAt: Date.now(),
       };
@@ -45,6 +47,47 @@ export class CodeExecutionService {
         activityId,
         compiled: false,
         compilationError: "No code provided.",
+        tests: [],
+        receivedAt: Date.now(),
+      };
+    }
+
+    const starterTemplate = codeActivityDefinition.starterTemplate;
+    const evaluationContract = codeActivityDefinition.evaluation;
+
+    if (!starterTemplate.trim()) {
+      return {
+        activityId,
+        compiled: false,
+        compilationError:
+          "The declarative code activity definition does not include a starter template.",
+        tests: [],
+        receivedAt: Date.now(),
+      };
+    }
+
+    if (
+      !evaluationContract.className ||
+      !evaluationContract.methodName ||
+      evaluationContract.tests.length === 0
+    ) {
+      return {
+        activityId,
+        compiled: false,
+        compilationError:
+          "The declarative code activity definition does not include a valid evaluation contract.",
+        tests: [],
+        receivedAt: Date.now(),
+      };
+    }
+
+    const testHarnessSource = buildJavaTestHarnessSource(activityId);
+
+    if (!testHarnessSource) {
+      return {
+        activityId,
+        compiled: false,
+        compilationError: `No test harness available for activity ID: ${activityId}`,
         tests: [],
         receivedAt: Date.now(),
       };
@@ -72,7 +115,7 @@ export class CodeExecutionService {
         workspaceDirectoryPath,
         this.dockerImageName,
         containerName,
-        this.executionTimeoutMs,
+        Math.min(this.executionTimeoutMs, evaluationContract.timeoutMs),
       );
 
       if (dockerResult.timedOut) {

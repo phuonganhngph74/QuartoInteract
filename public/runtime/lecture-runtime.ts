@@ -47,6 +47,7 @@ import {
   applyPinnedSubmissionState,
   hidePinnedSubmission,
 } from "./code-editor/share-artifact-view.js";
+import { validateRenderedActivityContract } from "./activity-contract-validation.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -69,8 +70,9 @@ initializeLectureRuntime();
 
 function initializeLectureRuntime() {
   attachConnectionBadge();
-  applyDefaultInactiveState();
   connectStudentSocket();
+  applyDefaultInactiveState();
+  validateRenderedActivityContract();
 
   registerQuizController({
     getSocket: () => studentSocket,
