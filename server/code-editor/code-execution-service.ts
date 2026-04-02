@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { CodeResultPayload } from "../../src/shared/ws/code-editor.js";
-import { getLectureCodeActivityDefinition } from "../activities/server-activity-catalog.js";
-import { buildJavaTestHarnessSource } from "./java-harness-template.js";
+import type { CodeResultPayload } from "../../src/shared/ws/code-editor.js";
 import path from "node:path";
 import os from "node:os";
 import { promises as fs } from "node:fs";
 import { spawn } from "node:child_process";
+
+import { resolveCodeActivityResources } from "./code-activity-resource-loader.js";
+import { renderJavaHarnessTemplate } from "./harness-template-renderer.js";
 
 interface DockerCommanResult {
   exitCode: number | null;
@@ -27,10 +28,20 @@ export class CodeExecutionService {
   }
 
   async runCode(activityId: string, code: string): Promise<CodeResultPayload> {
-    const codeActivityDefinition =
-      getLectureCodeActivityDefinition(activityId);
+    const normalizedCode = code.trim();
+    if (!normalizedCode) {
+      return {
+        activityId,
+        compiled: false,
+        compilationError: "No code was provided.",
+        tests: [],
+        receivedAt: Date.now(),
+      };
+    }
 
-    if (!codeActivityDefinition) {
+    const codeActivityResources = resolveCodeActivityResources(activityId);
+
+    if (!codeActivityResources) {
       return {
         activityId,
         compiled: false,
@@ -41,19 +52,10 @@ export class CodeExecutionService {
       };
     }
 
-    const normalizedCode = code.trim();
-    if (!normalizedCode) {
-      return {
-        activityId,
-        compiled: false,
-        compilationError: "No code provided.",
-        tests: [],
-        receivedAt: Date.now(),
-      };
-    }
-
-    const starterTemplate = codeActivityDefinition.starterTemplate;
-    const evaluationContract = codeActivityDefinition.evaluation;
+    const starterTemplate = codeActivityResources.starterTemplate;
+    const testsDefinition = codeActivityResources.testsDefinition;
+    const timeoutMs = codeActivityResources.timeoutMs;
+    const configuredTests = testsDefinition.tests;
 
     if (!starterTemplate.trim()) {
       return {
@@ -67,9 +69,9 @@ export class CodeExecutionService {
     }
 
     if (
-      !evaluationContract.className ||
-      !evaluationContract.methodName ||
-      evaluationContract.tests.length === 0
+      !testsDefinition.className ||
+      !testsDefinition.methodName ||
+      configuredTests.length === 0
     ) {
       return {
         activityId,
@@ -81,17 +83,14 @@ export class CodeExecutionService {
       };
     }
 
-    const testHarnessSource = buildJavaTestHarnessSource(activityId);
-
-    if (!testHarnessSource) {
-      return {
-        activityId,
-        compiled: false,
-        compilationError: `No test harness available for activity ID: ${activityId}`,
-        tests: [],
-        receivedAt: Date.now(),
-      };
-    }
+    const harnessSource = renderJavaHarnessTemplate(
+      codeActivityResources.harnessTemplate,
+      {
+        className: testsDefinition.className,
+        methodName: testsDefinition.methodName,
+        testsJson: JSON.stringify(testsDefinition.tests),
+      },
+    );
 
     const sandboxId = `qi-${randomUUID()}`;
     const workspaceDirectoryPath = path.join(os.tmpdir(), sandboxId);
@@ -107,7 +106,7 @@ export class CodeExecutionService {
       );
       await fs.writeFile(
         path.join(workspaceDirectoryPath, "TestHarness.java"),
-        testHarnessSource,
+        harnessSource,
         "utf8",
       );
 
@@ -115,7 +114,7 @@ export class CodeExecutionService {
         workspaceDirectoryPath,
         this.dockerImageName,
         containerName,
-        Math.min(this.executionTimeoutMs, evaluationContract.timeoutMs),
+        Math.min(this.executionTimeoutMs, timeoutMs),
       );
 
       if (dockerResult.timedOut) {

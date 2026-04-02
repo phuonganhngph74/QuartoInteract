@@ -126,77 +126,78 @@
     <div class="slides">
 
 
-<section id="variable-scope-quiz" class="slide level2">
-<h2>Variable Scope Quiz</h2>
-<div class="qi-quiz" data-activity-id="quiz_scope_01" data-qi-activity-id="quiz_scope_01" data-qi-activity-type="quiz" data-correct-answer="A">
-<p>
-<strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong>
-</p>
-<p><label class="qi-quiz-option"> <input type="radio" name="quiz_scope_01" value="A"> A) Compilation error </label><br></p>
-<p><label class="qi-quiz-option"> <input type="radio" name="quiz_scope_01" value="B"> B) It becomes null </label><br></p>
-<p><label class="qi-quiz-option"> <input type="radio" name="quiz_scope_01" value="C"> C) It keeps the last value </label><br></p>
-<p><label class="qi-quiz-option"> <input type="radio" name="quiz_scope_01" value="D"> D) Runtime exception </label><br><br></p>
-<button type="button" data-quiz-submit="">Submit answer</button>
-<p data-quiz-status="">
-No answer submitted yet.
-</p>
-<div data-quiz-explanation="" hidden="">
-<pre><code>&lt;p&gt;&lt;strong&gt;Explanation:&lt;/strong&gt; A variable declared inside the loop is only in scope within that block, so accessing it afterwards causes a compilation error.&lt;/p&gt;</code></pre>
-</div>
-</div>
-</section>
-<section id="confidence-poll" class="slide level2">
-<h2>Confidence Poll</h2>
-<div class="qi-poll" data-activity-id="poll_confidence_01" data-qi-activity-id="poll_confidence_01" data-qi-activity-type="poll">
-<p>
-<strong>How confident do you currently feel about variable scope in Java?</strong>
-</p>
-<p><label class="qi-poll-option"> <input type="radio" name="poll_confidence_01" value="A"> A) Very confident </label><br></p>
-<p><label class="qi-poll-option"> <input type="radio" name="poll_confidence_01" value="B"> B) Somewhat confident </label><br></p>
-<p><label class="qi-poll-option"> <input type="radio" name="poll_confidence_01" value="C"> C) Unsure </label><br></p>
-<p><label class="qi-poll-option"> <input type="radio" name="poll_confidence_01" value="D"> D) Very confused </label><br><br></p>
-<button type="button" data-poll-submit="">Submit response</button>
-<p data-poll-status="">
-No response submitted yet.
-</p>
+<section id="conceptual-quiz" class="slide level2">
+<h2>Conceptual Quiz</h2>
+<div class="qi-quiz" data-activity-id="quiz_scope_variables" data-qi-activity-id="quiz_scope_variables" data-qi-activity-type="quiz">
+  <p><strong>Question:</strong> Which statement about Java variable scope is correct?</p>
+
+  <div class="qi-choice-list">
+<label class="qi-choice-option"><input type="radio" name="quiz_scope_variables" value="A" data-quiz-answer=""><span><strong>A.</strong> A local variable declared inside a block is only visible inside that block.</span></label>
+<label class="qi-choice-option"><input type="radio" name="quiz_scope_variables" value="B" data-quiz-answer=""><span><strong>B.</strong> A local variable declared inside a method is automatically visible in all classes.</span></label>
+<label class="qi-choice-option"><input type="radio" name="quiz_scope_variables" value="C" data-quiz-answer=""><span><strong>C.</strong> A method parameter can only be accessed after the method returns.</span></label>
+<label class="qi-choice-option"><input type="radio" name="quiz_scope_variables" value="D" data-quiz-answer=""><span><strong>D.</strong> A local variable stays visible in the next slide once declared.</span></label>
+  </div>
+
+  <div class="qi-quiz-actions">
+    <button type="button" data-quiz-submit="">Submit answer</button>
+  </div>
+
+  <p data-quiz-status="">No quiz answer submitted yet.</p>
+  <div data-quiz-results="" hidden="">
+    Quiz results are hidden until the teacher reveals them.
+  </div>
 </div>
 </section>
 <section id="java-code-exercise" class="slide level2">
 <h2>Java Code Exercise</h2>
-<div class="qi-code-editor" data-prevent-swipe="true" data-activity-id="code_swap_01" data-qi-activity-id="code_swap_01" data-qi-activity-type="code">
-<p>
-<strong>Task:</strong> Implement a method that returns the two input values in swapped order.
-</p>
-<pre data-code-starter-template="" hidden="">public class Solution {
+<div class="qi-code-editor" data-activity-id="code_arrays_swap" data-qi-activity-id="code_arrays_swap" data-qi-activity-type="code">
+  <p><strong>Task:</strong> Implement a method that returns the two input values in swapped order.</p>
+
+  <pre data-code-starter-template="" hidden="">public class Solution {
   public static int[] swap(int a, int b) {
     // TODO: implement
     return new int[] { a, b };
   }
-}
-  </pre>
-<div data-code-editor-host="">
+}</pre>
 
+  <div data-code-editor-host=""></div>
+
+  <div class="qi-code-editor-actions">
+    <button type="button" data-code-run="">Run</button>
+    <button type="button" data-code-submit="">Submit</button>
+  </div>
+
+  <p data-code-status="">No code action triggered yet.</p>
+  <pre data-code-output="">Execution output will appear here.</pre>
+
+  <section data-peer-solutions="" hidden="">
+    <p><strong>Peer solutions during Pair phase</strong></p>
+    <pre data-peer-solutions-output="">No peer submissions are available yet.</pre>
+  </section>
+
+  <section data-shared-submission="" hidden="">
+    <p><strong>Shared submission during Share phase</strong></p>
+    <pre data-shared-submission-output="">No shared submission is pinned.</pre>
+  </section>
 </div>
-<div class="qi-code-editor-actions">
-<pre><code>&lt;button type="button" data-code-run&gt;Run&lt;/button&gt;
-&lt;button type="button" data-code-submit&gt;Submit&lt;/button&gt;</code></pre>
-</div>
-<p data-code-status="">
-No code action triggered yet.
-</p>
-<pre data-code-output="">Execution output will appear here.</pre>
-<section data-peer-solutions="" hidden="">
-<p>
-<strong>Peer solutions during Pair phase</strong>
-</p>
-<pre data-peer-solutions-output="">No peer submissions are available yet.</pre>
 </section>
-<section data-shared-submission="" hidden="">
-<p>
-<strong>Shared submission during Share phase</strong>
-</p>
-<pre data-shared-submission-output="">No shared submission is pinned.</pre>
-</section>
+<section id="confidence-poll" class="slide level2">
+<h2>Confidence Poll</h2>
+<div class="qi-poll" data-activity-id="poll_confidence_swap" data-qi-activity-id="poll_confidence_swap" data-qi-activity-type="poll">
+  <p><strong>Poll:</strong> How confident do you feel about the swap exercise right now?</p>
+
+  <div class="qi-choice-list">
+<label class="qi-choice-option"><input type="radio" name="poll_confidence_swap" value="A" data-poll-answer=""><span><strong>A.</strong> I am still very unsure.</span></label>
+<label class="qi-choice-option"><input type="radio" name="poll_confidence_swap" value="B" data-poll-answer=""><span><strong>B.</strong> I understand parts of it, but I am not confident yet.</span></label>
+<label class="qi-choice-option"><input type="radio" name="poll_confidence_swap" value="C" data-poll-answer=""><span><strong>C.</strong> I could solve it with a little support.</span></label>
+<label class="qi-choice-option"><input type="radio" name="poll_confidence_swap" value="D" data-poll-answer=""><span><strong>D.</strong> I am confident and could explain it to someone else.</span></label>
+  </div>
+
+  <div class="qi-poll-actions">
+    <button type="button" data-poll-submit="">Submit response</button>
+  </div>
+
+  <p data-poll-status="">No poll response submitted yet.</p>
 </div>
 
 </section>

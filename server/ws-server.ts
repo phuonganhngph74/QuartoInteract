@@ -22,6 +22,7 @@ import { type UserRole } from "../src/shared/ws/base.js";
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
+import { getResolvedCodeActivityDefinition } from "./activities/activity-manifest-loader.js";
 import { PollStore } from "./poll/poll-store.js";
 import { PollService } from "./poll/poll-service.js";
 import {
@@ -910,6 +911,9 @@ function createPeerSolutionsMessage(
   requesterConnectionId: string,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ): PeerSolutionsMessage {
+  const codeActivityDefinition = getResolvedCodeActivityDefinition(activityId);
+  const peerPreviewLimit = codeActivityDefinition?.peerPreviewLimit ?? 2;
+
   return {
     type: "peer_solutions",
     payload: {
@@ -921,7 +925,7 @@ function createPeerSolutionsMessage(
           mode: peerIdentityManager.getMode(),
           resolvePseudonym: (connectionId) =>
             resolvePeerDisplayName(connectionId, connectionContexts),
-          limit: 2,
+          limit: peerPreviewLimit,
         },
       ),
       generatedAt: Date.now(),

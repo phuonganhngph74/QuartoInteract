@@ -1,0 +1,21 @@
+{
+  "className": "Solution",
+  "methodName": "swap",
+  "tests": [
+    {
+      "name": "basic-positive",
+      "arguments": ["1", "2"],
+      "expected": "[2, 1]"
+    },
+    {
+      "name": "includes-zero",
+      "arguments": ["0", "7"],
+      "expected": "[7, 0]"
+    },
+    {
+      "name": "negative-values",
+      "arguments": ["-3", "5"],
+      "expected": "[5, -3]"
+    }
+  ]
+}

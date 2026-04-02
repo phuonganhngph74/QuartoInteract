@@ -1,11 +1,17 @@
-import {
-  getLectureActivityDefinition,
-  lectureActivityCatalog,
-} from "../../src/shared/activity-catalog.js";
+interface GeneratedManifestActivity {
+  activityId: string;
+  activityType: string;
+}
 
-export function validateRenderedActivityContract(): void {
+interface GeneratedManifestDocument {
+  activities: GeneratedManifestActivity[];
+}
+
+export async function validateRenderedActivityContract(): Promise<void> {
   const renderedActivityElements = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-qi-activity-id][data-qi-activity-type]"),
+    document.querySelectorAll<HTMLElement>(
+      "[data-qi-activity-id][data-qi-activity-type]",
+    ),
   );
 
   const renderedActivityIds = new Set<string>();
@@ -16,28 +22,36 @@ export function validateRenderedActivityContract(): void {
 
     renderedActivityIds.add(activityId);
 
-    const catalogDefinition = getLectureActivityDefinition(activityId);
-
-    if (!catalogDefinition) {
+    if (!activityId || !activityType) {
       console.warn(
-        `[QuartoInteract] Rendered activity "${activityId}" is not registered in the declarative lecture catalog.`,
-      );
-      continue;
-    }
-
-    if (catalogDefinition.activityType !== activityType) {
-      console.warn(
-        `[QuartoInteract] Activity type mismatch for "${activityId}". ` +
-          `Deck markup says "${activityType}", catalog says "${catalogDefinition.activityType}".`,
+        "[QuartoInteract] A rendered activity is missing a stable runtime contract attribute.",
       );
     }
   }
 
-  for (const catalogDefinition of lectureActivityCatalog) {
-    if (!renderedActivityIds.has(catalogDefinition.activityId)) {
+  try {
+    const response = await fetch("/generated/activity-manifest.json");
+
+    if (!response.ok) {
       console.warn(
-        `[QuartoInteract] Declarative activity "${catalogDefinition.activityId}" exists in the shared catalog but was not rendered in the current deck.`,
+        "[QuartoInteract] Could not load the generated activity manifest for runtime validation.",
       );
+      return;
     }
+
+    const manifestDocument =
+      (await response.json()) as GeneratedManifestDocument;
+
+    for (const activityDefinition of manifestDocument.activities ?? []) {
+      if (!renderedActivityIds.has(activityDefinition.activityId)) {
+        console.warn(
+          `[QuartoInteract] The generated manifest contains "${activityDefinition.activityId}" but no rendered activity was found in the current deck.`,
+        );
+      }
+    }
+  } catch {
+    console.warn(
+      "[QuartoInteract] Runtime validation skipped because the generated manifest could not be read.",
+    );
   }
 }

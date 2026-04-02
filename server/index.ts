@@ -28,6 +28,7 @@ const app = express();
 app.use('/public', express.static(path.join(projectRootPath, 'public')));
 app.use('/slides', express.static(slideOutputDirectoryPath));
 app.use('/runtime', express.static(runtimeOutputDirectoryPath));
+app.use('/generated', express.static(path.join(projectRootPath, 'generated')));
 
 app.get('/', (_request: Request, response: Response) => {
   response.redirect('/slides/lecture.html');

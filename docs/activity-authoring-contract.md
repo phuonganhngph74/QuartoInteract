@@ -96,3 +96,20 @@ Warnings are shown in the browser console when:
 ## Future Lua Filter
 
 The future Lua filter must generate markup and metadata that conform exactly to this contract.
+
+## Lua filter authoring layer
+
+After Batch 18, authors no longer need to write the full runtime HTML structure manually for each activity.
+Instead, they may use short authoring blocks such as:
+
+```md
+::: {.qi-quiz-author activity-id="quiz_scope_01"}
+:::
+::: {.qi-code-author activity-id="code_swap_01"}
+:::
+::: {.qi-poll-author activity-id="poll_confidence_01"}
+:::
+```
+
+The Lua filter expands these author blocks into the stable runtime markup defined by this contract.
+Therefore, the contract remains unchanged; the authoring ergonomics improve.

@@ -1,113 +1,14 @@
-## Variable Scope Quiz
+## Conceptual Quiz
 
-<div
-  class="qi-quiz"
-  data-activity-id="quiz_scope_01"
-  data-qi-activity-id="quiz_scope_01"
-  data-qi-activity-type="quiz"
-  data-correct-answer="A"
->
-  <p><strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong></p>
-
-  <label class="qi-quiz-option">
-    <input type="radio" name="quiz_scope_01" value="A" />
-    A) Compilation error
-  </label><br />
-
-  <label class="qi-quiz-option">
-    <input type="radio" name="quiz_scope_01" value="B" />
-    B) It becomes null
-  </label><br />
-
-  <label class="qi-quiz-option">
-    <input type="radio" name="quiz_scope_01" value="C" />
-    C) It keeps the last value
-  </label><br />
-
-  <label class="qi-quiz-option">
-    <input type="radio" name="quiz_scope_01" value="D" />
-    D) Runtime exception
-  </label><br /><br />
-
-  <button type="button" data-quiz-submit>Submit answer</button>
-  <p data-quiz-status>No answer submitted yet.</p>
-
-  <div data-quiz-explanation hidden>
-    <p><strong>Explanation:</strong> A variable declared inside the loop is only in scope within that block, so accessing it afterwards causes a compilation error.</p>
-  </div>
-</div>
-
-## Confidence Poll
-
-<div
-  class="qi-poll"
-  data-activity-id="poll_confidence_01"
-  data-qi-activity-id="poll_confidence_01"
-  data-qi-activity-type="poll"
->
-  <p><strong>How confident do you currently feel about variable scope in Java?</strong></p>
-
-  <label class="qi-poll-option">
-    <input type="radio" name="poll_confidence_01" value="A" />
-    A) Very confident
-  </label><br />
-
-  <label class="qi-poll-option">
-    <input type="radio" name="poll_confidence_01" value="B" />
-    B) Somewhat confident
-  </label><br />
-
-  <label class="qi-poll-option">
-    <input type="radio" name="poll_confidence_01" value="C" />
-    C) Unsure
-  </label><br />
-
-  <label class="qi-poll-option">
-    <input type="radio" name="poll_confidence_01" value="D" />
-    D) Very confused
-  </label><br /><br />
-
-  <button type="button" data-poll-submit>Submit response</button>
-  <p data-poll-status>No response submitted yet.</p>
-</div>
+::: {.qi-quiz-author src="activities/quiz/scope-variable.json"}
+:::
 
 ## Java Code Exercise
 
-<div
-  class="qi-code-editor"
-  data-prevent-swipe="true"
-  data-activity-id="code_swap_01"
-  data-qi-activity-id="code_swap_01"
-  data-qi-activity-type="code"
->
-  <p><strong>Task:</strong> Implement a method that returns the two input values in swapped order.</p>
+::: {.qi-code-author src="activities/code/swap/activity.json"}
+:::
 
-  <pre data-code-starter-template hidden>
-public class Solution {
-  public static int[] swap(int a, int b) {
-    // TODO: implement
-    return new int[] { a, b };
-  }
-}
-  </pre>
+## Confidence Poll
 
-  <div data-code-editor-host></div>
-
-  <div class="qi-code-editor-actions">
-    <button type="button" data-code-run>Run</button>
-    <button type="button" data-code-submit>Submit</button>
-  </div>
-
-  <p data-code-status>No code action triggered yet.</p>
-  <pre data-code-output>Execution output will appear here.</pre>
-
-  <section data-peer-solutions hidden>
-    <p><strong>Peer solutions during Pair phase</strong></p>
-    <pre data-peer-solutions-output>No peer submissions are available yet.</pre>
-  </section>
-
-  <section data-shared-submission hidden>
-    <p><strong>Shared submission during Share phase</strong></p>
-    <pre data-shared-submission-output>No shared submission is pinned.</pre>
-  </section>
-</div>
+::: {.qi-poll-author src="activities/poll/confidence.json"}
+:::

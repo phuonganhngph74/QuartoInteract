@@ -1,0 +1,12 @@
+{
+  "activityId": "code_arrays_swap",
+  "title": "Slide 14 · Swap exercise",
+  "slideLabel": "EP 2 · Code + TPS",
+  "prompt": "Implement a method that returns the two input values in swapped order.",
+  "language": "java",
+  "starterFile": "Starter.java",
+  "harnessFile": "Harness.java",
+  "testsFile": "tests.json",
+  "timeoutMs": 4000,
+  "peerPreviewLimit": 2
+}

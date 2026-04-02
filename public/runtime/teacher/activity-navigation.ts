@@ -1,14 +1,13 @@
-import { getActivityNavigationMetadata } from "../../../src/shared/activity-catalog.js";
-import type { ActivityType } from "../../../src/shared/ws/base.js";
+import type { DeclarativeActivityType as ActivityType } from "../../../src/shared/authoring/activity-schema.js";
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
 import type { ActivityPhase } from "../../../src/shared/ws/tps.js";
-import { formatRemainingTime } from "../tps/timer-display.js";
 
 interface ActivityDisplayMetadata {
   title: string;
   subtitle: string;
   order: number;
+  activityType: ActivityType;
 }
 
 export interface SelectedActivitySummary {
@@ -53,17 +52,9 @@ export interface ActivityNavigationDependencies {
   utilityInputElements: UtilityInputElements;
 }
 
-const catalogMetadata = getActivityNavigationMetadata();
-const fallbackMetadataByActivityId = Object.fromEntries(
-  catalogMetadata.map((metadata) => [
-    metadata.activityId,
-    {
-      title: metadata.title,
-      subtitle: metadata.subtitle,
-      order: metadata.order,
-    }
-  ])
-) as Record<string, ActivityDisplayMetadata>;
+const fallbackMetadataByActivityId = new Map<string, ActivityDisplayMetadata>();
+
+void loadGeneratedManifestMetadata();
 
 export function createActivityNavigationController(
   dependencies: ActivityNavigationDependencies,
@@ -91,11 +82,14 @@ export function createActivityNavigationController(
       return;
     }
 
-    activities = createFallbackActivities();
+    const defaultFallbackActivities: ActivityViewModel[] = [
+      createFallbackActivity("activity_quiz_01", "quiz"),
+      createFallbackActivity("activity_code_01", "code"),
+      createFallbackActivity("activity_poll_01", "poll"),
+    ];
 
-    if (!selectedActivityId) {
-      selectedActivityId = "code_swap_01";
-    }
+    activities = defaultFallbackActivities;
+    selectedActivityId = defaultFallbackActivities[1]?.activityId ?? defaultFallbackActivities[0]?.activityId ?? null;
 
     renderNavigation();
     renderSelectedActivity();
@@ -109,51 +103,50 @@ export function createActivityNavigationController(
       return;
     }
 
-    const activitiesById = new Map<string, ActivityViewModel>(
-      createFallbackActivities().map((activity) => [activity.activityId, activity]),
-    );
+    activities = activitySummaries
+      .map((activitySummary) => {
+        const metadata = getActivityDisplayMetadata(
+          activitySummary.activityId,
+          activitySummary.type,
+        );
 
-    for (const activitySummary of activitySummaries) {
-      const metadata = getActivityDisplayMetadata(
-        activitySummary.activityId,
-        activitySummary.type,
-      );
-
-      activitiesById.set(activitySummary.activityId, {
-        activityId: activitySummary.activityId,
-        type: activitySummary.type,
-        title: metadata.title,
-        subtitle: metadata.subtitle,
-        order: metadata.order,
-        phase: activitySummary.phase,
-        timer: activitySummary.timer,
-      });
-    }
-
-    activities = Array.from(activitiesById.values()).sort(
-      (leftActivity, rightActivity) => {
+        return {
+          activityId: activitySummary.activityId,
+          type: activitySummary.type,
+          title: metadata.title,
+          subtitle: metadata.subtitle,
+          order: metadata.order,
+          phase: activitySummary.phase,
+          timer: activitySummary.timer,
+        };
+      })
+      .sort((leftActivity, rightActivity) => {
         if (leftActivity.order !== rightActivity.order) {
           return leftActivity.order - rightActivity.order;
         }
+
         return leftActivity.activityId.localeCompare(rightActivity.activityId);
-      },
-    );
+      });
 
     if (
       !selectedActivityId ||
       !activities.some((activity) => activity.activityId === selectedActivityId)
     ) {
-      selectedActivityId = activities[0].activityId ?? null;
+      selectedActivityId = activities[0]?.activityId ?? null;
     }
 
     renderNavigation();
     renderSelectedActivity();
   }
 
-  function applyPhaseChange(activityId: string, phase: ActivityPhase): void {
+  function applyPhaseChange(
+    activityId: string,
+    phase: ActivityPhase,
+  ): void {
     const matchingActivity = activities.find(
       (activity) => activity.activityId === activityId,
     );
+
     if (!matchingActivity) {
       return;
     }
@@ -170,6 +163,7 @@ export function createActivityNavigationController(
     const matchingActivity = activities.find(
       (activity) => activity.activityId === activityId,
     );
+
     if (!matchingActivity) {
       return;
     }
@@ -179,9 +173,9 @@ export function createActivityNavigationController(
   }
 
   function getSelectedActivity(): SelectedActivitySummary | null {
-    const selectedActivity = activities.find(
-      (activity) => activity.activityId === selectedActivityId,
-    );
+    const selectedActivity =
+      activities.find((activity) => activity.activityId === selectedActivityId) ??
+      null;
 
     if (!selectedActivity) {
       return null;
@@ -238,7 +232,7 @@ export function createActivityNavigationController(
     for (const activity of activities) {
       const nextOptionElement = document.createElement("option");
       nextOptionElement.value = activity.activityId;
-      nextOptionElement.textContent = `${activity.title} · ${activity.subtitle}`;
+      nextOptionElement.textContent = `${activity.title} (${activity.type})`;
       navigationSelectElement.appendChild(nextOptionElement);
     }
 
@@ -249,29 +243,32 @@ export function createActivityNavigationController(
 
   function renderSelectedActivity(): void {
     const selectedActivity =
-      activities.find(
-        (activity) => activity.activityId === selectedActivityId,
-      ) ?? null;
+      activities.find((activity) => activity.activityId === selectedActivityId) ??
+      null;
 
     if (!selectedActivity) {
       selectedTitleElement.textContent = "No activity selected";
       selectedMetaElement.textContent =
-        "Connect the teacher dashboard to load live activity state";
+        "Connect the teacher dashboard to load live activity state.";
       selectedPhaseBadgeElement.textContent = "No phase";
       selectedPhaseBadgeElement.className =
         "dashboard-chip dashboard-chip-phase dashboard-chip-phase-inactive";
       selectedTimerBadgeElement.textContent = "No timer";
       syncUtilityInputs(null);
+      notifyListeners();
       return;
     }
 
     selectedTitleElement.textContent = selectedActivity.title;
-    selectedMetaElement.textContent = `${selectedActivity.subtitle} · ${selectedActivity.type}`;
+    selectedMetaElement.textContent =
+      `${selectedActivity.subtitle} · ${selectedActivity.activityId}`;
 
     selectedPhaseBadgeElement.textContent = renderPhaseBadgeLabel(
       selectedActivity.phase,
     );
-    selectedPhaseBadgeElement.className = `dashboard-chip dashboard-chip-phase dashboard-chip-phase-${selectedActivity.phase.toLowerCase()}`;
+    selectedPhaseBadgeElement.className =
+      `dashboard-chip dashboard-chip-phase dashboard-chip-phase-${selectedActivity.phase.toLowerCase()}`;
+
     selectedTimerBadgeElement.textContent = renderTimerBadgeLabel(
       selectedActivity.timer,
     );
@@ -289,18 +286,18 @@ export function createActivityNavigationController(
     utilityInputElements.tpsActivityIdInputElement.value = nextActivityId;
     utilityInputElements.tpsActivityTypeSelectElement.value = nextActivityType;
     utilityInputElements.timerActivityIdInputElement.value = nextActivityId;
-    utilityInputElements.timerActivityTypeSelectElement.value =
-      nextActivityType;
+    utilityInputElements.timerActivityTypeSelectElement.value = nextActivityType;
     utilityInputElements.shareActivityIdInputElement.value =
       activity?.type === "code" ? nextActivityId : "";
 
     const nextCodeFilterValue = activity?.type === "code" ? nextActivityId : "";
-    const previsCodeFilterValue =
+    const previousCodeFilterValue =
       utilityInputElements.codeFilterActivityIdInputElement.value;
+
     utilityInputElements.codeFilterActivityIdInputElement.value =
       nextCodeFilterValue;
 
-    if (nextCodeFilterValue !== previsCodeFilterValue) {
+    if (previousCodeFilterValue !== nextCodeFilterValue) {
       utilityInputElements.codeFilterActivityIdInputElement.dispatchEvent(
         new Event("input", { bubbles: true }),
       );
@@ -323,12 +320,36 @@ export function createActivityNavigationController(
   };
 }
 
-function createFallbackActivities(): ActivityViewModel[] {
-  return [
-    createFallbackActivity("quiz_scope_01", "quiz"),
-    createFallbackActivity("code_swap_01", "code"),
-    createFallbackActivity("poll_confidence_01", "poll"),
-  ];
+async function loadGeneratedManifestMetadata(): Promise<void> {
+  try {
+    const response = await fetch("/generated/activity-manifest.json");
+
+    if (!response.ok) {
+      return;
+    }
+
+    const manifestDocument = (await response.json()) as {
+      activities?: Array<{
+        activityId: string;
+        activityType: ActivityType;
+        title: string;
+        slideLabel: string;
+      }>;
+    };
+
+    const nextActivities = manifestDocument.activities ?? [];
+
+    nextActivities.forEach((activityDefinition, index) => {
+      fallbackMetadataByActivityId.set(activityDefinition.activityId, {
+        title: activityDefinition.title,
+        subtitle: activityDefinition.slideLabel,
+        order: (index + 1) * 10,
+        activityType: activityDefinition.activityType,
+      });
+    });
+  } catch {
+    // ignore fallback metadata fetch errors
+  }
 }
 
 function createFallbackActivity(
@@ -336,6 +357,7 @@ function createFallbackActivity(
   type: ActivityType,
 ): ActivityViewModel {
   const metadata = getActivityDisplayMetadata(activityId, type);
+
   return {
     activityId,
     type,
@@ -358,16 +380,17 @@ function getActivityDisplayMetadata(
   activityId: string,
   type: ActivityType,
 ): ActivityDisplayMetadata {
-  const knownMetadata = fallbackMetadataByActivityId[activityId];
+  const knownMetadata = fallbackMetadataByActivityId.get(activityId);
 
   if (knownMetadata) {
     return knownMetadata;
   }
 
   return {
-    title: `Activity: ${activityId}`,
-    subtitle: `Type: ${type.toUpperCase()}`,
+    title: `Activity · ${activityId}`,
+    subtitle: type.toUpperCase(),
     order: 999,
+    activityType: type,
   };
 }
 
@@ -391,7 +414,9 @@ function renderPhaseBadgeLabel(phase: ActivityPhase): string {
   return "Inactive";
 }
 
-function renderTimerBadgeLabel(timer: ActivityTimerStatePayload): string {
+function renderTimerBadgeLabel(
+  timer: ActivityTimerStatePayload,
+): string {
   if (
     timer.durationMs === null &&
     timer.remainingMs === null &&
@@ -401,8 +426,22 @@ function renderTimerBadgeLabel(timer: ActivityTimerStatePayload): string {
   }
 
   if (timer.running && timer.endsAt) {
-    return `Time remaining: ${formatRemainingTime(Math.max(0, timer.endsAt - Date.now()))}`;
+    return `Timer · ${formatRemainingTime(
+      Math.max(0, timer.endsAt - Date.now()),
+    )}`;
   }
 
-  return `Timer: ${formatRemainingTime(timer.remainingMs ?? timer.durationMs ?? 0)}`;
+  return `Timer · ${formatRemainingTime(
+    timer.remainingMs ?? timer.durationMs ?? 0,
+  )}`;
+}
+
+function formatRemainingTime(remainingMs: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${minutes.toString().padStart(2, "0")}:${seconds
+    .toString()
+    .padStart(2, "0")}`;
 }

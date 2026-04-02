@@ -68,11 +68,11 @@ let studentSocket: WebSocket | null = null;
 
 initializeLectureRuntime();
 
-function initializeLectureRuntime() {
+function initializeLectureRuntime(): void {
+  void validateRenderedActivityContract();
   attachConnectionBadge();
   connectStudentSocket();
   applyDefaultInactiveState();
-  validateRenderedActivityContract();
 
   registerQuizController({
     getSocket: () => studentSocket,

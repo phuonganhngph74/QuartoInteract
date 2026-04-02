@@ -16,3 +16,5 @@ format:
       - public/styles/lecture.scss
     include-after-body:
       - src/frontend/includes/lecture-runtime.html
+    filters:
+      - docs/filters/quartointeract-activities.lua
