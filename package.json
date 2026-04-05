@@ -5,9 +5,9 @@
   "description": "QuartoInteract - a Quarto-based lecture framework for synchronous programming education",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-runtime.mjs",
     "clean": "rm -rf dist _output generated",
-    "dev": "concurrently -k \"tsc -p tsconfig.json --watch\" \"tsx watch server/index.ts\"",
+    "dev": "concurrently -k \"tsc -p tsconfig.json --watch\" \"node scripts/build-runtime.mjs --watch\" \"tsx watch server/index.ts\"",
     "render": "quarto render",
     "start": "node dist/server/index.js",
     "test": "vitest run --reporter=verbose",

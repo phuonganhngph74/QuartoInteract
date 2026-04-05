@@ -11,14 +11,14 @@ However, all activities must follow one stable contract so that:
 - the backend can resolve declarative activity definitions,
 - future Lua filters can generate the same output consistently.
 
-## Shared Catalog
+## Shared Manifest Contract
 
 The source of truth for activity definitions is:
 
-- `src/shared/activity-contract.ts`
-- `src/shared/activity-catalog.ts`
+- `src/shared/authoring/activity-schema.ts`
+- `generated/activity-manifest.json`
 
-The current lecture catalog registers:
+The current lecture manifest registers:
 
 - `quiz_scope_01`
 - `code_swap_01`
@@ -74,24 +74,22 @@ A declarative code activity definition must provide:
 - `slideLabel`
 - `prompt`
 - `language`
-- `starterTemplate`
+- `starterFile`
+- `harnessFile`
 - `peerPreviewLimit`
-- `evaluation.className`
-- `evaluation.methodName`
-- `evaluation.timeoutMs`
-- `evaluation.tests[]`
+- `timeoutMs`
 
 ## Frontend Validation
 
-The lecture runtime validates rendered activity markup against the shared catalog via:
+The lecture runtime validates rendered activity markup against the generated manifest via:
 
 - `public/runtime/activity-contract-validation.ts`
 
 Warnings are shown in the browser console when:
 
-- a rendered activity is not present in the shared catalog,
-- an activity type does not match the catalog,
-- a catalog activity is missing from the rendered deck.
+- a rendered activity is not present in the manifest,
+- an activity type does not match the manifest,
+- a manifest activity is missing from the rendered deck.
 
 ## Future Lua Filter
 
@@ -103,11 +101,11 @@ After Batch 18, authors no longer need to write the full runtime HTML structure 
 Instead, they may use short authoring blocks such as:
 
 ```md
-::: {.qi-quiz-author activity-id="quiz_scope_01"}
+::: {.qi-quiz-author src="activities/quiz/scope-variable.json"}
 :::
-::: {.qi-code-author activity-id="code_swap_01"}
+::: {.qi-code-author src="activities/code/swap/activity.json"}
 :::
-::: {.qi-poll-author activity-id="poll_confidence_01"}
+::: {.qi-poll-author src="activities/poll/confidence.json"}
 :::
 ```
 

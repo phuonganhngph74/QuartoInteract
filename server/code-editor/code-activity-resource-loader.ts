@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { isJavaCodeTestsFileDefinition } from "../../src/shared/authoring/code-tests-schema.js";
 import { getResolvedCodeActivityDefinition } from "../activities/activity-manifest-loader.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
@@ -14,18 +13,9 @@ export interface ResolvedCodeActivityResources {
   title: string;
   prompt: string;
   starterTemplate: string;
-  harnessTemplate: string;
+  harnessSource: string;
   timeoutMs: number;
   peerPreviewLimit: number;
-  testsDefinition: {
-    className: string;
-    methodName: string;
-    tests: Array<{
-      name: string;
-      arguments: string[];
-      expected: string;
-    }>;
-  };
 }
 
 export function resolveCodeActivityResources(
@@ -40,33 +30,35 @@ export function resolveCodeActivityResources(
   const starterTemplate = readProjectRelativeTextFile(
     activityDefinition.starterFile,
   );
-  const harnessTemplate = readProjectRelativeTextFile(
+  const harnessSource = readProjectRelativeTextFile(
     activityDefinition.harnessFile,
   );
-  const rawTestsDefinition = readProjectRelativeTextFile(
-    activityDefinition.testsFile,
-  );
-  const parsedTestsDefinition = JSON.parse(rawTestsDefinition) as unknown;
-
-  if (!isJavaCodeTestsFileDefinition(parsedTestsDefinition)) {
-    throw new Error(
-      `The code tests file for "${activityId}" does not match the expected schema.`,
-    );
-  }
 
   return {
     activityId: activityDefinition.activityId,
     title: activityDefinition.title,
     prompt: activityDefinition.prompt,
     starterTemplate,
-    harnessTemplate,
+    harnessSource,
     timeoutMs: activityDefinition.timeoutMs,
     peerPreviewLimit: activityDefinition.peerPreviewLimit,
-    testsDefinition: parsedTestsDefinition,
   };
 }
 
 function readProjectRelativeTextFile(projectRelativePath: string): string {
-  const absoluteFilePath = path.join(projectRootPath, projectRelativePath);
+  const absoluteFilePath = resolveProjectOrSlideRelativePath(
+    projectRelativePath,
+  );
+
   return readFileSync(absoluteFilePath, "utf8");
+}
+
+function resolveProjectOrSlideRelativePath(projectRelativePath: string): string {
+  const projectRelativeFilePath = path.join(projectRootPath, projectRelativePath);
+
+  if (existsSync(projectRelativeFilePath)) {
+    return projectRelativeFilePath;
+  }
+
+  return path.join(projectRootPath, "src", "slides", projectRelativePath);
 }

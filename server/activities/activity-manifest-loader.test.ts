@@ -8,7 +8,7 @@ describe("activity manifest schema", () => {
       generatedAt: Date.now(),
       activities: [
         {
-          activityId: "quiz_scope_variables",
+          activityId: "quiz_scope_01",
           activityType: "quiz",
           title: "Scope quiz",
           slideLabel: "EP 1 · Quiz",
@@ -20,7 +20,7 @@ describe("activity manifest schema", () => {
           ],
         },
         {
-          activityId: "code_arrays_swap",
+          activityId: "code_swap_01",
           activityType: "code",
           title: "Swap exercise",
           slideLabel: "EP 2 · Code",
@@ -28,7 +28,6 @@ describe("activity manifest schema", () => {
           language: "java",
           starterFile: "src/slides/activities/code/swap/Starter.java",
           harnessFile: "src/slides/activities/code/swap/Harness.java",
-          testsFile: "src/slides/activities/code/swap/tests.json",
           timeoutMs: 4000,
           peerPreviewLimit: 2,
         },

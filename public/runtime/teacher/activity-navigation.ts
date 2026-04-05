@@ -82,11 +82,7 @@ export function createActivityNavigationController(
       return;
     }
 
-    const defaultFallbackActivities: ActivityViewModel[] = [
-      createFallbackActivity("activity_quiz_01", "quiz"),
-      createFallbackActivity("activity_code_01", "code"),
-      createFallbackActivity("activity_poll_01", "poll"),
-    ];
+    const defaultFallbackActivities = buildFallbackActivities();
 
     activities = defaultFallbackActivities;
     selectedActivityId = defaultFallbackActivities[1]?.activityId ?? defaultFallbackActivities[0]?.activityId ?? null;
@@ -98,26 +94,32 @@ export function createActivityNavigationController(
   function applyActivityStateSummaries(
     activitySummaries: ActivityStateSummary[],
   ): void {
-    if (activitySummaries.length === 0) {
-      bootstrapFallbackActivities();
-      return;
-    }
+    const fallbackActivities = buildFallbackActivities();
+    const activitySummaryById = new Map(
+      activitySummaries.map((activitySummary) => [
+        activitySummary.activityId,
+        activitySummary,
+      ]),
+    );
 
-    activities = activitySummaries
-      .map((activitySummary) => {
-        const metadata = getActivityDisplayMetadata(
-          activitySummary.activityId,
-          activitySummary.type,
+    activities = fallbackActivities
+      .map((fallbackActivity) => {
+        const matchingSummary = activitySummaryById.get(
+          fallbackActivity.activityId,
         );
 
+        if (!matchingSummary) {
+          return fallbackActivity;
+        }
+
         return {
-          activityId: activitySummary.activityId,
-          type: activitySummary.type,
-          title: metadata.title,
-          subtitle: metadata.subtitle,
-          order: metadata.order,
-          phase: activitySummary.phase,
-          timer: activitySummary.timer,
+          activityId: matchingSummary.activityId,
+          type: matchingSummary.type,
+          title: fallbackActivity.title,
+          subtitle: fallbackActivity.subtitle,
+          order: fallbackActivity.order,
+          phase: matchingSummary.phase,
+          timer: matchingSummary.timer,
         };
       })
       .sort((leftActivity, rightActivity) => {
@@ -318,6 +320,29 @@ export function createActivityNavigationController(
     getSelectedActivity,
     subscribe,
   };
+}
+
+function buildFallbackActivities(): ActivityViewModel[] {
+  const defaultFallbackIds: Array<{
+    activityId: string;
+    type: ActivityType;
+  }> =
+    fallbackMetadataByActivityId.size > 0
+      ? Array.from(fallbackMetadataByActivityId.entries())
+          .sort((leftEntry, rightEntry) => leftEntry[1].order - rightEntry[1].order)
+          .map(([activityId, metadata]) => ({
+            activityId,
+            type: metadata.activityType,
+          }))
+      : [
+          { activityId: "quiz_scope_01", type: "quiz" },
+          { activityId: "code_swap_01", type: "code" },
+          { activityId: "poll_confidence_01", type: "poll" },
+        ];
+
+  return defaultFallbackIds.map(({ activityId, type }) =>
+    createFallbackActivity(activityId, type),
+  );
 }
 
 async function loadGeneratedManifestMetadata(): Promise<void> {

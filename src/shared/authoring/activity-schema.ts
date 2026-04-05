@@ -32,7 +32,6 @@ export interface ResolvedCodeActivityDefinition
   language: "java";
   starterFile: string;
   harnessFile: string;
-  testsFile: string;
   timeoutMs: number;
   peerPreviewLimit: number;
 }
@@ -99,7 +98,6 @@ export function isResolvedActivityDefinition(
       value.language === "java" &&
       typeof value.starterFile === "string" &&
       typeof value.harnessFile === "string" &&
-      typeof value.testsFile === "string" &&
       typeof value.timeoutMs === "number" &&
       typeof value.peerPreviewLimit === "number"
     );

@@ -6,7 +6,6 @@ import { promises as fs } from "node:fs";
 import { spawn } from "node:child_process";
 
 import { resolveCodeActivityResources } from "./code-activity-resource-loader.js";
-import { renderJavaHarnessTemplate } from "./harness-template-renderer.js";
 
 interface DockerCommanResult {
   exitCode: number | null;
@@ -53,9 +52,8 @@ export class CodeExecutionService {
     }
 
     const starterTemplate = codeActivityResources.starterTemplate;
-    const testsDefinition = codeActivityResources.testsDefinition;
+    const harnessSource = codeActivityResources.harnessSource;
     const timeoutMs = codeActivityResources.timeoutMs;
-    const configuredTests = testsDefinition.tests;
 
     if (!starterTemplate.trim()) {
       return {
@@ -68,29 +66,16 @@ export class CodeExecutionService {
       };
     }
 
-    if (
-      !testsDefinition.className ||
-      !testsDefinition.methodName ||
-      configuredTests.length === 0
-    ) {
+    if (!harnessSource.trim()) {
       return {
         activityId,
         compiled: false,
         compilationError:
-          "The declarative code activity definition does not include a valid evaluation contract.",
+          "The declarative code activity definition does not include a harness file.",
         tests: [],
         receivedAt: Date.now(),
       };
     }
-
-    const harnessSource = renderJavaHarnessTemplate(
-      codeActivityResources.harnessTemplate,
-      {
-        className: testsDefinition.className,
-        methodName: testsDefinition.methodName,
-        testsJson: JSON.stringify(testsDefinition.tests),
-      },
-    );
 
     const sandboxId = `qi-${randomUUID()}`;
     const workspaceDirectoryPath = path.join(os.tmpdir(), sandboxId);
@@ -105,7 +90,7 @@ export class CodeExecutionService {
         "utf8",
       );
       await fs.writeFile(
-        path.join(workspaceDirectoryPath, "TestHarness.java"),
+        path.join(workspaceDirectoryPath, "Harness.java"),
         harnessSource,
         "utf8",
       );
@@ -264,7 +249,19 @@ function normalizeExecutionResult(
       tests: parsedPayload.tests ?? [],
       receivedAt: Date.now(),
     };
-  } catch (error) {
+  } catch {
+    const parsedHarnessOutput = parseHarnessOutput(trimmedStdout);
+
+    if (parsedHarnessOutput) {
+      return {
+        activityId,
+        compiled: true,
+        runtimeError: parsedHarnessOutput.runtimeError,
+        tests: parsedHarnessOutput.tests,
+        receivedAt: Date.now(),
+      };
+    }
+
     return {
       activityId,
       compiled: true,
@@ -275,6 +272,68 @@ function normalizeExecutionResult(
       receivedAt: Date.now(),
     };
   }
+}
+
+function parseHarnessOutput(stdout: string): {
+  tests: CodeResultPayload["tests"];
+  runtimeError?: string;
+} | null {
+  const lines = stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length === 0) {
+    return null;
+  }
+
+  const tests: CodeResultPayload["tests"] = [];
+  let firstRuntimeError: string | undefined;
+
+  for (const line of lines) {
+    const testParts = line.split("|");
+
+    if (testParts[0] === "TEST" && testParts.length >= 5) {
+      const name = testParts[1] ?? "";
+      const passedValue = testParts[2] ?? "false";
+      const expected = testParts[3] ?? "";
+      const actual = testParts[4] ?? "";
+
+      tests.push({
+        name,
+        passed: passedValue === "true",
+        expected,
+        actual,
+      });
+      continue;
+    }
+
+    if (testParts[0] === "RUNTIME" && testParts.length >= 4) {
+      const name = testParts[1] ?? "";
+      const exceptionType = testParts[2] ?? "RuntimeError";
+      const messageParts = testParts.slice(3);
+      const runtimeMessage = `${exceptionType}: ${messageParts.join("|")}`.trim();
+
+      tests.push({
+        name,
+        passed: false,
+        expected: "No runtime exception",
+        actual: runtimeMessage,
+      });
+
+      if (!firstRuntimeError) {
+        firstRuntimeError = runtimeMessage;
+      }
+      continue;
+    }
+
+    return null;
+  }
+
+  return {
+    tests,
+    runtimeError: firstRuntimeError,
+  };
 }
 
 function toErrorMessage(error: unknown): string {

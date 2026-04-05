@@ -63,6 +63,13 @@ local function get_lecture_base_dir()
   return "src/slides"
 end
 
+local function get_generated_manifest_output_paths()
+  return {
+    "generated/activity-manifest.json",
+    "../../generated/activity-manifest.json",
+  }
+end
+
 local function join_paths(base_path, relative_path)
   if relative_path == nil or relative_path == "" then
     return base_path
@@ -105,46 +112,11 @@ local function load_json_file(file_path)
   return pandoc.json.decode(raw_content)
 end
 
-local function get_authoring_mode(div)
-  if div.attributes["authoring"] then
-    return div.attributes["authoring"]
-  end
-
-  if div.attributes["src"] then
-    return "file"
-  end
-
-  return "inline"
-end
-
-local function get_inline_json_payload(div)
-  for _, block in ipairs(div.content) do
-    if block.t == "CodeBlock" then
-      return block.text
-    end
-  end
-
-  return nil
-end
-
 local function resolve_source_json(div)
-  local authoring_mode = get_authoring_mode(div)
-
-  if authoring_mode == "inline" then
-    local inline_json_payload = get_inline_json_payload(div)
-
-    if not inline_json_payload then
-      return nil, "No inline JSON payload was found in the authoring block.", nil
-    end
-
-    local decoded_payload = pandoc.json.decode(inline_json_payload)
-    return decoded_payload, nil, get_lecture_base_dir()
-  end
-
   local source_path = div.attributes["src"]
 
   if not source_path or source_path == "" then
-    return nil, "No source path was provided for file-based authoring.", nil
+    return nil, "Missing src attribute in authoring block.", nil
   end
 
   local resolved_source_path = resolve_existing_path(
@@ -188,10 +160,6 @@ local function normalize_activity_definition(activity_definition, activity_type,
       source_dir or get_lecture_base_dir(),
       activity_definition.harnessFile
     ),
-    testsFile = resolve_existing_path(
-      source_dir or get_lecture_base_dir(),
-      activity_definition.testsFile
-    ),
     timeoutMs = activity_definition.timeoutMs or 4000,
     peerPreviewLimit = activity_definition.peerPreviewLimit or 2,
   }
@@ -221,7 +189,6 @@ local function assert_required_fields(activity_definition, activity_type)
   local required_code_fields = {
     "starterFile",
     "harnessFile",
-    "testsFile",
   }
 
   for _, field_name in ipairs(required_code_fields) do
@@ -336,6 +303,7 @@ local function render_code(activity_definition)
     [[
 <div
   class="qi-code-editor"
+  data-prevent-swipe="true"
   data-activity-id="%s"
   data-qi-activity-id="%s"
   data-qi-activity-type="code"
@@ -354,15 +322,15 @@ local function render_code(activity_definition)
   <p data-code-status>No code action triggered yet.</p>
   <pre data-code-output>Execution output will appear here.</pre>
 
-  <section data-peer-solutions hidden>
+  <div data-peer-solutions hidden>
     <p><strong>Peer solutions during Pair phase</strong></p>
     <pre data-peer-solutions-output>No peer submissions are available yet.</pre>
-  </section>
+  </div>
 
-  <section data-shared-submission hidden>
+  <div data-shared-submission hidden>
     <p><strong>Shared submission during Share phase</strong></p>
     <pre data-shared-submission-output>No shared submission is pinned.</pre>
-  </section>
+  </div>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
@@ -459,6 +427,7 @@ end
 
 function Pandoc(doc)
   os.execute("mkdir -p generated")
+  os.execute("mkdir -p ../../generated")
 
   local manifest_document = {
     generatedAt = os.time(),
@@ -466,10 +435,16 @@ function Pandoc(doc)
   }
 
   local encoded_manifest = pandoc.json.encode(manifest_document)
-  local was_written = write_file("generated/activity-manifest.json", encoded_manifest)
+  local wrote_manifest = false
 
-  if not was_written then
-    io.stderr:write("[QuartoInteract] Failed to write generated/activity-manifest.json\n")
+  for _, manifest_output_path in ipairs(get_generated_manifest_output_paths()) do
+    if write_file(manifest_output_path, encoded_manifest) then
+      wrote_manifest = true
+    end
+  end
+
+  if not wrote_manifest then
+    io.stderr:write("[QuartoInteract] Failed to write generated activity manifest.\n")
   end
 
   return doc
