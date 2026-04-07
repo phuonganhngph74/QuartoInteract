@@ -15,6 +15,7 @@ const sharedBuildOptions = {
   entryPoints: [
     path.join(projectRootPath, "public", "runtime", "lecture-runtime.ts"),
     path.join(projectRootPath, "public", "runtime", "teacher-dashboard.ts"),
+    path.join(projectRootPath, "public", "runtime", "home-lesson-picker.ts"),
   ],
   outdir: outputDirectoryPath,
   bundle: true,

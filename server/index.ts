@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 
+import { readLessonCatalog } from './lessons/lesson-catalog.js';
 import { createApplicationWebSocketServer } from './ws-server.js';
 
 const currentFilePath = fileURLToPath(import.meta.url);
@@ -14,6 +15,7 @@ const projectRootPath = path.resolve(currentDirectoryPath, '..');
 
 const outputRootPath = path.join(projectRootPath, '_output');
 const slideOutputDirectoryPath = path.join(outputRootPath, 'src', 'slides');
+const homePagePath = path.join(projectRootPath, 'public', 'home', 'index.html');
 const teacherPagePath = path.join(projectRootPath, 'public', 'teacher', 'index.html');
 const runtimeOutputDirectoryPath = path.join(projectRootPath, 'dist', 'public', 'runtime');
 
@@ -50,7 +52,11 @@ app.use(
 );
 
 app.get('/', (_request: Request, response: Response) => {
-  response.redirect('/lessons/lesson-01/lecture');
+  response.sendFile(homePagePath);
+});
+
+app.get('/api/lessons', (_request: Request, response: Response) => {
+  response.json(readLessonCatalog());
 });
 
 app.get('/lecture', (_request: Request, response: Response) => {

@@ -73,6 +73,14 @@ The harness file is copied directly into the sandbox and executed with the submi
 
 ## Routes
 
+The main instructor entry point is:
+
+```text
+http://localhost:3000
+```
+
+This opens the lesson picker page. Each lesson card provides links for the student lecture, teacher slide, and teacher dashboard.
+
 Student lecture:
 
 ```text
@@ -104,6 +112,14 @@ Start development server:
 ```bash
 npm run dev
 ```
+
+Recommended instructor flow:
+
+1. Run `npm run render`.
+2. Run `npm run dev`.
+3. Open `http://localhost:3000`.
+4. Choose the lesson you want to teach.
+5. Open the student lecture, teacher slide, and teacher dashboard from the lesson card.
 
 ## Generated Manifest
 
