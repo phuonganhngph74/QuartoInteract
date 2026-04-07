@@ -15,19 +15,24 @@ export function renderPeerSolutions(message: PeerSolutionsMessage) {
   peerPanelElement.hidden = false;
 
   if (message.payload.solutions.length === 0) {
-    peerOutputElement.textContent = "No peer solutions available yet.";
+    peerOutputElement.innerHTML =
+      '<div class="qi-code-collaboration-empty">No peer solutions available yet.</div>';
     return;
   }
 
   const renderedBlocks = message.payload.solutions.map((solution) => {
     return (
-      `
-    ${solution.label}\n` +
-      `Submitted at ${new Date(solution.submittedAt).toLocaleTimeString()}\n` +
-      `${solution.codePreview}`
+      `<article class="qi-code-collaboration-card">` +
+      `<div class="qi-code-collaboration-card-header">` +
+      `<span class="qi-code-collaboration-badge">Peer</span>` +
+      `<strong>${escapeHtml(solution.label)}</strong>` +
+      `<span>${new Date(solution.submittedAt).toLocaleTimeString()}</span>` +
+      `</div>` +
+      `<code>${escapeHtml(solution.codePreview)}</code>` +
+      `</article>`
     );
   });
-  peerOutputElement.textContent = renderedBlocks.join("\n\n---\n\n");
+  peerOutputElement.innerHTML = renderedBlocks.join("");
 }
 
 export function hidePeerSolutions(activityId: string) {
@@ -44,4 +49,11 @@ export function hidePeerSolutions(activityId: string) {
 
   peerPanelElement.hidden = true;
   peerOutputElement.textContent = "No peer submissions are available yet.";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }

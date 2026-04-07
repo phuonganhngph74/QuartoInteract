@@ -55,6 +55,28 @@ export function renderTeacherPinnedSubmission(
     "No pinned submission yet.";
 
   matchingOutputNodes.forEach((outputNode) => {
-    outputNode.textContent = previewText;
+    if (!message.payload.pinnedSubmission) {
+      outputNode.textContent = previewText;
+      return;
+    }
+
+    outputNode.innerHTML =
+      `<article class="qi-code-collaboration-card qi-code-collaboration-card-share">` +
+      `<div class="qi-code-collaboration-card-header">` +
+      `<span class="qi-code-collaboration-badge">Pinned</span>` +
+      `<strong>Shared submission</strong>` +
+      `<span>${new Date(
+        message.payload.pinnedSubmission.submittedAt,
+      ).toLocaleTimeString()}</span>` +
+      `</div>` +
+      `<code>${escapeHtml(message.payload.pinnedSubmission.codePreview)}</code>` +
+      `</article>`;
   });
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }

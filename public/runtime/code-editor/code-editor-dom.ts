@@ -78,3 +78,13 @@ export function updateCodeEditorOutput(
   }
   binding.outputElement.textContent = message;
 }
+
+export function updateCodeEditorOutputHtml(
+  binding: CodeEditorBinding,
+  html: string,
+) {
+  if (!binding.outputElement) {
+    return;
+  }
+  binding.outputElement.innerHTML = html;
+}
