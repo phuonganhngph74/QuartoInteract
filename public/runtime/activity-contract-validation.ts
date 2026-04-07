@@ -1,3 +1,5 @@
+import { getLessonRouteInfo } from "./lesson-path.js";
+
 interface GeneratedManifestActivity {
   activityId: string;
   activityType: string;
@@ -8,6 +10,7 @@ interface GeneratedManifestDocument {
 }
 
 export async function validateRenderedActivityContract(): Promise<void> {
+  const { lessonId } = getLessonRouteInfo();
   const renderedActivityElements = Array.from(
     document.querySelectorAll<HTMLElement>(
       "[data-qi-activity-id][data-qi-activity-type]",
@@ -30,7 +33,9 @@ export async function validateRenderedActivityContract(): Promise<void> {
   }
 
   try {
-    const response = await fetch("/generated/activity-manifest.json");
+    const response = await fetch(
+      `/generated/lessons/${lessonId}/activity-manifest.json`,
+    );
 
     if (!response.ok) {
       console.warn(

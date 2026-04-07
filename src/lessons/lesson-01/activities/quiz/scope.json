@@ -1,0 +1,26 @@
+{
+  "activityId": "quiz_scope_variables",
+  "title": "Slide 8 · Scope quiz",
+  "slideLabel": "EP 1 · Quiz + Peer Instruction",
+  "prompt": "Which statement about Java variable scope is correct?",
+  "revealMode": "teacher_controlled",
+  "correctAnswer": "A",
+  "options": [
+    {
+      "value": "A",
+      "label": "A local variable declared inside a block is only visible inside that block."
+    },
+    {
+      "value": "B",
+      "label": "A local variable declared inside a method is automatically visible in all classes."
+    },
+    {
+      "value": "C",
+      "label": "A method parameter can only be accessed after the method returns."
+    },
+    {
+      "value": "D",
+      "label": "A local variable stays visible in the next slide once declared."
+    }
+  ]
+}

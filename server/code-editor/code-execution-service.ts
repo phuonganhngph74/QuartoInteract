@@ -26,7 +26,14 @@ export class CodeExecutionService {
     );
   }
 
-  async runCode(activityId: string, code: string): Promise<CodeResultPayload> {
+  async runCode(
+    lessonIdOrActivityId: string,
+    activityIdOrCode: string,
+    maybeCode?: string,
+  ): Promise<CodeResultPayload> {
+    const lessonId = maybeCode ? lessonIdOrActivityId : "lesson-01";
+    const activityId = maybeCode ? activityIdOrCode : lessonIdOrActivityId;
+    const code = maybeCode ?? activityIdOrCode;
     const normalizedCode = code.trim();
     if (!normalizedCode) {
       return {
@@ -38,7 +45,10 @@ export class CodeExecutionService {
       };
     }
 
-    const codeActivityResources = resolveCodeActivityResources(activityId);
+    const codeActivityResources = resolveCodeActivityResources(
+      lessonId,
+      activityId,
+    );
 
     if (!codeActivityResources) {
       return {

@@ -13,6 +13,7 @@ import {
   PeerSolutionsMessage,
 } from "../../src/shared/ws/peer.js";
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
+import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
@@ -48,6 +49,12 @@ import {
   hidePinnedSubmission,
 } from "./code-editor/share-artifact-view.js";
 import { validateRenderedActivityContract } from "./activity-contract-validation.js";
+import { getLessonRouteInfo } from "./lesson-path.js";
+import {
+  initializeTeacherSlideRuntime,
+  renderTeacherPinnedSubmission,
+  renderTeacherSlidePollAggregate,
+} from "./teacher-slide-runtime.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -55,6 +62,7 @@ type StudentServerMessage =
   | QuizSubmissionAckMessage
   | QuizRevealStateMessage
   | PollSubmissionAckMessage
+  | PollAggregateMessage
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | PeerSolutionsMessage
@@ -69,7 +77,13 @@ let studentSocket: WebSocket | null = null;
 initializeLectureRuntime();
 
 function initializeLectureRuntime(): void {
+  applyLectureModeCssHooks();
   void validateRenderedActivityContract();
+
+  if (isTeacherSlideMode()) {
+    initializeTeacherSlideRuntime();
+  }
+
   attachConnectionBadge();
   connectStudentSocket();
   applyDefaultInactiveState();
@@ -132,12 +146,21 @@ function connectStudentSocket() {
       "[QuartoInteract] Student WebSocket connection opened. Sending authentication message...",
     );
 
+    const lessonRouteInfo = getLessonRouteInfo();
+
     socket.send(
       JSON.stringify({
         type: "connect",
         payload: {
-          role: "student",
-          displayName: getOrCreateStudentDisplayName(),
+          role:
+            lessonRouteInfo.viewMode === "teacher_slide"
+              ? "teacher_slide"
+              : "student",
+          lessonId: lessonRouteInfo.lessonId,
+          displayName:
+            lessonRouteInfo.viewMode === "student_lecture"
+              ? getOrCreateStudentDisplayName()
+              : undefined,
         },
       }),
     );
@@ -206,6 +229,14 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
+  if (message.type === "poll_aggregate") {
+    if (isTeacherSlideMode()) {
+      renderTeacherSlidePollAggregate(message);
+    }
+
+    return;
+  }
+
   if (message.type === "code_submission_ack") {
     const matchingCodeBinding = findCodeEditorBindings().find(
       (binding) => binding.activityId === message.payload.activityId,
@@ -234,6 +265,10 @@ function handleStudentServerMessage(message: StudentServerMessage) {
       message.payload.activityId,
       message.payload.pinnedSubmission,
     );
+
+    if (isTeacherSlideMode()) {
+      renderTeacherPinnedSubmission(message);
+    }
     return;
   }
 
@@ -395,4 +430,14 @@ function normalizeDisplayName(rawValue: string | null): string {
 
 function createFallbackDisplayName(): string {
   return `student-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function isTeacherSlideMode(): boolean {
+  return getLessonRouteInfo().viewMode === "teacher_slide";
+}
+
+function applyLectureModeCssHooks(): void {
+  document.documentElement.dataset.qiLectureMode = isTeacherSlideMode()
+    ? "teacher-slide"
+    : "student";
 }

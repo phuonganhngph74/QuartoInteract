@@ -33,19 +33,6 @@ local function has_class(element, expected_class)
   return false
 end
 
-local function escape_html(value)
-  if value == nil then
-    return ""
-  end
-
-  local escaped = tostring(value)
-  escaped = escaped:gsub("&", "&amp;")
-  escaped = escaped:gsub("<", "&lt;")
-  escaped = escaped:gsub(">", "&gt;")
-  escaped = escaped:gsub('"', "&quot;")
-  return escaped
-end
-
 local function starts_with(value, prefix)
   return value:sub(1, #prefix) == prefix
 end
@@ -53,21 +40,6 @@ end
 local function dirname(file_path)
   local stripped = file_path:gsub("\\", "/")
   return stripped:match("^(.*)/[^/]+$") or ""
-end
-
-local function get_lecture_base_dir()
-  if PANDOC_STATE and PANDOC_STATE.input_files and PANDOC_STATE.input_files[1] then
-    return dirname(PANDOC_STATE.input_files[1])
-  end
-
-  return "src/slides"
-end
-
-local function get_generated_manifest_output_paths()
-  return {
-    "generated/activity-manifest.json",
-    "../../generated/activity-manifest.json",
-  }
 end
 
 local function join_paths(base_path, relative_path)
@@ -89,7 +61,7 @@ end
 local function resolve_existing_path(base_path, relative_path)
   local candidate_paths = {
     join_paths(base_path, relative_path),
-    join_paths(get_lecture_base_dir(), relative_path),
+    join_paths("src/lessons/lesson-01", relative_path),
     relative_path,
   }
 
@@ -102,6 +74,19 @@ local function resolve_existing_path(base_path, relative_path)
   return candidate_paths[1]
 end
 
+local function escape_html(value)
+  if value == nil then
+    return ""
+  end
+
+  local escaped = tostring(value)
+  escaped = escaped:gsub("&", "&amp;")
+  escaped = escaped:gsub("<", "&lt;")
+  escaped = escaped:gsub(">", "&gt;")
+  escaped = escaped:gsub('"', "&quot;")
+  return escaped
+end
+
 local function load_json_file(file_path)
   local raw_content = read_file(file_path)
 
@@ -112,92 +97,24 @@ local function load_json_file(file_path)
   return pandoc.json.decode(raw_content)
 end
 
-local function resolve_source_json(div)
-  local source_path = div.attributes["src"]
+local input_file_path = PANDOC_STATE.input_files[1] or ""
+local lesson_dir = dirname(input_file_path)
+local lesson_config_path = resolve_existing_path(lesson_dir, "lesson.json")
+local lesson_config = load_json_file(lesson_config_path) or { lessonId = "lesson-01" }
 
-  if not source_path or source_path == "" then
-    return nil, "Missing src attribute in authoring block.", nil
+local function register_resolved_activity(activity_definition)
+  if seen_activity_ids[activity_definition.activityId] then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Duplicate activity ID "%s" detected during manifest generation.\n',
+        activity_definition.activityId
+      )
+    )
+    return
   end
 
-  local resolved_source_path = resolve_existing_path(
-    get_lecture_base_dir(),
-    source_path
-  )
-  local decoded_payload = load_json_file(resolved_source_path)
-
-  if not decoded_payload then
-    return nil, "Could not read the referenced JSON source file.", nil
-  end
-
-  return decoded_payload, nil, dirname(resolved_source_path)
-end
-
-local function normalize_activity_definition(activity_definition, activity_type, source_dir)
-  if activity_type == "quiz" or activity_type == "poll" then
-    return {
-      activityId = activity_definition.activityId,
-      activityType = activity_type,
-      title = activity_definition.title,
-      slideLabel = activity_definition.slideLabel or activity_definition.title,
-      prompt = activity_definition.prompt,
-      options = activity_definition.options or {},
-      revealMode = activity_definition.revealMode or "teacher_controlled",
-    }
-  end
-
-  return {
-    activityId = activity_definition.activityId,
-    activityType = "code",
-    title = activity_definition.title,
-    slideLabel = activity_definition.slideLabel or activity_definition.title,
-    prompt = activity_definition.prompt,
-    language = activity_definition.language or "java",
-    starterFile = resolve_existing_path(
-      source_dir or get_lecture_base_dir(),
-      activity_definition.starterFile
-    ),
-    harnessFile = resolve_existing_path(
-      source_dir or get_lecture_base_dir(),
-      activity_definition.harnessFile
-    ),
-    timeoutMs = activity_definition.timeoutMs or 4000,
-    peerPreviewLimit = activity_definition.peerPreviewLimit or 2,
-  }
-end
-
-local function assert_required_fields(activity_definition, activity_type)
-  local required_common_fields = {
-    "activityId",
-    "title",
-    "prompt",
-  }
-
-  for _, field_name in ipairs(required_common_fields) do
-    if activity_definition[field_name] == nil then
-      return false, string.format('Missing required field "%s".', field_name)
-    end
-  end
-
-  if activity_type == "quiz" or activity_type == "poll" then
-    if type(activity_definition.options) ~= "table" then
-      return false, 'Missing required field "options".'
-    end
-
-    return true, nil
-  end
-
-  local required_code_fields = {
-    "starterFile",
-    "harnessFile",
-  }
-
-  for _, field_name in ipairs(required_code_fields) do
-    if activity_definition[field_name] == nil then
-      return false, string.format('Missing required field "%s".', field_name)
-    end
-  end
-
-  return true, nil
+  seen_activity_ids[activity_definition.activityId] = true
+  table.insert(resolved_activities, activity_definition)
 end
 
 local function render_choice_options(activity_id, activity_type, options)
@@ -206,7 +123,6 @@ local function render_choice_options(activity_id, activity_type, options)
   for _, option_definition in ipairs(options or {}) do
     local option_value = escape_html(option_definition.value)
     local option_label = escape_html(option_definition.label)
-
     local answer_attribute =
       activity_type == "quiz" and "data-quiz-answer" or "data-poll-answer"
 
@@ -237,6 +153,7 @@ local function render_quiz(activity_definition)
   data-activity-id="%s"
   data-qi-activity-id="%s"
   data-qi-activity-type="quiz"
+  data-correct-answer="%s"
 >
   <p><strong>Question:</strong> %s</p>
 
@@ -255,12 +172,9 @@ local function render_quiz(activity_definition)
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
+    escape_html(activity_definition.correctAnswer),
     escape_html(activity_definition.prompt),
-    render_choice_options(
-      activity_definition.activityId,
-      "quiz",
-      activity_definition.options
-    )
+    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options)
   )
 end
 
@@ -288,16 +202,31 @@ local function render_poll(activity_definition)
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.prompt),
-    render_choice_options(
-      activity_definition.activityId,
-      "poll",
-      activity_definition.options
-    )
+    render_choice_options(activity_definition.activityId, "poll", activity_definition.options)
+  )
+end
+
+local function render_teacher_poll_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-kind="poll-chart"
+  data-qi-activity-id="%s"
+>
+  <h2>%s · Poll chart</h2>
+  <div data-teacher-poll-chart>
+    Waiting for live poll data...
+  </div>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.title)
   )
 end
 
 local function render_code(activity_definition)
-  local starter_template = read_file(activity_definition.starterFile) or "// Starter file could not be loaded."
+  local starter_template = read_file(activity_definition.starterFile)
+    or "// Starter file could not be loaded."
 
   return string.format(
     [[
@@ -339,35 +268,80 @@ local function render_code(activity_definition)
   )
 end
 
-local function build_runtime_markup(activity_definition)
-  if activity_definition.activityType == "quiz" then
-    return render_quiz(activity_definition)
-  end
-
-  if activity_definition.activityType == "poll" then
-    return render_poll(activity_definition)
-  end
-
-  if activity_definition.activityType == "code" then
-    return render_code(activity_definition)
-  end
-
-  return nil
+local function render_teacher_code_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-kind="pinned-code"
+  data-qi-activity-id="%s"
+>
+  <h2>%s · Share slide</h2>
+  <pre data-teacher-pinned-code-output>No pinned submission yet.</pre>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.title)
+  )
 end
 
-local function register_resolved_activity(activity_definition)
-  if seen_activity_ids[activity_definition.activityId] then
-    io.stderr:write(
-      string.format(
-        '[QuartoInteract] Duplicate activity ID "%s" detected during Lua-filter manifest generation.\n',
-        activity_definition.activityId
-      )
-    )
-    return
+local function resolve_file_based_definition(div, expected_type)
+  local source_path = div.attributes["src"]
+
+  if not source_path or source_path == "" then
+    io.stderr:write("[QuartoInteract] Missing src attribute in authoring block.\n")
+    return nil
   end
 
-  seen_activity_ids[activity_definition.activityId] = true
-  table.insert(resolved_activities, activity_definition)
+  local resolved_source_path = resolve_existing_path(lesson_dir, source_path)
+  local source_dir = dirname(resolved_source_path)
+  local source_payload = load_json_file(resolved_source_path)
+
+  if not source_payload then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Could not read source file "%s".\n',
+        resolved_source_path
+      )
+    )
+    return nil
+  end
+
+  if expected_type == "code" then
+    return {
+      activityId = source_payload.activityId,
+      activityType = "code",
+      title = source_payload.title,
+      slideLabel = source_payload.slideLabel or source_payload.title,
+      prompt = source_payload.prompt,
+      language = source_payload.language or "java",
+      starterFile = join_paths(source_dir, source_payload.starterFile),
+      harnessFile = join_paths(source_dir, source_payload.harnessFile),
+      timeoutMs = source_payload.timeoutMs or 4000,
+      peerPreviewLimit = source_payload.peerPreviewLimit or 2
+    }
+  end
+
+  if expected_type == "quiz" then
+    return {
+      activityId = source_payload.activityId,
+      activityType = "quiz",
+      title = source_payload.title,
+      slideLabel = source_payload.slideLabel or source_payload.title,
+      prompt = source_payload.prompt,
+      revealMode = source_payload.revealMode or "teacher_controlled",
+      correctAnswer = source_payload.correctAnswer,
+      options = source_payload.options or {}
+    }
+  end
+
+  return {
+    activityId = source_payload.activityId,
+    activityType = "poll",
+    title = source_payload.title,
+    slideLabel = source_payload.slideLabel or source_payload.title,
+    prompt = source_payload.prompt,
+    options = source_payload.options or {}
+  }
 end
 
 function Div(div)
@@ -383,68 +357,74 @@ function Div(div)
     return nil
   end
 
-  local source_payload, load_error, source_dir = resolve_source_json(div)
+  local resolved_definition = resolve_file_based_definition(div, requested_type)
 
-  if not source_payload then
-    io.stderr:write(
-      string.format("[QuartoInteract] %s\n", load_error or "Unknown authoring load error.")
-    )
+  if not resolved_definition then
     return div
   end
-
-  local is_valid, validation_error = assert_required_fields(
-    source_payload,
-    requested_type
-  )
-
-  if not is_valid then
-    io.stderr:write(
-      string.format(
-        '[QuartoInteract] Invalid %s activity definition: %s\n',
-        requested_type,
-        validation_error or "Unknown validation error."
-      )
-    )
-    return div
-  end
-
-  local resolved_definition = normalize_activity_definition(
-    source_payload,
-    requested_type,
-    source_dir
-  )
 
   register_resolved_activity(resolved_definition)
 
-  local runtime_markup = build_runtime_markup(resolved_definition)
-
-  if not runtime_markup then
-    return div
+  if requested_type == "quiz" then
+    return pandoc.RawBlock("html", render_quiz(resolved_definition))
   end
 
-  return pandoc.RawBlock("html", runtime_markup)
+  if requested_type == "poll" then
+    return {
+      pandoc.RawBlock("html", render_poll(resolved_definition)),
+      pandoc.RawBlock("html", render_teacher_poll_slide(resolved_definition))
+    }
+  end
+
+  return {
+    pandoc.RawBlock("html", render_code(resolved_definition)),
+    pandoc.RawBlock("html", render_teacher_code_slide(resolved_definition))
+  }
 end
 
 function Pandoc(doc)
   os.execute("mkdir -p generated")
-  os.execute("mkdir -p ../../generated")
+  os.execute(string.format("mkdir -p generated/lessons/%s", lesson_config.lessonId))
+  os.execute(string.format("mkdir -p ../../generated/lessons/%s", lesson_config.lessonId))
+  os.execute(string.format("mkdir -p ../../../generated/lessons/%s", lesson_config.lessonId))
 
   local manifest_document = {
+    lessonId = lesson_config.lessonId,
     generatedAt = os.time(),
-    activities = resolved_activities,
+    activities = resolved_activities
   }
 
   local encoded_manifest = pandoc.json.encode(manifest_document)
-  local wrote_manifest = false
+  local manifest_path = string.format(
+    "generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
+  local project_root_manifest_path = string.format(
+    "../../generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
+  local lesson_project_root_manifest_path = string.format(
+    "../../../generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
 
-  for _, manifest_output_path in ipairs(get_generated_manifest_output_paths()) do
-    if write_file(manifest_output_path, encoded_manifest) then
-      wrote_manifest = true
-    end
-  end
+  local was_written = write_file(manifest_path, encoded_manifest)
+  local was_written_to_project_root =
+    write_file(project_root_manifest_path, encoded_manifest)
+  local was_written_to_lesson_project_root =
+    write_file(lesson_project_root_manifest_path, encoded_manifest)
 
-  if not wrote_manifest then
-    io.stderr:write("[QuartoInteract] Failed to write generated activity manifest.\n")
+  if
+    not was_written and
+    not was_written_to_project_root and
+    not was_written_to_lesson_project_root
+  then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Failed to write manifest for lesson "%s"\n',
+        lesson_config.lessonId
+      )
+    )
   end
 
   return doc

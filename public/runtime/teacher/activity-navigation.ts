@@ -2,6 +2,7 @@ import type { DeclarativeActivityType as ActivityType } from "../../../src/share
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
 import type { ActivityPhase } from "../../../src/shared/ws/tps.js";
+import { getLessonRouteInfo } from "../lesson-path.js";
 
 interface ActivityDisplayMetadata {
   title: string;
@@ -347,7 +348,10 @@ function buildFallbackActivities(): ActivityViewModel[] {
 
 async function loadGeneratedManifestMetadata(): Promise<void> {
   try {
-    const response = await fetch("/generated/activity-manifest.json");
+    const { lessonId } = getLessonRouteInfo();
+    const response = await fetch(
+      `/generated/lessons/${lessonId}/activity-manifest.json`,
+    );
 
     if (!response.ok) {
       return;

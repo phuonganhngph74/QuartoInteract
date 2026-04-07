@@ -8,6 +8,7 @@ import { ActivityPhase } from "./tps.js";
 
 export interface ConnectPayload {
   role: UserRole;
+  lessonId: string;
   password?: string;
   displayName?: string;
 }
@@ -92,7 +93,15 @@ export function isConnectMessage(value: unknown): value is ConnectMessage {
 
   const payload = candidate.payload as Partial<ConnectPayload>;
 
-  if (payload.role !== "student" && payload.role !== "teacher") {
+  if (
+    payload.role !== "student" &&
+    payload.role !== "teacher" &&
+    payload.role !== "teacher_slide"
+  ) {
+    return false;
+  }
+
+  if (typeof payload.lessonId !== "string" || payload.lessonId.length === 0) {
     return false;
   }
 

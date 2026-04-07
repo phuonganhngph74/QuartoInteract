@@ -19,6 +19,7 @@ export interface QuizActivityDefinition extends BaseActivityDefinition {
   activityType: "quiz";
   options: ChoiceOptionDefinition[];
   revealMode: "teacher_controlled";
+  correctAnswer?: string;
 }
 
 export interface PollActivityDefinition extends BaseActivityDefinition {

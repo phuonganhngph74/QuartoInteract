@@ -18,6 +18,7 @@ export interface ResolvedQuizActivityDefinition
   activityType: "quiz";
   options: ChoiceOptionDefinition[];
   revealMode: "teacher_controlled";
+  correctAnswer?: string;
 }
 
 export interface ResolvedPollActivityDefinition
@@ -42,6 +43,7 @@ export type ResolvedActivityDefinition =
   | ResolvedCodeActivityDefinition;
 
 export interface ActivityManifestDocument {
+  lessonId?: string;
   generatedAt: number;
   activities: ResolvedActivityDefinition[];
 }
@@ -85,7 +87,9 @@ export function isResolvedActivityDefinition(
     return (
       Array.isArray(value.options) &&
       value.options.every(isChoiceOptionDefinition) &&
-      value.revealMode === "teacher_controlled"
+      value.revealMode === "teacher_controlled" &&
+      (value.correctAnswer === undefined ||
+        typeof value.correctAnswer === "string")
     );
   }
 

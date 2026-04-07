@@ -19,18 +19,26 @@ export interface ResolvedCodeActivityResources {
 }
 
 export function resolveCodeActivityResources(
-  activityId: string,
+  lessonIdOrActivityId: string,
+  maybeActivityId?: string,
 ): ResolvedCodeActivityResources | null {
-  const activityDefinition = getResolvedCodeActivityDefinition(activityId);
+  const lessonId = maybeActivityId ? lessonIdOrActivityId : "lesson-01";
+  const activityId = maybeActivityId ?? lessonIdOrActivityId;
+  const activityDefinition = getResolvedCodeActivityDefinition(
+    lessonId,
+    activityId,
+  );
 
   if (!activityDefinition) {
     return null;
   }
 
   const starterTemplate = readProjectRelativeTextFile(
+    lessonId,
     activityDefinition.starterFile,
   );
   const harnessSource = readProjectRelativeTextFile(
+    lessonId,
     activityDefinition.harnessFile,
   );
 
@@ -45,19 +53,38 @@ export function resolveCodeActivityResources(
   };
 }
 
-function readProjectRelativeTextFile(projectRelativePath: string): string {
+function readProjectRelativeTextFile(
+  lessonId: string,
+  projectRelativePath: string,
+): string {
   const absoluteFilePath = resolveProjectOrSlideRelativePath(
+    lessonId,
     projectRelativePath,
   );
 
   return readFileSync(absoluteFilePath, "utf8");
 }
 
-function resolveProjectOrSlideRelativePath(projectRelativePath: string): string {
+function resolveProjectOrSlideRelativePath(
+  lessonId: string,
+  projectRelativePath: string,
+): string {
   const projectRelativeFilePath = path.join(projectRootPath, projectRelativePath);
 
   if (existsSync(projectRelativeFilePath)) {
     return projectRelativeFilePath;
+  }
+
+  const lessonRelativeFilePath = path.join(
+    projectRootPath,
+    "src",
+    "lessons",
+    lessonId,
+    projectRelativePath,
+  );
+
+  if (existsSync(lessonRelativeFilePath)) {
+    return lessonRelativeFilePath;
   }
 
   return path.join(projectRootPath, "src", "slides", projectRelativePath);

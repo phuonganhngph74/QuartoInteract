@@ -2,15 +2,13 @@ project:
   type: default
   output-dir: _output
   render:
-    - src/slides/lecture.qmd
+    - src/lessons/**/lecture.qmd
 
 format:
   revealjs:
     slide-number: true
     controls: true
-    progress: true
     transition: fade
-    hash: true
     theme:
       - default
       - public/styles/lecture.scss

@@ -14,20 +14,26 @@ import {
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
 const projectRootPath = path.resolve(currentDirectoryPath, "..", "..");
-const manifestFilePath = path.join(projectRootPath, "generated", "activity-manifest.json");
+const defaultLessonId = "lesson-01";
 const emptyManifestDocument: ActivityManifestDocument = {
+  lessonId: defaultLessonId,
   generatedAt: 0,
   activities: [],
 };
 
-export function readActivityManifestDocument(): ActivityManifestDocument {
+export function readActivityManifestDocument(
+  lessonId = defaultLessonId,
+): ActivityManifestDocument {
   let rawManifest: string;
 
   try {
-    rawManifest = readFileSync(manifestFilePath, "utf8");
+    rawManifest = readFileSync(getManifestFilePath(lessonId), "utf8");
   } catch (error) {
     if (isMissingManifestError(error)) {
-      return emptyManifestDocument;
+      return {
+        ...emptyManifestDocument,
+        lessonId,
+      };
     }
 
     throw error;
@@ -45,27 +51,37 @@ export function readActivityManifestDocument(): ActivityManifestDocument {
 }
 
 export function getResolvedActivityDefinition(
-  activityId: string,
+  lessonIdOrActivityId: string,
+  maybeActivityId?: string,
 ): ResolvedActivityDefinition | null {
-  const manifestDocument = readActivityManifestDocument();
+  const lessonId = maybeActivityId ? lessonIdOrActivityId : defaultLessonId;
+  const activityId = maybeActivityId ?? lessonIdOrActivityId;
+  const manifestDocument = readActivityManifestDocument(lessonId);
+
   return getResolvedActivityDefinitionById(manifestDocument, activityId);
 }
 
 export function getResolvedCodeActivityDefinition(
-  activityId: string,
+  lessonIdOrActivityId: string,
+  maybeActivityId?: string,
 ): ResolvedCodeActivityDefinition | null {
-  const manifestDocument = readActivityManifestDocument();
+  const lessonId = maybeActivityId ? lessonIdOrActivityId : defaultLessonId;
+  const activityId = maybeActivityId ?? lessonIdOrActivityId;
+  const manifestDocument = readActivityManifestDocument(lessonId);
+
   return getResolvedCodeActivityDefinitionById(manifestDocument, activityId);
 }
 
-export function getResolvedActivityNavigationMetadata(): Array<{
+export function getResolvedActivityNavigationMetadata(
+  lessonId = defaultLessonId,
+): Array<{
   activityId: string;
   activityType: ResolvedActivityDefinition["activityType"];
   title: string;
   subtitle: string;
   order: number;
 }> {
-  const manifestDocument = readActivityManifestDocument();
+  const manifestDocument = readActivityManifestDocument(lessonId);
 
   return manifestDocument.activities.map((activityDefinition, index) => ({
     activityId: activityDefinition.activityId,
@@ -74,6 +90,16 @@ export function getResolvedActivityNavigationMetadata(): Array<{
     subtitle: activityDefinition.slideLabel,
     order: (index + 1) * 10,
   }));
+}
+
+function getManifestFilePath(lessonId: string): string {
+  return path.join(
+    projectRootPath,
+    "generated",
+    "lessons",
+    lessonId,
+    "activity-manifest.json",
+  );
 }
 
 function isMissingManifestError(error: unknown): error is NodeJS.ErrnoException {

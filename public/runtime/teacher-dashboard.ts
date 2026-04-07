@@ -63,6 +63,7 @@ import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
 import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
 import { createContextualControlsController } from "./teacher/contextual-controls.js";
 import { createCodeReviewWorkspaceController } from "./teacher/code-review-workspace.js";
+import { getLessonRouteInfo } from "./lesson-path.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -527,11 +528,14 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
       "WebSocket connection opened. Sending authentication message...",
     );
 
+    const lessonRouteInfo = getLessonRouteInfo();
+
     socket.send(
       JSON.stringify({
         type: "connect",
         payload: {
           role: "teacher",
+          lessonId: lessonRouteInfo.lessonId,
           password: teacherPassword,
         },
       }),
