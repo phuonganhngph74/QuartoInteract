@@ -5,10 +5,9 @@
   "description": "QuartoInteract - a Quarto-based lecture framework for synchronous programming education",
   "type": "module",
   "scripts": {
-    "build": "npm run build:server",
-    "build:server": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist _output",
-    "dev": "tsx watch server/index.ts",
+    "dev": "concurrently -k \"tsc -p tsconfig.json --watch\" \"tsx watch server/index.ts\"",
     "render": "quarto render",
     "start": "node dist/server/index.js"
   },
@@ -16,11 +15,15 @@
     "node": ">=20"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ws": "^8.18.3"
   },
   "devDependencies": {
     "@types/express": "^5.0.1",
     "@types/node": "^22.15.29",
+    "@types/ws": "^8.18.1",
+    "concurrently": "^9.1.2",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
