@@ -1,27 +1,36 @@
----
-title: "QuartoInteract Prototype"
-subtitle: "Initial Project Skeleton"
----
+## Variable Scope Quiz
 
-## Welcome
+<div
+  class="qi-quiz"
+  data-activity-id="quiz_scope_01"
+  data-correct-answer="A"
+>
+  <p><strong>What happens if a variable is declared inside a loop and accessed after the loop?</strong></p>
 
-This is the initial QuartoInteract lecture deck.
+  <label class="qi-quiz-option">
+    <input type="radio" name="quiz_scope_01" value="A" />
+    A) Compilation error
+  </label><br />
 
-Project goals:
+  <label class="qi-quiz-option">
+    <input type="radio" name="quiz_scope_01" value="B" />
+    B) It becomes null
+  </label><br />
 
-- slide-native interaction
-- teacher dashboard
-- quiz flow
-- code editor
-- TPS support
-- Java execution
+  <label class="qi-quiz-option">
+    <input type="radio" name="quiz_scope_01" value="C" />
+    C) It keeps the last value
+  </label><br />
 
-## First Interactive Placeholder
+  <label class="qi-quiz-option">
+    <input type="radio" name="quiz_scope_01" value="D" />
+    D) Runtime exception
+  </label><br /><br />
 
-::: {.interaction-placeholder data-activity-id="placeholder_01"}
-This block will later become a real interactive activity.
-:::
+  <button type="button" data-quiz-submit>Submit answer</button>
+  <p data-quiz-status>No answer submitted yet.</p>
 
-## Next Steps
-
-The next development step is to connect this lecture deck to a backend server and a teacher-facing route.
+  <div data-quiz-explanation hidden>
+    <p><strong>Explanation:</strong> A variable declared inside the loop is only in scope within that block, so accessing it afterwards causes a compilation error.</p>
+  </div>
+</div>

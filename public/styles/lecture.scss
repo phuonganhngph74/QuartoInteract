@@ -92,3 +92,29 @@
   color: #b91c1c;
   border: 1px solid #fca5a5;
 }
+
+.qi-quiz-option {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.qi-quiz-option-revealed-correct {
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+}
+
+.qi-quiz-option-revealed-neutral {
+  background: #f8fafc;
+  border: 1px solid #d1d5db;
+}
+
+[data-quiz-explanation] {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+}

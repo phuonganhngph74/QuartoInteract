@@ -2,7 +2,21 @@ import {
   ConnectAckMessage,
   ConnectErrorMessage,
   StateSyncMessage,
-} from "../../src/shared/ws/index.js";
+} from "../../src/shared/ws/connect.js";
+
+import type {
+  QuizAggregateMessage,
+  QuizRevealStateMessage,
+} from "../../src/shared/ws/quiz.js";
+import { renderLatestQuizAggregate, renderQuizAggregatesSummaryList } from "./teacher/quiz-aggregate-view.js";
+import { registerQuizRevealControls, renderQuizRevealState } from "./teacher/quiz-reveal-controls.js";
+
+type TeacherServerMessage =
+  | ConnectAckMessage
+  | ConnectErrorMessage
+  | StateSyncMessage
+  | QuizAggregateMessage
+  | QuizRevealStateMessage;
 
 const teacherLoginForm = document.querySelector<HTMLFormElement>(
   "#teacher-login-form",
@@ -17,12 +31,30 @@ const connectionStatusElement =
 const connectionLogElement =
   document.querySelector<HTMLElement>("#connection-log");
 
+const quizAggregateOutputElement = document.querySelector<HTMLElement>(
+  "#quiz-aggregate-output",
+);
+const quizRevealActivityIdInputElement =
+  document.querySelector<HTMLInputElement>("#quiz-reveal-activity-id");
+const quizRevealButtonElement =
+  document.querySelector<HTMLButtonElement>("#quiz-reveal-button");
+const quizHideButtonElement =
+  document.querySelector<HTMLButtonElement>("#quiz-hide-button");
+const quizRevealStateOutputElement =
+  document.querySelector<HTMLElement>("#quiz-reveal-state-output");
+
+
 if (
   !teacherLoginForm ||
   !teacherPasswordInput ||
   !teacherConnectButton ||
   !connectionStatusElement ||
-  !connectionLogElement
+  !connectionLogElement ||
+  !quizAggregateOutputElement ||
+  !quizRevealActivityIdInputElement ||
+  !quizRevealButtonElement ||
+  !quizHideButtonElement ||
+  !quizRevealStateOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -32,14 +64,27 @@ const teacherPasswordInputElement = teacherPasswordInput;
 const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
+const quizAggregateOutputElementNode = quizAggregateOutputElement;
+const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
+const quizRevealButtonElementNode = quizRevealButtonElement;
+const quizHideButtonElementNode = quizHideButtonElement;
+const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
+
 
 let teacherSocket: WebSocket | null = null;
+
+registerQuizRevealControls({
+  getSocket: () => teacherSocket,
+  activityIdInputElement: quizRevealActivityIdInputElementNode,
+  revealButtonElement: quizRevealButtonElementNode,
+  hideButtonElement: quizHideButtonElementNode,
+  revealStateOutputElement: quizRevealStateOutputElementNode,
+})
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
 
   const teacherPassword = teacherPasswordInputElement.value.trim();
-
   if (!teacherPassword) {
     updateStatus("Please enter the teacher password.", "error");
     return;
@@ -87,32 +132,13 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
 
     const parsed = tryParseServerMessage(event.data);
     if (!parsed) {
+      updateStatus("Received invalid message from server.", "error");
       appendLogLine("Failed to parse server message.");
-      return;
-    }
-
-    const serverMessage = parsed;
-
-    if (serverMessage.type === "connect_ack") {
-      updateStatus(
-        `Connected as ${serverMessage.payload.role}. Connection ID: ${serverMessage.payload.connectionId}`,
-        "connected",
-      );
       teacherConnectButtonElement.disabled = false;
       return;
     }
 
-    if (serverMessage.type === "connect_error") {
-      updateStatus(serverMessage.payload.message, "error");
-      teacherConnectButtonElement.disabled = false;
-      return;
-    }
-
-    if (serverMessage.type === "state_sync") {
-      appendLogLine(
-        `State sync received. Server time: ${new Date(serverMessage.payload.serverTime).toISOString()}`,
-      );
-    }
+    handleTeacherServerMessage(parsed);
   });
 
   socket.addEventListener("close", () => {
@@ -135,6 +161,42 @@ function updateStatus(
   connectionStatusElementNode.textContent = message;
   connectionStatusElementNode.className =
     variant === "default" ? "status" : `status ${variant}`;
+}
+
+function handleTeacherServerMessage(message: TeacherServerMessage) {
+  if (message.type === "connect_ack") {
+    updateStatus(
+      `Connected as ${message.payload.role}. Connection ID: ${message.payload.connectionId}`,
+      "connected",
+    );
+    teacherConnectButtonElement.disabled = false;
+    return;
+  }
+
+  if (message.type === "connect_error") {
+    updateStatus(message.payload.message, "error");
+    teacherConnectButtonElement.disabled = false;
+    return;
+  }
+
+  if (message.type === "state_sync") {
+    appendLogLine(
+      `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
+    );
+    renderQuizAggregatesSummaryList(
+      quizAggregateOutputElementNode,
+      message.payload.quizActivities ?? [],
+    );
+    return;
+  }
+
+  if (message.type === "quiz_aggregate") {
+    renderLatestQuizAggregate(quizAggregateOutputElementNode, message);
+  }
+
+  if (message.type === "quiz_reveal_state") {
+    renderQuizRevealState(quizRevealStateOutputElementNode, message);
+  }
 }
 
 function appendLogLine(message: string) {
