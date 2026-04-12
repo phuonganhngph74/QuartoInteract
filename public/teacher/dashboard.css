@@ -4,6 +4,11 @@
   --dashboard-border: #d9d4ca;
   --dashboard-text: #24273a;
   --dashboard-muted: #6b7280;
+  --dashboard-purple: #5842c3;
+  --dashboard-blue: #1f6fb2;
+  --dashboard-green: #0f766e;
+  --dashboard-red: #a32638;
+  --dashboard-warm: #b7791f;
   --dashboard-shadow: 0 10px 30px rgba(36, 39, 58, 0.06);
   --dashboard-radius: 18px;
 }
@@ -14,12 +19,14 @@
 
 body {
   margin: 0;
-  background: var(--dashboard-bg);
+  background:
+    radial-gradient(circle at 8% 8%, rgba(88, 66, 195, 0.12), transparent 26%),
+    radial-gradient(circle at 94% 16%, rgba(15, 118, 110, 0.12), transparent 24%),
+    linear-gradient(135deg, #f5f3ee 0%, #fbfaf7 100%);
   color: var(--dashboard-text);
   font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
+    "Avenir Next",
+    "Trebuchet MS",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -38,7 +45,7 @@ body {
 }
 
 .dashboard-card {
-  background: var(--dashboard-surface);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--dashboard-border);
   border-radius: var(--dashboard-radius);
   box-shadow: var(--dashboard-shadow);
@@ -49,6 +56,10 @@ body {
 .dashboard-hero {
   display: grid;
   gap: 18px;
+  border-top: 6px solid var(--dashboard-purple);
+  background:
+    linear-gradient(90deg, rgba(88, 66, 195, 0.1), transparent 42%),
+    rgba(255, 255, 255, 0.94);
 }
 
 .dashboard-hero-top {
@@ -71,6 +82,33 @@ body {
   font-size: 1rem;
 }
 
+.dashboard-lesson-kicker {
+  margin: 0 0 8px;
+  color: #355cde;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.dashboard-lesson-meta {
+  margin: 8px 0 0;
+  color: var(--dashboard-muted);
+  font-size: 0.98rem;
+}
+
+.dashboard-hero-divider {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--dashboard-border);
+  margin: 18px 0 10px;
+}
+
+.dashboard-selected-activity-title {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
 .dashboard-hero-badges {
   display: flex;
   gap: 10px;
@@ -90,8 +128,8 @@ body {
 }
 
 .dashboard-chip-live {
-  color: #c0392b;
-  background: rgba(192, 57, 43, 0.06);
+  color: var(--dashboard-red);
+  background: rgba(163, 38, 56, 0.08);
 }
 
 .dashboard-chip-live-offline {
@@ -110,18 +148,18 @@ body {
 }
 
 .dashboard-chip-phase-think {
-  color: #1d4ed8;
-  background: rgba(59, 130, 246, 0.12);
+  color: var(--dashboard-purple);
+  background: rgba(88, 66, 195, 0.14);
 }
 
 .dashboard-chip-phase-pair {
   color: #7c3aed;
-  background: rgba(124, 58, 237, 0.12);
+  background: rgba(124, 58, 237, 0.14);
 }
 
 .dashboard-chip-phase-share {
-  color: #0f766e;
-  background: rgba(15, 118, 110, 0.12);
+  color: var(--dashboard-green);
+  background: rgba(15, 118, 110, 0.14);
 }
 
 .dashboard-chip-phase-done {
@@ -130,7 +168,7 @@ body {
 }
 
 .dashboard-chip-timer {
-  color: #b45309;
+  color: var(--dashboard-warm);
   background: rgba(245, 158, 11, 0.14);
 }
 
@@ -195,8 +233,9 @@ body {
 }
 
 .dashboard-activity-tab-active {
-  border-color: #355cde;
-  box-shadow: 0 8px 18px rgba(53, 92, 222, 0.12);
+  border-color: var(--dashboard-purple);
+  background: #f2efff;
+  box-shadow: 0 8px 18px rgba(88, 66, 195, 0.14);
 }
 
 .dashboard-activity-tab-title {
@@ -283,7 +322,7 @@ button {
 }
 
 button:hover {
-  border-color: #355cde;
+  border-color: var(--dashboard-purple);
 }
 
 .dashboard-button-row {
@@ -354,6 +393,42 @@ button:hover {
   display: grid;
   gap: 8px;
   min-height: 132px;
+}
+
+.dashboard-metric-card:nth-child(1) {
+  border-color: rgba(31, 111, 178, 0.28);
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+}
+
+.dashboard-metric-card:nth-child(2) {
+  border-color: rgba(88, 66, 195, 0.26);
+  background: linear-gradient(180deg, #f2efff 0%, #ffffff 100%);
+}
+
+.dashboard-metric-card:nth-child(3) {
+  border-color: rgba(15, 118, 110, 0.28);
+  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+}
+
+.dashboard-metric-card:nth-child(4) {
+  border-color: rgba(163, 38, 56, 0.26);
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+}
+
+.dashboard-metric-card:nth-child(1) .dashboard-metric-value {
+  color: var(--dashboard-blue);
+}
+
+.dashboard-metric-card:nth-child(2) .dashboard-metric-value {
+  color: var(--dashboard-purple);
+}
+
+.dashboard-metric-card:nth-child(3) .dashboard-metric-value {
+  color: var(--dashboard-green);
+}
+
+.dashboard-metric-card:nth-child(4) .dashboard-metric-value {
+  color: var(--dashboard-red);
 }
 
 .dashboard-metric-label {

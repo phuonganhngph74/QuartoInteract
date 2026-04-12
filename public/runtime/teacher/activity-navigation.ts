@@ -2,9 +2,9 @@ import type { DeclarativeActivityType as ActivityType } from "../../../src/share
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
 import type { ActivityPhase } from "../../../src/shared/ws/tps.js";
-import { getLessonRouteInfo } from "../lesson-path.js";
 
 interface ActivityDisplayMetadata {
+  activityId: string;
   title: string;
   subtitle: string;
   order: number;
@@ -35,7 +35,16 @@ interface UtilityInputElements {
 }
 
 export interface ActivityNavigationController {
-  bootstrapFallbackActivities(): void;
+  setManifestMetadata(
+    activityMetadataList: Array<{
+      activityId: string;
+      activityType: ActivityType;
+      title: string;
+      subtitle: string;
+      order: number;
+    }>,
+  ): void;
+  bootstrapActivitiesFromManifest(): void;
   applyActivityStateSummaries(activitySummaries: ActivityStateSummary[]): void;
   applyPhaseChange(activityId: string, phase: ActivityPhase): void;
   applyTimerState(activityId: string, timer: ActivityTimerStatePayload): void;
@@ -53,9 +62,7 @@ export interface ActivityNavigationDependencies {
   utilityInputElements: UtilityInputElements;
 }
 
-const fallbackMetadataByActivityId = new Map<string, ActivityDisplayMetadata>();
-
-void loadGeneratedManifestMetadata();
+const manifestMetadataByActivityId = new Map<string, ActivityDisplayMetadata>();
 
 export function createActivityNavigationController(
   dependencies: ActivityNavigationDependencies,
@@ -78,15 +85,39 @@ export function createActivityNavigationController(
     setSelectedActivity(navigationSelectElement.value);
   });
 
-  function bootstrapFallbackActivities(): void {
-    if (activities.length > 0) {
-      return;
+  function setManifestMetadata(
+    activityMetadataList: Array<{
+      activityId: string;
+      activityType: ActivityType;
+      title: string;
+      subtitle: string;
+      order: number;
+    }>,
+  ): void {
+    replaceGlobalManifestMetadata(
+      activityMetadataList.map((activityMetadata) => ({
+        activityId: activityMetadata.activityId,
+        activityType: activityMetadata.activityType,
+        title: activityMetadata.title,
+        subtitle: activityMetadata.subtitle,
+        order: activityMetadata.order,
+      })),
+    );
+  }
+
+  function bootstrapActivitiesFromManifest(): void {
+    const manifestActivities = buildManifestActivities();
+
+    activities = manifestActivities;
+
+    if (
+      !selectedActivityId ||
+      !manifestActivities.some(
+        (activity) => activity.activityId === selectedActivityId,
+      )
+    ) {
+      selectedActivityId = manifestActivities[0]?.activityId ?? null;
     }
-
-    const defaultFallbackActivities = buildFallbackActivities();
-
-    activities = defaultFallbackActivities;
-    selectedActivityId = defaultFallbackActivities[1]?.activityId ?? defaultFallbackActivities[0]?.activityId ?? null;
 
     renderNavigation();
     renderSelectedActivity();
@@ -95,7 +126,12 @@ export function createActivityNavigationController(
   function applyActivityStateSummaries(
     activitySummaries: ActivityStateSummary[],
   ): void {
-    const fallbackActivities = buildFallbackActivities();
+    if (activitySummaries.length === 0) {
+      bootstrapActivitiesFromManifest();
+      return;
+    }
+
+    const manifestActivities = buildManifestActivities();
     const activitySummaryById = new Map(
       activitySummaries.map((activitySummary) => [
         activitySummary.activityId,
@@ -103,22 +139,22 @@ export function createActivityNavigationController(
       ]),
     );
 
-    activities = fallbackActivities
-      .map((fallbackActivity) => {
+    activities = manifestActivities
+      .map((manifestActivity) => {
         const matchingSummary = activitySummaryById.get(
-          fallbackActivity.activityId,
+          manifestActivity.activityId,
         );
 
         if (!matchingSummary) {
-          return fallbackActivity;
+          return manifestActivity;
         }
 
         return {
           activityId: matchingSummary.activityId,
           type: matchingSummary.type,
-          title: fallbackActivity.title,
-          subtitle: fallbackActivity.subtitle,
-          order: fallbackActivity.order,
+          title: manifestActivity.title,
+          subtitle: manifestActivity.subtitle,
+          order: manifestActivity.order,
           phase: matchingSummary.phase,
           timer: matchingSummary.timer,
         };
@@ -314,7 +350,8 @@ export function createActivityNavigationController(
   }
 
   return {
-    bootstrapFallbackActivities,
+    setManifestMetadata,
+    bootstrapActivitiesFromManifest,
     applyActivityStateSummaries,
     applyPhaseChange,
     applyTimerState,
@@ -323,62 +360,18 @@ export function createActivityNavigationController(
   };
 }
 
-function buildFallbackActivities(): ActivityViewModel[] {
-  const defaultFallbackIds: Array<{
-    activityId: string;
-    type: ActivityType;
-  }> =
-    fallbackMetadataByActivityId.size > 0
-      ? Array.from(fallbackMetadataByActivityId.entries())
-          .sort((leftEntry, rightEntry) => leftEntry[1].order - rightEntry[1].order)
-          .map(([activityId, metadata]) => ({
-            activityId,
-            type: metadata.activityType,
-          }))
-      : [
-          { activityId: "quiz_scope_01", type: "quiz" },
-          { activityId: "code_swap_01", type: "code" },
-          { activityId: "poll_confidence_01", type: "poll" },
-        ];
+function buildManifestActivities(): ActivityViewModel[] {
+  return Array.from(manifestMetadataByActivityId.values())
+    .sort((leftMetadata, rightMetadata) => {
+      if (leftMetadata.order !== rightMetadata.order) {
+        return leftMetadata.order - rightMetadata.order;
+      }
 
-  return defaultFallbackIds.map(({ activityId, type }) =>
-    createFallbackActivity(activityId, type),
-  );
-}
-
-async function loadGeneratedManifestMetadata(): Promise<void> {
-  try {
-    const { lessonId } = getLessonRouteInfo();
-    const response = await fetch(
-      `/generated/lessons/${lessonId}/activity-manifest.json`,
+      return leftMetadata.activityId.localeCompare(rightMetadata.activityId);
+    })
+    .map((metadata) =>
+      createFallbackActivity(metadata.activityId, metadata.activityType),
     );
-
-    if (!response.ok) {
-      return;
-    }
-
-    const manifestDocument = (await response.json()) as {
-      activities?: Array<{
-        activityId: string;
-        activityType: ActivityType;
-        title: string;
-        slideLabel: string;
-      }>;
-    };
-
-    const nextActivities = manifestDocument.activities ?? [];
-
-    nextActivities.forEach((activityDefinition, index) => {
-      fallbackMetadataByActivityId.set(activityDefinition.activityId, {
-        title: activityDefinition.title,
-        subtitle: activityDefinition.slideLabel,
-        order: (index + 1) * 10,
-        activityType: activityDefinition.activityType,
-      });
-    });
-  } catch {
-    // ignore fallback metadata fetch errors
-  }
 }
 
 function createFallbackActivity(
@@ -409,18 +402,35 @@ function getActivityDisplayMetadata(
   activityId: string,
   type: ActivityType,
 ): ActivityDisplayMetadata {
-  const knownMetadata = fallbackMetadataByActivityId.get(activityId);
+  const knownMetadata = manifestMetadataByActivityId.get(activityId);
 
   if (knownMetadata) {
     return knownMetadata;
   }
 
   return {
+    activityId,
     title: `Activity · ${activityId}`,
     subtitle: type.toUpperCase(),
     order: 999,
     activityType: type,
   };
+}
+
+export function replaceGlobalManifestMetadata(
+  activityMetadataList: ActivityDisplayMetadata[],
+): void {
+  manifestMetadataByActivityId.clear();
+
+  for (const activityMetadata of activityMetadataList) {
+    manifestMetadataByActivityId.set(activityMetadata.activityId, {
+      activityId: activityMetadata.activityId,
+      activityType: activityMetadata.activityType,
+      title: activityMetadata.title,
+      subtitle: activityMetadata.subtitle,
+      order: activityMetadata.order,
+    });
+  }
 }
 
 function renderPhaseBadgeLabel(phase: ActivityPhase): string {

@@ -57,7 +57,11 @@ import {
   renderPeerIdentityModeFromStateSync,
   renderPeerIdentityModeState,
 } from "./teacher/peer-identity-controls.js";
-import { createActivityNavigationController } from "./teacher/activity-navigation.js";
+import {
+  createActivityNavigationController,
+  replaceGlobalManifestMetadata,
+} from "./teacher/activity-navigation.js";
+import { loadTeacherLessonManifest } from "./teacher/lesson-manifest-client.js";
 import type { SessionPresenceStateMessage } from "../../src/shared/ws/presence.js";
 import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
 import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
@@ -100,6 +104,10 @@ const dashboardActivityNavElement = document.querySelector<HTMLElement>(
 );
 const dashboardActivitySelectElement =
   document.querySelector<HTMLSelectElement>("#dashboard-activity-select");
+const dashboardLessonTitleElement =
+  document.querySelector<HTMLElement>("#dashboard-lesson-title");
+const dashboardLessonMetaElement =
+  document.querySelector<HTMLElement>("#dashboard-lesson-meta");
 const dashboardSelectedActivityTitleElement =
   document.querySelector<HTMLElement>("#dashboard-selected-activity-title");
 const dashboardSelectedActivityMetaElement =
@@ -258,6 +266,8 @@ if (
   !dashboardLiveBadgeElement ||
   !dashboardActivityNavElement ||
   !dashboardActivitySelectElement ||
+  !dashboardLessonTitleElement ||
+  !dashboardLessonMetaElement ||
   !dashboardSelectedActivityTitleElement ||
   !dashboardSelectedActivityMetaElement ||
   !dashboardPhaseBadgeElement ||
@@ -322,6 +332,8 @@ const teacherConnectButtonElement = teacherConnectButton;
 const connectionStatusElementNode = connectionStatusElement;
 const connectionLogElementNode = connectionLogElement;
 const dashboardLiveBadgeElementNode = dashboardLiveBadgeElement;
+const dashboardLessonTitleElementNode = dashboardLessonTitleElement;
+const dashboardLessonMetaElementNode = dashboardLessonMetaElement;
 const dashboardMetricsGridElementNode = dashboardMetricsGridElement;
 const dashboardActivityChartTitleElementNode =
   dashboardActivityChartTitleElement;
@@ -439,7 +451,7 @@ const codeReviewWorkspaceController = createCodeReviewWorkspaceController({
   workspaceStatusElement: dashboardCodeReviewStatusElementNode,
 });
 
-activityNavigationController.bootstrapFallbackActivities();
+void initializeTeacherLessonContext();
 activityNavigationController.subscribe(() => {
   renderDashboardOverview();
 });
@@ -760,6 +772,47 @@ function renderDashboardOverview() {
     activitySummaries: latestActivitySummaries,
     codeActivities: latestCodeActivitySummaries,
   });
+}
+
+async function initializeTeacherLessonContext(): Promise<void> {
+  const lessonRouteInfo = getLessonRouteInfo();
+
+  dashboardLessonTitleElementNode.textContent =
+    `Teacher Dashboard — ${lessonRouteInfo.lessonId}`;
+  dashboardLessonMetaElementNode.textContent =
+    `Lesson route: /lessons/${lessonRouteInfo.lessonId}/teacher`;
+
+  const lessonManifest = await loadTeacherLessonManifest();
+
+  if (!lessonManifest) {
+    dashboardLessonMetaElementNode.textContent =
+      `Lesson route: /lessons/${lessonRouteInfo.lessonId}/teacher · Manifest could not be loaded.`;
+    replaceGlobalManifestMetadata([]);
+    activityNavigationController.setManifestMetadata([]);
+    activityNavigationController.bootstrapActivitiesFromManifest();
+    renderDashboardOverview();
+    return;
+  }
+
+  dashboardLessonTitleElementNode.textContent =
+    `Teacher Dashboard — ${lessonManifest.lessonId}`;
+  dashboardLessonMetaElementNode.textContent =
+    `${lessonManifest.activities.length} activit${
+      lessonManifest.activities.length === 1 ? "y" : "ies"
+    } loaded from the lesson manifest.`;
+
+  const manifestMetadata = lessonManifest.activities.map((activity, index) => ({
+    activityId: activity.activityId,
+    activityType: activity.activityType,
+    title: activity.title,
+    subtitle: activity.slideLabel,
+    order: (index + 1) * 10,
+  }));
+
+  replaceGlobalManifestMetadata(manifestMetadata);
+  activityNavigationController.setManifestMetadata(manifestMetadata);
+  activityNavigationController.bootstrapActivitiesFromManifest();
+  renderDashboardOverview();
 }
 
 function upsertQuizAggregate(message: QuizAggregateMessage) {
