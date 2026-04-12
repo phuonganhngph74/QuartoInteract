@@ -163,32 +163,24 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   padding: 0.85rem 1rem 0.95rem;
   border: 1px solid #d7deea;
   border-radius: 18px;
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  background: #ffffff;
   box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
   font-size: 0.68em;
 }
 
 .qi-quiz {
   border-left: 8px solid var(--qi-purple);
-  background:
-    radial-gradient(circle at top left, rgba(88, 66, 195, 0.1), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #faf9ff 100%);
+  background: #fcfbff;
 }
 
 .qi-poll {
   border-left: 8px solid var(--qi-warm);
-  background:
-    radial-gradient(circle at top left, rgba(183, 121, 31, 0.1), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+  background: #fffdfa;
 }
 
 .qi-code-editor {
   border-left: 8px solid var(--qi-green);
-  background:
-    radial-gradient(circle at top left, rgba(15, 118, 110, 0.1), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #f7fffc 100%);
+  background: #fbfffd;
 }
 
 .qi-quiz p,
@@ -253,7 +245,7 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .qi-choice-option-revealed-correct,
 .qi-quiz-option-revealed-correct {
   border-color: #22c55e;
-  background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+  background: #ecfdf5;
   box-shadow:
     0 0 0 2px rgba(34, 197, 94, 0.18),
     0 14px 30px rgba(22, 163, 74, 0.15);
@@ -285,7 +277,7 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   padding: 0.48rem 0.8rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: #2563eb;
   color: white;
   font: inherit;
   font-weight: 700;
@@ -294,12 +286,12 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 }
 
 .qi-quiz button {
-  background: linear-gradient(135deg, #5842c3 0%, #44329f 100%);
+  background: #5842c3;
   box-shadow: 0 10px 24px rgba(88, 66, 195, 0.22);
 }
 
 .qi-poll button {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  background: #d97706;
   box-shadow: 0 10px 24px rgba(217, 119, 6, 0.2);
 }
 
@@ -396,12 +388,12 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 }
 
 .qi-code-editor-actions button:first-child {
-  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+  background: #047857;
   box-shadow: 0 10px 24px rgba(4, 120, 87, 0.22);
 }
 
 .qi-code-editor-actions button:last-child {
-  background: linear-gradient(135deg, #5842c3 0%, #44329f 100%);
+  background: #5842c3;
   box-shadow: 0 10px 24px rgba(88, 66, 195, 0.22);
 }
 
