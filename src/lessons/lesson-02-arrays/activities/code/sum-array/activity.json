@@ -1,0 +1,11 @@
+{
+  "activityId": "code_sum_array",
+  "title": "Sum array exercise",
+  "slideLabel": "EP 3 · Code + TPS",
+  "prompt": "Implement a method that returns the sum of all values in an int array.",
+  "language": "java",
+  "starterFile": "Starter.java",
+  "harnessFile": "Harness.java",
+  "timeoutMs": 4000,
+  "peerPreviewLimit": 2
+}

@@ -1,0 +1,19 @@
+---
+title: "Lesson 2 · Arrays"
+format: revealjs
+---
+
+## Arrays quiz
+
+::: {.qi-quiz-author src="activities/quiz/arrays-basics.json"}
+:::
+
+## Sum array code exercise
+
+::: {.qi-code-author src="activities/code/sum-array/activity.json"}
+:::
+
+## Arrays confidence poll
+
+::: {.qi-poll-author src="activities/poll/confidence.json"}
+:::

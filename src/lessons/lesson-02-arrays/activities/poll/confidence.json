@@ -1,0 +1,12 @@
+{
+  "activityId": "poll_arrays_confidence",
+  "title": "Arrays confidence poll",
+  "slideLabel": "EP 2 · Confidence",
+  "prompt": "How confident are you with arrays so far?",
+  "options": [
+    { "value": "A", "label": "Very unsure" },
+    { "value": "B", "label": "Somewhat unsure" },
+    { "value": "C", "label": "Mostly confident" },
+    { "value": "D", "label": "Very confident" }
+  ]
+}
