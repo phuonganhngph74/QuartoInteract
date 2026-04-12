@@ -1,0 +1,26 @@
+{
+  "activityId": "quiz_method_basics",
+  "title": "Slide 3 · Method basics quiz",
+  "slideLabel": "EP 1 · Quiz + Peer Instruction",
+  "prompt": "What is the main purpose of a method in Java?",
+  "revealMode": "teacher_controlled",
+  "correctAnswer": "B",
+  "options": [
+    {
+      "value": "A",
+      "label": "To automatically fix syntax errors in the program."
+    },
+    {
+      "value": "B",
+      "label": "To group instructions into a reusable unit that can be called when needed."
+    },
+    {
+      "value": "C",
+      "label": "To store many values in one variable like an array."
+    },
+    {
+      "value": "D",
+      "label": "To replace all variables with constants."
+    }
+  ]
+}

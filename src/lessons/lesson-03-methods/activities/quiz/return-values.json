@@ -1,0 +1,26 @@
+{
+  "activityId": "quiz_return_values",
+  "title": "Slide 10 · Return values quiz",
+  "slideLabel": "EP 4 · Quiz + Peer Instruction",
+  "prompt": "What must be true for a method declared as `public static int total()`?",
+  "revealMode": "teacher_controlled",
+  "correctAnswer": "A",
+  "options": [
+    {
+      "value": "A",
+      "label": "It should return an int value when it finishes."
+    },
+    {
+      "value": "B",
+      "label": "It can only print a value, not return one."
+    },
+    {
+      "value": "C",
+      "label": "It must always accept exactly one parameter."
+    },
+    {
+      "value": "D",
+      "label": "It can only be called once in a program."
+    }
+  ]
+}

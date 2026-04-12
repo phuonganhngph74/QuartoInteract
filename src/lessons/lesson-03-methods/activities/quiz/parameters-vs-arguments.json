@@ -1,0 +1,26 @@
+{
+  "activityId": "quiz_parameters_arguments",
+  "title": "Slide 6 · Parameters vs arguments",
+  "slideLabel": "EP 2 · Quiz + Peer Instruction",
+  "prompt": "Which statement correctly describes parameters and arguments?",
+  "revealMode": "teacher_controlled",
+  "correctAnswer": "C",
+  "options": [
+    {
+      "value": "A",
+      "label": "Parameters are the values in the method call, while arguments only exist in the method definition."
+    },
+    {
+      "value": "B",
+      "label": "Parameters and arguments are different words for exactly the same thing in every context."
+    },
+    {
+      "value": "C",
+      "label": "Parameters appear in the method definition, and arguments are the concrete values passed in a method call."
+    },
+    {
+      "value": "D",
+      "label": "Arguments can only be used in methods that return void."
+    }
+  ]
+}

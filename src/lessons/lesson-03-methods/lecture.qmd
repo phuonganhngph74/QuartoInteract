@@ -1,0 +1,101 @@
+---
+title: "Lesson 3 · Methods and Parameters"
+format: revealjs
+---
+
+## Lesson goals
+
+- Explain what a method is in Java.
+- Distinguish between parameters, arguments, and return values.
+- Read and write small methods with clear inputs and outputs.
+
+## Why methods matter
+
+- Methods help us split a problem into smaller steps.
+- A method can be reused many times with different inputs.
+- Good method names make code easier to read.
+
+## Quick check: method basics
+
+::: {.qi-quiz-author src="activities/quiz/method-basics.json"}
+:::
+
+## Anatomy of a method
+
+```java
+public static int add(int a, int b) {
+  return a + b;
+}
+```
+
+- `int` before the name is the return type.
+- `a` and `b` are parameters.
+- `return` sends a value back to the caller.
+
+## Parameters and arguments
+
+- Parameters are variables in the method definition.
+- Arguments are the concrete values we pass when we call the method.
+- The order of arguments matters.
+
+## Quiz: parameters vs arguments
+
+::: {.qi-quiz-author src="activities/quiz/parameters-vs-arguments.json"}
+:::
+
+## Worked example
+
+```java
+int result = add(4, 6);
+System.out.println(result);
+```
+
+- The call `add(4, 6)` uses two arguments.
+- The returned value is stored in `result`.
+
+## Code exercise: max of two
+
+::: {.qi-code-author src="activities/code/max-of-two/activity.json"}
+:::
+
+## Return values
+
+- A method with a non-`void` return type should return a value.
+- The returned value should match the declared return type.
+- Returning early can make code simpler.
+
+## Quiz: return values
+
+::: {.qi-quiz-author src="activities/quiz/return-values.json"}
+:::
+
+## Method design tips
+
+- Keep one method focused on one task.
+- Choose descriptive names like `isEven` or `findMax`.
+- Prefer simple inputs and outputs before adding complexity.
+
+## Code exercise: is even
+
+::: {.qi-code-author src="activities/code/is-even/activity.json"}
+:::
+
+## Reading a method call
+
+```java
+boolean answer = isEven(8);
+```
+
+- The method name describes the question.
+- The input is `8`.
+- The result is stored in `answer`.
+
+## Quiz: tracing method calls
+
+::: {.qi-quiz-author src="activities/quiz/tracing-calls.json"}
+:::
+
+## Exit poll
+
+::: {.qi-poll-author src="activities/poll/confidence.json"}
+:::
