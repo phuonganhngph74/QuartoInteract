@@ -1,0 +1,24 @@
+{
+  "activityId": "poll_confidence_01",
+  "title": "Slide 22 · Confidence poll",
+  "slideLabel": "EP 3 · Confidence poll",
+  "prompt": "How confident do you feel about the swap exercise right now?",
+  "options": [
+    {
+      "value": "A",
+      "label": "I am still very unsure."
+    },
+    {
+      "value": "B",
+      "label": "I understand parts of it, but I am not confident yet."
+    },
+    {
+      "value": "C",
+      "label": "I could solve it with a little support."
+    },
+    {
+      "value": "D",
+      "label": "I am confident and could explain it to someone else."
+    }
+  ]
+}

@@ -1,194 +1,373 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
     <title>QuartoInteract Teacher Dashboard</title>
-    <link rel="stylesheet" href="/public/teacher/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/public/teacher/dashboard.css" />
   </head>
   <body>
-    <main>
-      <span class="badge">Teacher Route + WebSocket Foundation</span>
-      <h1>Teacher Dashboard</h1>
-      <p class="lead">
-        This page now includes a minimal teacher authentication placeholder and
-        the first WebSocket connection flow. Later commits will extend this into
-        live quiz aggregation, reveal controls, and TPS orchestration.
-      </p>
+    <main class="teacher-dashboard-page">
+      <div class="teacher-dashboard-shell">
+        <section class="dashboard-card dashboard-hero">
+          <div class="dashboard-hero-top">
+            <div class="dashboard-hero-copy">
+              <p id="dashboard-lesson-kicker" class="dashboard-lesson-kicker">
+                Teacher Dashboard
+              </p>
+              <h1 id="dashboard-lesson-title">Loading lesson...</h1>
+              <p id="dashboard-lesson-meta" class="dashboard-lesson-meta">
+                Loading lesson metadata...
+              </p>
 
-      <section class="card">
-        <h2>Teacher Login Placeholder</h2>
+              <hr class="dashboard-hero-divider" />
 
-        <form id="teacher-login-form">
-          <div class="field">
-            <label for="teacher-password">Teacher password</label>
-            <input
-              id="teacher-password"
-              name="teacher-password"
-              type="password"
-              placeholder="Enter the teacher password"
-              required
-            />
+              <h2
+                id="dashboard-selected-activity-title"
+                class="dashboard-selected-activity-title"
+              >
+                No activity selected
+              </h2>
+              <p id="dashboard-selected-activity-meta">
+                Connect the dashboard to load live activity state.
+              </p>
+            </div>
+
+            <div class="dashboard-hero-badges">
+              <div
+                id="dashboard-live-badge"
+                class="dashboard-chip dashboard-chip-live-offline"
+              >
+                Waiting
+              </div>
+              <div
+                id="dashboard-phase-badge"
+                class="dashboard-chip dashboard-chip-phase dashboard-chip-phase-inactive"
+              >
+                No phase
+              </div>
+              <div
+                id="dashboard-timer-badge"
+                class="dashboard-chip dashboard-chip-timer"
+              >
+                No timer
+              </div>
+            </div>
           </div>
 
-          <button id="teacher-connect-button" type="submit">
-            Connect as teacher
-          </button>
-        </form>
+          <form id="teacher-login-form" class="dashboard-login-row">
+            <div class="field">
+              <label for="teacher-password">Teacher password</label>
+              <input
+                id="teacher-password"
+                type="password"
+                placeholder="Enter the teacher password"
+              />
+            </div>
 
-        <div id="connection-status" class="status">Not connected.</div>
-      </section>
+            <button id="teacher-connect-button" type="submit">
+              Connect dashboard
+            </button>
+          </form>
 
-      <section class="card">
-        <h2>Connection Log</h2>
-        <pre id="connection-log">Waiting for WebSocket activity...</pre>
-      </section>
+          <div id="connection-status" class="status">
+            Waiting for teacher connection...
+          </div>
+        </section>
 
-      <section class="card">
-        <h2>Quiz Aggregate</h2>
-        <div id="quiz-aggregate-output" class="quiz-aggregate-output">
-          Waiting for teacher-side quiz data...
+        <div class="dashboard-layout">
+          <aside class="dashboard-sidebar">
+            <section class="dashboard-card dashboard-activity-nav-card">
+              <h2>Activities</h2>
+
+              <div id="dashboard-activity-nav" class="dashboard-activity-tab-list"></div>
+
+              <select
+                id="dashboard-activity-select"
+                class="dashboard-activity-select"
+                aria-label="Select the active activity"
+              ></select>
+            </section>
+
+            <section class="dashboard-card dashboard-status-card">
+              <h2>Connection log</h2>
+              <pre id="connection-log">Waiting for WebSocket activity...</pre>
+            </section>
+
+            <section
+              id="dashboard-peer-identity-section"
+              class="dashboard-card dashboard-status-card"
+            >
+              <h2>Current peer identity mode</h2>
+              <pre id="peer-identity-output">Current peer identity mode: pseudonym</pre>
+            </section>
+          </aside>
+
+          <section class="dashboard-main">
+            <div class="dashboard-stack">
+              <section class="dashboard-card dashboard-section-card">
+                <h2>Live overview</h2>
+                <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
+                  <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
+                </div>
+              </section>
+
+              <div class="dashboard-two-column">
+                <section class="dashboard-card dashboard-section-card">
+                  <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
+                  <p
+                    id="dashboard-activity-chart-subtitle"
+                    class="dashboard-helper-text"
+                  >
+                    Choose an activity from the navigation.
+                  </p>
+                  <div
+                    id="dashboard-activity-chart"
+                    class="dashboard-panel-body"
+                  >
+                    <div class="dashboard-empty-state">No live activity selected.</div>
+                  </div>
+                </section>
+
+                <section class="dashboard-card dashboard-section-card">
+                  <h2>Recent code submissions</h2>
+                  <div
+                    id="dashboard-recent-submissions"
+                    class="dashboard-panel-body"
+                  >
+                    <div class="dashboard-empty-state">
+                      Select a code activity to inspect recent submissions.
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <section
+                id="dashboard-code-filter-section"
+                class="dashboard-card dashboard-section-card"
+              >
+                <h2>Code submission filters</h2>
+                <p class="dashboard-helper-text">
+                  The selected activity is synced automatically. Sorting and filtering stay active for code activities.
+                </p>
+
+                <div class="visually-hidden">
+                  <label for="code-filter-activity-id">Activity ID</label>
+                  <input id="code-filter-activity-id" type="text" />
+                </div>
+
+                <div class="dashboard-two-column">
+                  <div class="field">
+                    <label for="code-filter-status">Status filter</label>
+                    <select id="code-filter-status">
+                      <option value="all">all</option>
+                      <option value="passing">passing</option>
+                      <option value="failing">failing</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="code-sort-mode">Sort mode</label>
+                    <select id="code-sort-mode">
+                      <option value="latest">latest first</option>
+                      <option value="correctness">passing first</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              <div class="dashboard-two-column">
+                <section class="dashboard-card dashboard-section-card">
+                  <h2>Phase controls</h2>
+                  <p class="dashboard-helper-text">
+                    These controls always apply to the selected activity.
+                  </p>
+
+                  <div class="visually-hidden">
+                    <label for="tps-activity-id">Activity ID</label>
+                    <input id="tps-activity-id" type="text" />
+                    <label for="tps-activity-type">Activity Type</label>
+                    <select id="tps-activity-type">
+                      <option value="quiz">quiz</option>
+                      <option value="poll">poll</option>
+                      <option value="code">code</option>
+                    </select>
+                  </div>
+
+                  <div class="dashboard-button-row">
+                    <button id="tps-think-button" type="button">Think</button>
+                    <button id="tps-pair-button" type="button">Pair</button>
+                    <button id="tps-share-button" type="button">Share</button>
+                    <button id="tps-done-button" type="button">Done</button>
+                  </div>
+
+                  <pre id="tps-phase-output">No activity phases received yet.</pre>
+                </section>
+
+                <section
+                  id="dashboard-peer-identity-controls-section"
+                  class="dashboard-card dashboard-section-card"
+                >
+                  <h2>Peer identity controls</h2>
+
+                  <div class="field">
+                    <label for="peer-identity-mode">Peer identity mode</label>
+                    <select id="peer-identity-mode">
+                      <option value="pseudonym">pseudonym</option>
+                      <option value="anonymous">anonymous</option>
+                    </select>
+                  </div>
+
+                  <div class="dashboard-button-row">
+                    <button id="peer-identity-update-button" type="button">
+                      Update peer identity mode
+                    </button>
+                  </div>
+                </section>
+              </div>
+
+              <div class="dashboard-two-column">
+                <section
+                  id="dashboard-timer-section"
+                  class="dashboard-card dashboard-section-card"
+                >
+                  <h2>Timer controls</h2>
+                  <p class="dashboard-helper-text">
+                    The timer always follows the selected activity.
+                  </p>
+
+                  <div class="visually-hidden">
+                    <label for="timer-activity-id">Activity ID</label>
+                    <input id="timer-activity-id" type="text" />
+                    <label for="timer-activity-type">Activity Type</label>
+                    <select id="timer-activity-type">
+                      <option value="quiz">quiz</option>
+                      <option value="poll">poll</option>
+                      <option value="code">code</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="timer-duration-seconds">Duration (seconds)</label>
+                    <input
+                      id="timer-duration-seconds"
+                      type="number"
+                      min="1"
+                      value="90"
+                    />
+                  </div>
+
+                  <div class="dashboard-button-row">
+                    <button id="timer-start-button" type="button">Start</button>
+                    <button id="timer-stop-button" type="button">Stop</button>
+                    <button id="timer-clear-button" type="button">Clear</button>
+                  </div>
+
+                  <pre id="timer-output">No activity timers received yet.</pre>
+                </section>
+
+                <section
+                  id="dashboard-reveal-section"
+                  class="dashboard-card dashboard-section-card"
+                >
+                  <h2>Reveal controls</h2>
+                  <p class="dashboard-helper-text">
+                    Reveal controls are relevant when the selected activity is a quiz.
+                  </p>
+
+                  <div class="visually-hidden">
+                    <label for="quiz-reveal-activity-id">Activity ID</label>
+                    <input id="quiz-reveal-activity-id" type="text" />
+                  </div>
+
+                  <div class="dashboard-button-row">
+                    <button id="quiz-reveal-button" type="button">
+                      Reveal results
+                    </button>
+                    <button id="quiz-hide-button" type="button">
+                      Hide results
+                    </button>
+                  </div>
+
+                  <pre id="quiz-reveal-state-output">No quiz reveal state received yet.</pre>
+                </section>
+              </div>
+
+              <section
+                id="dashboard-code-review-section"
+                class="dashboard-card dashboard-section-card"
+              >
+                <h2>Code review workspace</h2>
+                <p class="dashboard-helper-text">
+                  Review submissions, inspect status details, and pin directly from the selected code activity.
+                </p>
+
+                <div class="visually-hidden">
+                  <label for="share-activity-id">Activity ID</label>
+                  <input id="share-activity-id" type="text" />
+                  <label for="share-submitter-id">Submitter ID</label>
+                  <input id="share-submitter-id" type="text" />
+                  <button id="share-pin-button" type="button">Pin submission</button>
+                  <button id="share-clear-button" type="button">Clear pinned submission</button>
+                  <pre id="share-output">No pinned submission state received yet.</pre>
+                </div>
+
+                <div class="dashboard-code-review-section">
+                  <div id="dashboard-submission-rail" class="dashboard-submission-rail">
+                    <div class="dashboard-empty-state">No code submissions are available yet.</div>
+                  </div>
+
+                  <section class="dashboard-review-preview">
+                    <div class="dashboard-review-preview-top">
+                      <div>
+                        <div id="dashboard-review-preview-title" class="dashboard-review-preview-title">
+                          No submission selected
+                        </div>
+                        <div id="dashboard-review-preview-meta" class="dashboard-review-preview-meta">
+                          Waiting for a code activity.
+                        </div>
+                      </div>
+                      <div class="dashboard-review-actions">
+                        <button id="dashboard-review-pin-button" type="button">
+                          Pin selected submission
+                        </button>
+                        <button id="dashboard-review-clear-pin-button" type="button">
+                          Clear pin
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="dashboard-review-preview-status" class="dashboard-review-preview-status">
+                      No submission status available.
+                    </div>
+                    <div id="dashboard-review-preview-tests" class="dashboard-review-preview-tests">
+                      No test summary available.
+                    </div>
+                    <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
+No code preview available.
+                    </pre>
+                  </section>
+
+                  <pre id="dashboard-code-review-status">Select a code activity to review submissions.</pre>
+                </div>
+              </section>
+
+              <section
+                id="dashboard-detailed-code-section"
+                class="dashboard-card dashboard-section-card"
+              >
+                <h2>Detailed code submissions</h2>
+                <pre id="code-submission-output">No code submission update received yet.</pre>
+              </section>
+
+              <div class="visually-hidden">
+                <pre id="quiz-aggregate-output">No quiz aggregate received yet.</pre>
+                <pre id="poll-aggregate-output">No poll aggregate received yet.</pre>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <section class="card">
-        <h2>Latest Poll Aggregate</h2>
-        <pre id="poll-aggregate-output">No poll aggregate received yet.</pre>
-      </section>
-
-      <section class="card">
-        <h2>Latest Code Submission Updates</h2>
-        <pre id="code-submission-output">
-No code submission update received yet.</pre
-        >
-      </section>
-
-      <section class="card">
-        <h2>TPS Phase Controls</h2>
-
-        <div class="field">
-          <label for="tps-activity-id">Activity ID</label>
-          <input
-            id="tps-activity-id"
-            type="text"
-            value="quiz_scope_01"
-            placeholder="Enter the activity ID"
-          />
-        </div>
-
-        <div class="field">
-          <label for="tps-activity-type">Activity Type</label>
-          <select id="tps-activity-type">
-            <option value="quiz">quiz</option>
-            <option value="poll">poll</option>
-            <option value="code">code</option>
-          </select>
-        </div>
-
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
-        >
-          <button id="tps-think-button" type="button">Think</button>
-          <button id="tps-pair-button" type="button">Pair</button>
-          <button id="tps-share-button" type="button">Share</button>
-          <button id="tps-done-button" type="button">Done</button>
-        </div>
-
-        <pre id="tps-phase-output">No activity phases received yet.</pre>
-      </section>
-
-      <section class="card">
-        <h2>Timer Controls</h2>
-
-        <div class="field">
-          <label for="timer-activity-id">Activity ID</label>
-          <input
-            id="timer-activity-id"
-            type="text"
-            value="code_swap_01"
-            placeholder="Enter the activity ID"
-          />
-        </div>
-
-        <div class="field">
-          <label for="timer-activity-type">Activity Type</label>
-          <select id="timer-activity-type">
-            <option value="quiz">quiz</option>
-            <option value="poll">poll</option>
-            <option value="code">code</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="timer-duration-seconds">Duration (seconds)</label>
-          <input id="timer-duration-seconds" type="number" min="1" value="90" />
-        </div>
-
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
-        >
-          <button id="timer-start-button" type="button">Start</button>
-          <button id="timer-stop-button" type="button">Stop</button>
-          <button id="timer-clear-button" type="button">Clear</button>
-        </div>
-
-        <pre id="timer-output">No activity timers received yet.</pre>
-      </section>
-
-      <section class="card">
-        <h2>Share Controls</h2>
-
-        <div class="field">
-          <label for="share-activity-id">Activity ID</label>
-          <input
-            id="share-activity-id"
-            type="text"
-            value="code_swap_01"
-            placeholder="Enter the activity ID"
-          />
-        </div>
-
-        <div class="field">
-          <label for="share-submitter-id">Submitter ID</label>
-          <input
-            id="share-submitter-id"
-            type="text"
-            placeholder="Paste the submitter ID from the code submissions list"
-          />
-        </div>
-
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
-        >
-          <button id="share-pin-button" type="button">Pin submission</button>
-          <button id="share-clear-button" type="button">
-            Clear pinned submission
-          </button>
-        </div>
-
-        <pre id="share-output">No pinned submission state received yet.</pre>
-      </section>
-
-      <section class="card">
-        <h2>Quiz Reveal Controls</h2>
-
-        <div class="field">
-          <label for="quiz-reveal-activity-id">Activity ID</label>
-          <input
-            id="quiz-reveal-activity-id"
-            type="text"
-            value="quiz_scope_01"
-            placeholder="Enter the quiz activity ID"
-          />
-        </div>
-
-        <div style="display: flex; gap: 8px; margin-bottom: 12px">
-          <button id="quiz-reveal-button" type="button">Reveal</button>
-          <button id="quiz-hide-button" type="button">Hide</button>
-        </div>
-
-        <pre id="quiz-reveal-state-output">No reveal state received yet.</pre>
-      </section>
+      </div>
     </main>
 
     <script type="module" src="/runtime/teacher-dashboard.js"></script>

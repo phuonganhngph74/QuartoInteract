@@ -1,12 +1,16 @@
 import type { ActivityType, UserRole } from "./base.js";
 import { CodeActivityStateSummary } from "./code-editor.js";
+import { PeerIdentityMode } from "./peer.js";
+import { SessionPresenceStatePayload } from "./presence.js";
 import { SharedSubmissionPreview } from "./share.js";
 import { ActivityTimerStatePayload } from "./timer.js";
 import { ActivityPhase } from "./tps.js";
 
 export interface ConnectPayload {
   role: UserRole;
+  lessonId: string;
   password?: string;
+  displayName?: string;
 }
 
 export interface ConnectMessage {
@@ -66,6 +70,8 @@ export interface StateSyncMessage {
     quizActivities: QuizActivityStateSummary[];
     pollActivities: PollActivityStateSummary[];
     codeActivities: CodeActivityStateSummary[];
+    peerIdentityMode: PeerIdentityMode;
+    sessionPresence: SessionPresenceStatePayload;
     serverTime: number;
   };
 }
@@ -87,7 +93,15 @@ export function isConnectMessage(value: unknown): value is ConnectMessage {
 
   const payload = candidate.payload as Partial<ConnectPayload>;
 
-  if (payload.role !== "student" && payload.role !== "teacher") {
+  if (
+    payload.role !== "student" &&
+    payload.role !== "teacher" &&
+    payload.role !== "teacher_slide"
+  ) {
+    return false;
+  }
+
+  if (typeof payload.lessonId !== "string" || payload.lessonId.length === 0) {
     return false;
   }
 

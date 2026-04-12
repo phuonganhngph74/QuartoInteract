@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
-import { WebSocketServer, type WebSocket, type RawData } from "ws";
+import { WebSocket, WebSocketServer, type RawData } from "ws";
 
 import { QuizService } from "./quiz/quiz-service.js";
 import { QuizStore } from "./quiz/quiz-store.js";
@@ -22,6 +22,7 @@ import { type UserRole } from "../src/shared/ws/base.js";
 
 import { ActivityRegistry } from "./state/activity-registry.js";
 import { SessionStateManager } from "./state/session-state-manager.js";
+import { getResolvedCodeActivityDefinition } from "./activities/activity-manifest-loader.js";
 import { PollStore } from "./poll/poll-store.js";
 import { PollService } from "./poll/poll-service.js";
 import {
@@ -43,7 +44,12 @@ import {
   isPhaseUpdateMessage,
   type PhaseChangeMessage,
 } from "../src/shared/ws/tps.js";
-import { PeerSolutionsMessage } from "../src/shared/ws/peer.js";
+import {
+  type PeerSolutionsMessage,
+  type PeerIdentityModeStateMessage,
+  isPeerIdentityModeUpdateMessage,
+} from "../src/shared/ws/peer.js";
+import { PeerIdentityManager } from "./peer/peer-identity-manager.js";
 import {
   isTimerUpdateMessage,
   TimerStateMessage,
@@ -53,10 +59,20 @@ import {
   PinnedSubmissionStateMessage,
 } from "../src/shared/ws/share.js";
 
+import {
+  isPeerVisibilityAllowedInPhase,
+  isSharePinningAllowedInPhase,
+  isStudentSubmissionAllowedInPhase,
+} from "./tps/activity-phase-rules.js";
+import { SessionPresenceStateMessage } from "../src/shared/ws/presence.js";
+import { getOrCreateLessonSession } from "./sessions/lesson-session-registry.js";
+
 interface ConnectionContext {
   connectionId: string;
   role: UserRole;
+  lessonId: string;
   authenticatedAt: number;
+  displayName: string | null;
 }
 
 interface WebSocketRuntimeConfig {
@@ -77,8 +93,10 @@ type OutboundMessage =
   | CodeSubmissionUpdateMessage
   | PhaseChangeMessage
   | PeerSolutionsMessage
+  | PeerIdentityModeStateMessage
   | TimerStateMessage
-  | PinnedSubmissionStateMessage;
+  | PinnedSubmissionStateMessage
+  | SessionPresenceStateMessage;
 
 type TeacherBroadcastMessage =
   | QuizAggregateMessage
@@ -100,6 +118,8 @@ const sessionStateManager = new SessionStateManager(
   pollStore,
   codeSubmissionStore,
 );
+
+const peerIdentityManager = new PeerIdentityManager();
 
 export function createApplicationWebSocketServer(
   httpServer: HttpServer,
@@ -160,7 +180,7 @@ export function createApplicationWebSocketServer(
       }
 
       if (isCodeSubmitMessage(parsedMessage)) {
-        handleCodeSubmitMessage(
+        await handleCodeSubmitMessage(
           socket,
           parsedMessage.payload.activityId,
           parsedMessage.payload.code,
@@ -176,6 +196,16 @@ export function createApplicationWebSocketServer(
           parsedMessage.payload.activityId,
           parsedMessage.payload.activityType,
           parsedMessage.payload.phase,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
+      if (isPeerIdentityModeUpdateMessage(parsedMessage)) {
+        handlePeerIdentityModeUpdateMessage(
+          socket,
+          parsedMessage.payload.mode,
           existingContext,
           connectionContexts,
         );
@@ -227,7 +257,14 @@ export function createApplicationWebSocketServer(
     });
 
     socket.on("close", () => {
+      const closingContext = connectionContexts.get(socket);
       connectionContexts.delete(socket);
+      if (closingContext) {
+        broadcastSessionPresenceToTeachers(
+          closingContext.lessonId,
+          connectionContexts,
+        );
+      }
     });
   });
 
@@ -253,6 +290,7 @@ function handleInitialConnectMessage(
   }
 
   const requestedRole = parsedMessage.payload.role;
+  const lessonId = parsedMessage.payload.lessonId;
   const suppliedPassword = parsedMessage.payload.password;
 
   if (
@@ -273,10 +311,19 @@ function handleInitialConnectMessage(
   const connectionContext: ConnectionContext = {
     connectionId: randomUUID(),
     role: requestedRole,
+    lessonId,
     authenticatedAt: Date.now(),
+    displayName:
+      requestedRole === "student"
+        ? normalizeStudentDisplayName(
+            parsedMessage.payload.displayName,
+            parsedMessage.payload.role,
+          )
+        : null,
   };
 
   connectionContexts.set(socket, connectionContext);
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
 
   const connectAckMessage: ConnectAckMessage = {
     type: "connect_ack",
@@ -289,15 +336,25 @@ function handleInitialConnectMessage(
 
   const initialStateSyncMessage: StateSyncMessage = {
     type: "state_sync",
-    payload: sessionStateManager.createSessionStateSnapshot(),
+    payload: {
+      ...lessonSession.sessionStateManager.createSessionStateSnapshot(),
+      peerIdentityMode: lessonSession.peerIdentityManager.getMode(),
+      sessionPresence: createSessionPresencePayload(
+        connectionContext.lessonId,
+        connectionContexts,
+      ),
+    },
   };
 
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
 
+  broadcastSessionPresenceToTeachers(connectionContext.lessonId, connectionContexts);
+
   syncPairPhasePeerSolutions(
     socket,
     connectionContext,
+    connectionContexts,
     initialStateSyncMessage.payload.activities,
   );
 }
@@ -309,6 +366,8 @@ function handleQuizAnswerMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ): void {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -319,9 +378,22 @@ function handleQuizAnswerMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "quiz");
+  const activitySnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "quiz",
+  );
 
-  const quizSubmissionResult = quizService.submitAnswer(
+  if (!isStudentSubmissionAllowedInPhase("quiz", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Quiz answers cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
+
+  const quizSubmissionResult = lessonSession.quizService.submitAnswer(
     activityId,
     connectionContext.connectionId,
     answer,
@@ -329,6 +401,7 @@ function handleQuizAnswerMessage(
 
   sendMessage(socket, quizSubmissionResult.submissionAckMessage);
   broadcastToTeachers(
+    connectionContext.lessonId,
     connectionContexts,
     quizSubmissionResult.quizAggregateMessage,
   );
@@ -341,6 +414,8 @@ function handleQuizRevealUpdateMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "teacher") {
     sendMessage(socket, {
       type: "connect_error",
@@ -351,7 +426,7 @@ function handleQuizRevealUpdateMessage(
     return;
   }
 
-  const updatedActivityState = sessionStateManager.updateActivityRevealState(
+  const updatedActivityState = lessonSession.sessionStateManager.updateActivityRevealState(
     activityId,
     "quiz",
     revealed,
@@ -365,7 +440,7 @@ function handleQuizRevealUpdateMessage(
       updatedAt: updatedActivityState.revealState.updatedAt ?? Date.now(),
     },
   };
-  broadcastToAll(connectionContexts, quizRevealStateMessage);
+  broadcastToAll(connectionContext.lessonId, connectionContexts, quizRevealStateMessage);
 }
 
 function handlePollAnswerMessage(
@@ -375,6 +450,8 @@ function handlePollAnswerMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -385,9 +462,22 @@ function handlePollAnswerMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "poll");
+  const activitySnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "poll",
+  );
 
-  const pollSubmissionResult = pollService.submitAnswer(
+  if (!isStudentSubmissionAllowedInPhase("poll", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Poll answers cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
+
+  const pollSubmissionResult = lessonSession.pollService.submitAnswer(
     activityId,
     connectionContext.connectionId,
     answer,
@@ -395,9 +485,61 @@ function handlePollAnswerMessage(
 
   sendMessage(socket, pollSubmissionResult.submissionAckMessage);
   broadcastToTeachers(
+    connectionContext.lessonId,
     connectionContexts,
     pollSubmissionResult.pollAggregateMessage,
   );
+}
+
+function handlePeerIdentityModeUpdateMessage(
+  socket: WebSocket,
+  mode: "anonymous" | "pseudonym",
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may update the peer identity mode.",
+      },
+    });
+    return;
+  }
+
+  lessonSession.peerIdentityManager.updateMode(mode);
+
+  const peerIdentityModeStateMessage: PeerIdentityModeStateMessage = {
+    type: "peer_identity_mode_state",
+    payload: {
+      mode: lessonSession.peerIdentityManager.getMode(),
+      updatedAt: lessonSession.peerIdentityManager.getUpdatedAt(),
+    },
+  };
+
+  broadcastToAll(
+    connectionContext.lessonId,
+    connectionContexts,
+    peerIdentityModeStateMessage,
+  );
+
+  const activitySnapshots =
+    lessonSession.sessionStateManager.createSessionStateSnapshot().activities;
+
+  for (const activitySnapshot of activitySnapshots) {
+    if (
+      activitySnapshot.type === "code" &&
+      isPeerVisibilityAllowedInPhase("code", activitySnapshot.phase)
+    ) {
+      broadcastPeerSolutionsToStudents(
+        connectionContext.lessonId,
+        connectionContexts,
+        activitySnapshot.activityId,
+      );
+    }
+  }
 }
 
 async function handleCodeRunMessage(
@@ -406,6 +548,8 @@ async function handleCodeRunMessage(
   code: string,
   connectionContext: ConnectionContext,
 ): Promise<void> {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -416,9 +560,23 @@ async function handleCodeRunMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
+
+  if (!isStudentSubmissionAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Code cannot be run during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   const codeResultPayload = await codeExecutionService.runCode(
+    connectionContext.lessonId,
     activityId,
     code,
   );
@@ -440,6 +598,8 @@ function handleTimerUpdateMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "teacher") {
     sendMessage(socket, {
       type: "connect_error",
@@ -450,7 +610,7 @@ function handleTimerUpdateMessage(
     return;
   }
 
-  const updatedActivityState = sessionStateManager.updateActivityTimer(
+  const updatedActivityState = lessonSession.sessionStateManager.updateActivityTimer(
     activityId,
     activityType,
     action,
@@ -466,16 +626,18 @@ function handleTimerUpdateMessage(
     },
   };
 
-  broadcastToAll(connectionContexts, timerStateMesage);
+  broadcastToAll(connectionContext.lessonId, connectionContexts, timerStateMesage);
 }
 
-function handleCodeSubmitMessage(
+async function handleCodeSubmitMessage(
   socket: WebSocket,
   activityId: string,
   code: string,
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "student") {
     sendMessage(socket, {
       type: "connect_error",
@@ -486,26 +648,51 @@ function handleCodeSubmitMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
 
-  const submissionResult = codeSubmissionService.submitCode(
+  if (!isStudentSubmissionAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Code cannot be submitted during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
+
+  const codeResultPayload = await codeExecutionService.runCode(
+    connectionContext.lessonId,
+    activityId,
+    code,
+  );
+
+  const submissionResult = lessonSession.codeSubmissionService.submitCode(
     activityId,
     connectionContext.connectionId,
     code,
+    codeResultPayload,
   );
   sendMessage(socket, submissionResult.submissionAckMessage);
   broadcastToTeachers(
+    connectionContext.lessonId,
     connectionContexts,
     submissionResult.submissionUpdateMessage,
   );
 
   const currentActivitySnapshot =
-    sessionStateManager.getActivitySnapshot(activityId);
+    lessonSession.sessionStateManager.getActivitySnapshot(activityId);
   if (
-    currentActivitySnapshot?.phase === "PAIR" &&
-    currentActivitySnapshot?.type === "code"
+    currentActivitySnapshot?.type === "code" &&
+    isPeerVisibilityAllowedInPhase("code", currentActivitySnapshot.phase)
   ) {
-    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+    broadcastPeerSolutionsToStudents(
+      connectionContext.lessonId,
+      connectionContexts,
+      activityId,
+    );
   }
 }
 
@@ -517,6 +704,8 @@ function handlePhaseUpdateMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "teacher") {
     sendMessage(socket, {
       type: "connect_error",
@@ -527,7 +716,7 @@ function handlePhaseUpdateMessage(
     return;
   }
 
-  const currentSnapshot = sessionStateManager.ensureActivityRegistered(
+  const currentSnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
     activityId,
     activityType,
   );
@@ -542,7 +731,7 @@ function handlePhaseUpdateMessage(
     return;
   }
 
-  const updatedActivityState = sessionStateManager.updateActivityPhase(
+  const updatedActivityState = lessonSession.sessionStateManager.updateActivityPhase(
     activityId,
     activityType,
     phase,
@@ -558,10 +747,38 @@ function handlePhaseUpdateMessage(
     },
   };
 
-  broadcastToAll(connectionContexts, phaseChangeMessage);
+  broadcastToAll(connectionContext.lessonId, connectionContexts, phaseChangeMessage);
 
-  if (activityType === "code" && phase === "PAIR") {
-    broadcastPeerSolutionsToStudents(connectionContexts, activityId);
+  if (
+    activityType === "code" &&
+    isPeerVisibilityAllowedInPhase("code", phase)
+  ) {
+    broadcastPeerSolutionsToStudents(
+      connectionContext.lessonId,
+      connectionContexts,
+      activityId,
+    );
+  }
+
+  if (activityType === "code" && phase !== "SHARE") {
+    const updatedPinnedSubmissionState =
+      lessonSession.sessionStateManager.updatePinnedSubmission(activityId, "code", null);
+
+    const pinnedSubmissionStateMessage: PinnedSubmissionStateMessage = {
+      type: "pinned_submission_state",
+      payload: {
+        activityId: updatedPinnedSubmissionState.activityId,
+        pinnedSubmission: null,
+        updatedAt:
+          updatedPinnedSubmissionState.pinnedSubmissionUpdatedAt ?? Date.now(),
+      },
+    };
+
+    broadcastToAll(
+      connectionContext.lessonId,
+      connectionContexts,
+      pinnedSubmissionStateMessage,
+    );
   }
 }
 
@@ -573,6 +790,8 @@ function handlePinSubmissionUpdateMessage(
   connectionContext: ConnectionContext,
   connectionContexts: Map<WebSocket, ConnectionContext>,
 ) {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
   if (connectionContext.role !== "teacher") {
     sendMessage(socket, {
       type: "connect_error",
@@ -583,12 +802,25 @@ function handlePinSubmissionUpdateMessage(
     return;
   }
 
-  sessionStateManager.ensureActivityRegistered(activityId, "code");
+  const activitySnapshot = lessonSession.sessionStateManager.ensureActivityRegistered(
+    activityId,
+    "code",
+  );
+
+  if (!isSharePinningAllowedInPhase("code", activitySnapshot.phase)) {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: `Submissions cannot be pinned or cleared during the ${activitySnapshot.phase} phase.`,
+      },
+    });
+    return;
+  }
 
   let pinnedSubmission = null;
 
   if (action === "pin") {
-    pinnedSubmission = codeSubmissionStore.getSharedSubmissionPreview(
+    pinnedSubmission = lessonSession.codeSubmissionStore.getSharedSubmissionPreview(
       activityId,
       submittedId ?? "",
     );
@@ -604,7 +836,7 @@ function handlePinSubmissionUpdateMessage(
     }
   }
 
-  const updatedActivityState = sessionStateManager.updatePinnedSubmission(
+  const updatedActivityState = lessonSession.sessionStateManager.updatePinnedSubmission(
     activityId,
     "code",
     pinnedSubmission,
@@ -618,7 +850,11 @@ function handlePinSubmissionUpdateMessage(
     },
   };
 
-  broadcastToAll(connectionContexts, pinnedSubmissionStateMessage);
+  broadcastToAll(
+    connectionContext.lessonId,
+    connectionContexts,
+    pinnedSubmissionStateMessage,
+  );
 }
 
 function tryParseJson(value: string): unknown {
@@ -652,11 +888,15 @@ function isValidPhaseTransition(
 }
 
 function broadcastToTeachers(
+  lessonId: string,
   connectionContexts: Map<WebSocket, ConnectionContext>,
   message: TeacherBroadcastMessage,
 ) {
   for (const [socket, context] of connectionContexts.entries()) {
-    if (context.role !== "teacher") {
+    if (
+      context.lessonId !== lessonId ||
+      (context.role !== "teacher" && context.role !== "teacher_slide")
+    ) {
       continue;
     }
 
@@ -665,14 +905,20 @@ function broadcastToTeachers(
 }
 
 function broadcastToAll(
+  lessonId: string,
   connectionContexts: Map<WebSocket, ConnectionContext>,
   message:
     | QuizRevealStateMessage
     | PhaseChangeMessage
+    | PeerIdentityModeStateMessage
     | TimerStateMessage
     | PinnedSubmissionStateMessage,
-) {
-  for (const socket of connectionContexts.keys()) {
+): void {
+  for (const [socket, context] of connectionContexts.entries()) {
+    if (context.lessonId !== lessonId) {
+      continue;
+    }
+
     sendMessage(socket, message);
   }
 }
@@ -680,6 +926,7 @@ function broadcastToAll(
 function syncPairPhasePeerSolutions(
   socket: WebSocket,
   connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
   activities: Array<{
     activityId: string;
     type: "quiz" | "poll" | "code";
@@ -698,43 +945,147 @@ function syncPairPhasePeerSolutions(
     sendMessage(
       socket,
       createPeerSolutionsMessage(
+        connectionContext.lessonId,
         activity.activityId,
         connectionContext.connectionId,
+        connectionContexts,
       ),
     );
   }
 }
 
 function broadcastPeerSolutionsToStudents(
+  lessonId: string,
   connectionContexts: Map<WebSocket, ConnectionContext>,
   activityId: string,
-) {
+): void {
   for (const [socket, connectionContext] of connectionContexts.entries()) {
-    if (connectionContext.role !== "student") {
+    if (connectionContext.lessonId !== lessonId || connectionContext.role !== "student") {
       continue;
     }
 
     sendMessage(
       socket,
-      createPeerSolutionsMessage(activityId, connectionContext.connectionId),
+      createPeerSolutionsMessage(
+        lessonId,
+        activityId,
+        connectionContext.connectionId,
+        connectionContexts,
+      ),
     );
   }
 }
 
 function createPeerSolutionsMessage(
+  lessonId: string,
   activityId: string,
   requesterConnectionId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
 ): PeerSolutionsMessage {
+  const lessonSession = getOrCreateLessonSession(lessonId);
+  const codeActivityDefinition = getResolvedCodeActivityDefinition(
+    lessonId,
+    activityId,
+  );
+  const peerPreviewLimit = codeActivityDefinition?.peerPreviewLimit ?? 2;
+
   return {
     type: "peer_solutions",
     payload: {
       activityId,
-      solutions: codeSubmissionStore.getPeerSolutionPreviews(
+      solutions: lessonSession.codeSubmissionStore.getPeerSolutionPreviews(
         activityId,
         requesterConnectionId,
-        3,
+        {
+          mode: lessonSession.peerIdentityManager.getMode(),
+          resolvePseudonym: (connectionId) =>
+            resolvePeerDisplayName(connectionId, connectionContexts),
+          limit: peerPreviewLimit,
+        },
       ),
       generatedAt: Date.now(),
     },
+  };
+}
+
+function normalizeStudentDisplayName(
+  rawDisplayName: string | undefined,
+  role: UserRole,
+): string | null {
+  if (role !== "student") {
+    return null;
+  }
+
+  const trimmedValue = rawDisplayName?.trim() ?? "";
+
+  if (!trimmedValue) {
+    return createFallbackDisplayName();
+  }
+
+  const sanitizedValue = trimmedValue.replace(/\s+/g, " ").slice(0, 24);
+
+  return sanitizedValue || createFallbackDisplayName();
+}
+
+function createFallbackDisplayName(): string {
+  return `student-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function resolvePeerDisplayName(
+  connectionId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): string {
+  for (const connectionContext of connectionContexts.values()) {
+    if (connectionContext.connectionId === connectionId) {
+      return (
+        connectionContext.displayName ?? `student-${connectionId.slice(0, 4)}`
+      );
+    }
+  }
+
+  return `student-${connectionId.slice(0, 4)}`;
+}
+
+function broadcastSessionPresenceToTeachers(
+  lessonId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  const sessionPresenceStateMessage: SessionPresenceStateMessage = {
+    type: "session_presence_state",
+    payload: createSessionPresencePayload(lessonId, connectionContexts),
+  };
+
+  for (const [socket, connectionContext] of connectionContexts.entries()) {
+    if (connectionContext.lessonId !== lessonId || connectionContext.role !== "teacher") {
+      continue;
+    }
+
+    sendMessage(socket, sessionPresenceStateMessage);
+  }
+}
+
+function createSessionPresencePayload(
+  lessonId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): SessionPresenceStateMessage["payload"] {
+  let studentCount = 0;
+  let teacherCount = 0;
+  for (const connectionContext of connectionContexts.values()) {
+    if (connectionContext.lessonId !== lessonId) {
+      continue;
+    }
+
+    if (connectionContext.role === "student") {
+      studentCount += 1;
+      continue;
+    }
+
+    teacherCount += 1;
+  }
+
+  return {
+    studentCount,
+    teacherCount,
+    updatedAt: Date.now(),
   };
 }

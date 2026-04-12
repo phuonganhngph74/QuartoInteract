@@ -1,9 +1,13 @@
 import {
   CodeActivityStateSummary,
+  CodeResultPayload,
   CodeSubmissionPreview,
 } from "../../src/shared/ws/code-editor.js";
 
-import type { PeerSolutionPreview } from "../../src/shared/ws/peer.js";
+import type {
+  PeerIdentityMode,
+  PeerSolutionPreview,
+} from "../../src/shared/ws/peer.js";
 import { SharedSubmissionPreview } from "../../src/shared/ws/share.js";
 
 export interface CodeSubmissionRecord {
@@ -11,9 +15,16 @@ export interface CodeSubmissionRecord {
   connectionId: string;
   code: string;
   submittedAt: number;
+  latestResult: CodeResultPayload | null;
 }
 
 type SubmissionMap = Map<string, CodeSubmissionRecord>;
+
+export interface PeerPreviewOptions {
+  mode: PeerIdentityMode;
+  resolvePseudonym(connectionId: string): string;
+  limit?: number;
+}
 
 export class CodeSubmissionStore {
   private readonly submissionsByActivityId = new Map<string, SubmissionMap>();
@@ -22,6 +33,7 @@ export class CodeSubmissionStore {
     activityId: string,
     connectionId: string,
     code: string,
+    latestResult: CodeResultPayload | null,
   ): CodeSubmissionRecord {
     const activitySubmissions =
       this.submissionsByActivityId.get(activityId) ??
@@ -31,6 +43,7 @@ export class CodeSubmissionStore {
       connectionId,
       code,
       submittedAt: Date.now(),
+      latestResult,
     };
 
     activitySubmissions.set(connectionId, submissionRecord);
@@ -52,7 +65,7 @@ export class CodeSubmissionStore {
   getSubmissionSummary(activityId: string): CodeActivityStateSummary {
     const latestSubmissions = this.getLatestSubmissions(activityId);
     const previewItems = latestSubmissions
-      .slice(0, 5)
+      .slice(0, 20)
       .map((submissionRecord) => this.createTeacherPreview(submissionRecord));
 
     return {
@@ -74,16 +87,20 @@ export class CodeSubmissionStore {
   getPeerSolutionPreviews(
     activityId: string,
     excludeConnectionId: string,
-    limit = 3,
+    options: PeerPreviewOptions,
   ): PeerSolutionPreview[] {
     const latestSubmissions = this.getLatestSubmissions(activityId)
       .filter(
         (submissionRecord) =>
           submissionRecord.connectionId !== excludeConnectionId,
       )
-      .slice(0, limit);
+      .slice(0, options.limit ?? 2);
+
     return latestSubmissions.map((submissionRecord, index) => ({
-      label: `Peer Solution ${index + 1}`,
+      label:
+        options.mode === "anonymous"
+          ? `Peer ${index + 1}`
+          : options.resolvePseudonym(submissionRecord.connectionId),
       submittedAt: submissionRecord.submittedAt,
       codePreview: this.createCodePreview(submissionRecord.code, 8, 320),
     }));
@@ -112,10 +129,29 @@ export class CodeSubmissionStore {
   private createTeacherPreview(
     submissionRecord: CodeSubmissionRecord,
   ): CodeSubmissionPreview {
+    const latestResult = submissionRecord.latestResult;
+    const passedCount =
+      latestResult?.tests.filter((testResult) => testResult.passed).length ?? 0;
+    const failedCount =
+      latestResult?.tests.filter((testResult) => !testResult.passed).length ??
+      0;
+
     return {
       submittedId: submissionRecord.connectionId,
       submittedAt: submissionRecord.submittedAt,
-      codePreview: this.createCodePreview(submissionRecord.code, 4, 220),
+      codePreview: this.createCodePreview(submissionRecord.code, 6, 420),
+      compiled: latestResult?.compiled ?? false,
+      passed:
+        !!latestResult &&
+        latestResult.compiled &&
+        !latestResult.runtimeError &&
+        !latestResult.timeout &&
+        failedCount === 0,
+      passedCount,
+      failedCount,
+      compilationError: latestResult?.compilationError,
+      runtimeError: latestResult?.runtimeError,
+      timeout: latestResult?.timeout,
     };
   }
 

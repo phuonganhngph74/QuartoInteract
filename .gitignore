@@ -2,9 +2,14 @@ node_modules/
 .env
 .DS_Store
 _site/
+_output/
+generated/
+src/**/generated/
 public/runtime/*.map
 dist/
 coverage/
 
 /.quarto/
 **/*.quarto_ipynb
+
+/.luarc.json

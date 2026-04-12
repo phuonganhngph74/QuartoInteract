@@ -12,7 +12,7 @@ escape_json_file() {
 
 if ! javac -d "$OUTPUT_DIR" \
   "$WORKSPACE_DIR/Solution.java" \
-  "$WORKSPACE_DIR/TestHarness.java" \
+  "$WORKSPACE_DIR/Harness.java" \
   2>"$OUTPUT_DIR/compile.err"
 then
   ESCAPED_ERROR="$(escape_json_file "$OUTPUT_DIR/compile.err")"
@@ -20,4 +20,4 @@ then
   exit 0
 fi
 
-java -cp "$OUTPUT_DIR" TestHarness
+java -cp "$OUTPUT_DIR" Harness

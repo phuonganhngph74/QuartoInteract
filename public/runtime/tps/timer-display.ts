@@ -46,6 +46,21 @@ export function applyActivityTimerState(
   }
 }
 
+export function hideActivityTimer(activityId: string) {
+  stopTimerInterval(activityId);
+
+  const timerElements = document.querySelectorAll<HTMLElement>(
+    `.qi-quiz[data-activity-id="${activityId}"] [data-activity-timer], ` +
+      `.qi-poll[data-activity-id="${activityId}"] [data-activity-timer], ` +
+      `.qi-code-editor[data-activity-id="${activityId}"] [data-activity-timer]`,
+  );
+
+  for (const timerElement of timerElements) {
+    timerElement.hidden = true;
+    timerElement.textContent = "";
+  }
+}
+
 function isClearedTimerState(timer: ActivityTimerStatePayload): boolean {
   return (
     timer.durationMs === null &&
@@ -80,7 +95,7 @@ function updateTimerText(timerElement: HTMLElement, remainingMs: number): void {
   timerElement.textContent = `Timer: ${formatRemainingTime(remainingMs)}`;
 }
 
-function formatRemainingTime(remainingMs: number): string {
+export function formatRemainingTime(remainingMs: number): string {
   const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;

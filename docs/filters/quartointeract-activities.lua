@@ -1,0 +1,431 @@
+local resolved_activities = {}
+local seen_activity_ids = {}
+
+local function read_file(file_path)
+  local file_handle = io.open(file_path, "r")
+  if not file_handle then
+    return nil
+  end
+
+  local file_content = file_handle:read("*a")
+  file_handle:close()
+  return file_content
+end
+
+local function write_file(file_path, file_content)
+  local file_handle = io.open(file_path, "w")
+  if not file_handle then
+    return false
+  end
+
+  file_handle:write(file_content)
+  file_handle:close()
+  return true
+end
+
+local function has_class(element, expected_class)
+  for _, class_name in ipairs(element.classes) do
+    if class_name == expected_class then
+      return true
+    end
+  end
+
+  return false
+end
+
+local function starts_with(value, prefix)
+  return value:sub(1, #prefix) == prefix
+end
+
+local function dirname(file_path)
+  local stripped = file_path:gsub("\\", "/")
+  return stripped:match("^(.*)/[^/]+$") or ""
+end
+
+local function join_paths(base_path, relative_path)
+  if relative_path == nil or relative_path == "" then
+    return base_path
+  end
+
+  if starts_with(relative_path, "src/") or starts_with(relative_path, "generated/") then
+    return relative_path
+  end
+
+  if base_path == "" then
+    return relative_path
+  end
+
+  return (base_path .. "/" .. relative_path):gsub("//+", "/")
+end
+
+local function resolve_existing_path(base_path, relative_path)
+  local candidate_paths = {
+    join_paths(base_path, relative_path),
+    join_paths("src/lessons/lesson-01", relative_path),
+    relative_path,
+  }
+
+  for _, candidate_path in ipairs(candidate_paths) do
+    if read_file(candidate_path) ~= nil then
+      return candidate_path
+    end
+  end
+
+  return candidate_paths[1]
+end
+
+local function escape_html(value)
+  if value == nil then
+    return ""
+  end
+
+  local escaped = tostring(value)
+  escaped = escaped:gsub("&", "&amp;")
+  escaped = escaped:gsub("<", "&lt;")
+  escaped = escaped:gsub(">", "&gt;")
+  escaped = escaped:gsub('"', "&quot;")
+  return escaped
+end
+
+local function load_json_file(file_path)
+  local raw_content = read_file(file_path)
+
+  if not raw_content then
+    return nil
+  end
+
+  return pandoc.json.decode(raw_content)
+end
+
+local input_file_path = PANDOC_STATE.input_files[1] or ""
+local lesson_dir = dirname(input_file_path)
+local lesson_config_path = resolve_existing_path(lesson_dir, "lesson.json")
+local lesson_config = load_json_file(lesson_config_path) or { lessonId = "lesson-01" }
+
+local function register_resolved_activity(activity_definition)
+  if seen_activity_ids[activity_definition.activityId] then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Duplicate activity ID "%s" detected during manifest generation.\n',
+        activity_definition.activityId
+      )
+    )
+    return
+  end
+
+  seen_activity_ids[activity_definition.activityId] = true
+  table.insert(resolved_activities, activity_definition)
+end
+
+local function render_choice_options(activity_id, activity_type, options)
+  local html_fragments = {}
+
+  for _, option_definition in ipairs(options or {}) do
+    local option_value = escape_html(option_definition.value)
+    local option_label = escape_html(option_definition.label)
+    local answer_attribute =
+      activity_type == "quiz" and "data-quiz-answer" or "data-poll-answer"
+
+    table.insert(
+      html_fragments,
+      string.format(
+        '<label class="qi-choice-option">' ..
+          '<input type="radio" name="%s" value="%s" %s />' ..
+          '<span><strong>%s.</strong> %s</span>' ..
+        '</label>',
+        escape_html(activity_id),
+        option_value,
+        answer_attribute,
+        option_value,
+        option_label
+      )
+    )
+  end
+
+  return table.concat(html_fragments, "\n")
+end
+
+local function render_quiz(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-quiz"
+  data-activity-id="%s"
+  data-qi-activity-id="%s"
+  data-qi-activity-type="quiz"
+  data-correct-answer="%s"
+>
+  <p><strong>Question:</strong> %s</p>
+
+  <div class="qi-choice-list">
+%s
+  </div>
+
+  <div class="qi-quiz-actions">
+    <button type="button" data-quiz-submit>Submit answer</button>
+  </div>
+
+  <p data-quiz-status>No quiz answer submitted yet.</p>
+  <div data-quiz-results hidden>
+    Quiz results are hidden until the teacher reveals them.
+  </div>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.correctAnswer),
+    escape_html(activity_definition.prompt),
+    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options)
+  )
+end
+
+local function render_poll(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-poll"
+  data-activity-id="%s"
+  data-qi-activity-id="%s"
+  data-qi-activity-type="poll"
+>
+  <p><strong>Poll:</strong> %s</p>
+
+  <div class="qi-choice-list">
+%s
+  </div>
+
+  <div class="qi-poll-actions">
+    <button type="button" data-poll-submit>Submit response</button>
+  </div>
+
+  <p data-poll-status>No poll response submitted yet.</p>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.prompt),
+    render_choice_options(activity_definition.activityId, "poll", activity_definition.options)
+  )
+end
+
+local function render_teacher_poll_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-kind="poll-chart"
+  data-qi-activity-id="%s"
+>
+  <h2>%s · Poll chart</h2>
+  <div data-teacher-poll-chart>
+    Waiting for live poll data...
+  </div>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.title)
+  )
+end
+
+local function render_code(activity_definition)
+  local starter_template = read_file(activity_definition.starterFile)
+    or "// Starter file could not be loaded."
+
+  return string.format(
+    [[
+<div
+  class="qi-code-editor"
+  data-prevent-swipe="true"
+  data-activity-id="%s"
+  data-qi-activity-id="%s"
+  data-qi-activity-type="code"
+>
+  <p><strong>Task:</strong> %s</p>
+
+  <pre data-code-starter-template hidden>%s</pre>
+
+  <div data-code-editor-host></div>
+
+  <div class="qi-code-editor-actions">
+    <button type="button" data-code-run>Run</button>
+    <button type="button" data-code-submit>Submit</button>
+  </div>
+
+  <p data-code-status>No code action triggered yet.</p>
+  <pre data-code-output>Execution output will appear here.</pre>
+
+  <div data-peer-solutions hidden>
+    <p><strong>Peer solutions during Pair phase</strong></p>
+    <pre data-peer-solutions-output>No peer submissions are available yet.</pre>
+  </div>
+
+  <div data-shared-submission hidden>
+    <p><strong>Shared submission during Share phase</strong></p>
+    <pre data-shared-submission-output>No shared submission is pinned.</pre>
+  </div>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.prompt),
+    escape_html(starter_template)
+  )
+end
+
+local function render_teacher_code_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-kind="pinned-code"
+  data-qi-activity-id="%s"
+>
+  <h2>%s · Share slide</h2>
+  <pre data-teacher-pinned-code-output>No pinned submission yet.</pre>
+</div>]],
+    escape_html(activity_definition.activityId),
+    escape_html(activity_definition.title)
+  )
+end
+
+local function resolve_file_based_definition(div, expected_type)
+  local source_path = div.attributes["src"]
+
+  if not source_path or source_path == "" then
+    io.stderr:write("[QuartoInteract] Missing src attribute in authoring block.\n")
+    return nil
+  end
+
+  local resolved_source_path = resolve_existing_path(lesson_dir, source_path)
+  local source_dir = dirname(resolved_source_path)
+  local source_payload = load_json_file(resolved_source_path)
+
+  if not source_payload then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Could not read source file "%s".\n',
+        resolved_source_path
+      )
+    )
+    return nil
+  end
+
+  if expected_type == "code" then
+    return {
+      activityId = source_payload.activityId,
+      activityType = "code",
+      title = source_payload.title,
+      slideLabel = source_payload.slideLabel or source_payload.title,
+      prompt = source_payload.prompt,
+      language = source_payload.language or "java",
+      starterFile = join_paths(source_dir, source_payload.starterFile),
+      harnessFile = join_paths(source_dir, source_payload.harnessFile),
+      timeoutMs = source_payload.timeoutMs or 4000,
+      peerPreviewLimit = source_payload.peerPreviewLimit or 2
+    }
+  end
+
+  if expected_type == "quiz" then
+    return {
+      activityId = source_payload.activityId,
+      activityType = "quiz",
+      title = source_payload.title,
+      slideLabel = source_payload.slideLabel or source_payload.title,
+      prompt = source_payload.prompt,
+      revealMode = source_payload.revealMode or "teacher_controlled",
+      correctAnswer = source_payload.correctAnswer,
+      options = source_payload.options or {}
+    }
+  end
+
+  return {
+    activityId = source_payload.activityId,
+    activityType = "poll",
+    title = source_payload.title,
+    slideLabel = source_payload.slideLabel or source_payload.title,
+    prompt = source_payload.prompt,
+    options = source_payload.options or {}
+  }
+end
+
+function Div(div)
+  local requested_type = nil
+
+  if has_class(div, "qi-quiz-author") then
+    requested_type = "quiz"
+  elseif has_class(div, "qi-poll-author") then
+    requested_type = "poll"
+  elseif has_class(div, "qi-code-author") then
+    requested_type = "code"
+  else
+    return nil
+  end
+
+  local resolved_definition = resolve_file_based_definition(div, requested_type)
+
+  if not resolved_definition then
+    return div
+  end
+
+  register_resolved_activity(resolved_definition)
+
+  if requested_type == "quiz" then
+    return pandoc.RawBlock("html", render_quiz(resolved_definition))
+  end
+
+  if requested_type == "poll" then
+    return {
+      pandoc.RawBlock("html", render_poll(resolved_definition)),
+      pandoc.RawBlock("html", render_teacher_poll_slide(resolved_definition))
+    }
+  end
+
+  return {
+    pandoc.RawBlock("html", render_code(resolved_definition)),
+    pandoc.RawBlock("html", render_teacher_code_slide(resolved_definition))
+  }
+end
+
+function Pandoc(doc)
+  os.execute("mkdir -p generated")
+  os.execute(string.format("mkdir -p generated/lessons/%s", lesson_config.lessonId))
+  os.execute(string.format("mkdir -p ../../generated/lessons/%s", lesson_config.lessonId))
+  os.execute(string.format("mkdir -p ../../../generated/lessons/%s", lesson_config.lessonId))
+
+  local manifest_document = {
+    lessonId = lesson_config.lessonId,
+    generatedAt = os.time(),
+    activities = resolved_activities
+  }
+
+  local encoded_manifest = pandoc.json.encode(manifest_document)
+  local manifest_path = string.format(
+    "generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
+  local project_root_manifest_path = string.format(
+    "../../generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
+  local lesson_project_root_manifest_path = string.format(
+    "../../../generated/lessons/%s/activity-manifest.json",
+    lesson_config.lessonId
+  )
+
+  local was_written = write_file(manifest_path, encoded_manifest)
+  local was_written_to_project_root =
+    write_file(project_root_manifest_path, encoded_manifest)
+  local was_written_to_lesson_project_root =
+    write_file(lesson_project_root_manifest_path, encoded_manifest)
+
+  if
+    not was_written and
+    not was_written_to_project_root and
+    not was_written_to_lesson_project_root
+  then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Failed to write manifest for lesson "%s"\n',
+        lesson_config.lessonId
+      )
+    )
+  end
+
+  return doc
+end

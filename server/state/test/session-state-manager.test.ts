@@ -30,6 +30,7 @@ describe("SessionStateManager", () => {
       "code_swap_01",
       "student-1",
       "public class Solution { }",
+      null,
     );
 
     const snapshot = sessionStateManager.createSessionStateSnapshot();
@@ -53,9 +54,9 @@ describe("SessionStateManager", () => {
     const phaseSnapshot = sessionStateManager.updateActivityPhase(
       "code_swap_01",
       "code",
-      "PAIR",
+      "SHARE",
     );
-    expect(phaseSnapshot.phase).toBe("PAIR");
+    expect(phaseSnapshot.phase).toBe("SHARE");
 
     const timerSnapshot = sessionStateManager.updateActivityTimer(
       "code_swap_01",

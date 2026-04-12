@@ -8,8 +8,12 @@ import {
   ConnectErrorMessage,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
-import { PeerSolutionsMessage } from "../../src/shared/ws/peer.js";
+import {
+  PeerIdentityModeStateMessage,
+  PeerSolutionsMessage,
+} from "../../src/shared/ws/peer.js";
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
+import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import {
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
@@ -36,8 +40,21 @@ import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
-import { applyActivityTimerState } from "./tps/timer-display.js";
-import {applyPinnedSubmissionState, hidePinnedSubmission} from "./code-editor/share-artifact-view.js";
+import {
+  applyActivityTimerState,
+  hideActivityTimer,
+} from "./tps/timer-display.js";
+import {
+  applyPinnedSubmissionState,
+  hidePinnedSubmission,
+} from "./code-editor/share-artifact-view.js";
+import { validateRenderedActivityContract } from "./activity-contract-validation.js";
+import { getLessonRouteInfo } from "./lesson-path.js";
+import {
+  initializeTeacherSlideRuntime,
+  renderTeacherPinnedSubmission,
+  renderTeacherSlidePollAggregate,
+} from "./teacher-slide-runtime.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
@@ -45,9 +62,11 @@ type StudentServerMessage =
   | QuizSubmissionAckMessage
   | QuizRevealStateMessage
   | PollSubmissionAckMessage
+  | PollAggregateMessage
   | CodeResultMessage
   | CodeSubmissionAckMessage
   | PeerSolutionsMessage
+  | PeerIdentityModeStateMessage
   | PinnedSubmissionStateMessage
   | TimerStateMessage
   | PhaseChangeMessage
@@ -57,10 +76,17 @@ let studentSocket: WebSocket | null = null;
 
 initializeLectureRuntime();
 
-function initializeLectureRuntime() {
+function initializeLectureRuntime(): void {
+  applyLectureModeCssHooks();
+  void validateRenderedActivityContract();
+
+  if (isTeacherSlideMode()) {
+    initializeTeacherSlideRuntime();
+  }
+
   attachConnectionBadge();
-  applyDefaultInactiveState();
   connectStudentSocket();
+  applyDefaultInactiveState();
 
   registerQuizController({
     getSocket: () => studentSocket,
@@ -120,11 +146,21 @@ function connectStudentSocket() {
       "[QuartoInteract] Student WebSocket connection opened. Sending authentication message...",
     );
 
+    const lessonRouteInfo = getLessonRouteInfo();
+
     socket.send(
       JSON.stringify({
         type: "connect",
         payload: {
-          role: "student",
+          role:
+            lessonRouteInfo.viewMode === "teacher_slide"
+              ? "teacher_slide"
+              : "student",
+          lessonId: lessonRouteInfo.lessonId,
+          displayName:
+            lessonRouteInfo.viewMode === "student_lecture"
+              ? getOrCreateStudentDisplayName()
+              : undefined,
         },
       }),
     );
@@ -193,6 +229,14 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
+  if (message.type === "poll_aggregate") {
+    if (isTeacherSlideMode()) {
+      renderTeacherSlidePollAggregate(message);
+    }
+
+    return;
+  }
+
   if (message.type === "code_submission_ack") {
     const matchingCodeBinding = findCodeEditorBindings().find(
       (binding) => binding.activityId === message.payload.activityId,
@@ -221,6 +265,10 @@ function handleStudentServerMessage(message: StudentServerMessage) {
       message.payload.activityId,
       message.payload.pinnedSubmission,
     );
+
+    if (isTeacherSlideMode()) {
+      renderTeacherPinnedSubmission(message);
+    }
     return;
   }
 
@@ -262,6 +310,8 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 function applyActivityStateFromSessionSnapshot(
   activitiesSummaries: ActivityStateSummary[],
 ) {
+  resetActivityUiBeforeStateSync();
+
   for (const activitySummary of activitiesSummaries) {
     applyActivityPhase(activitySummary.activityId, activitySummary.phase);
     applyActivityTimerState(activitySummary.activityId, activitySummary.timer);
@@ -287,6 +337,26 @@ function applyActivityStateFromSessionSnapshot(
         hidePinnedSubmission(activitySummary.activityId);
       }
     }
+  }
+}
+
+function resetActivityUiBeforeStateSync() {
+  for (const quizBinding of findQuizBindings()) {
+    applyActivityPhase(quizBinding.activityId, "INACTIVE");
+    hideActivityTimer(quizBinding.activityId);
+    applyQuizRevealState(quizBinding.activityId, false);
+  }
+
+  for (const pollBinding of findPollBindings()) {
+    applyActivityPhase(pollBinding.activityId, "INACTIVE");
+    hideActivityTimer(pollBinding.activityId);
+  }
+
+  for (const codeBinding of findCodeEditorBindings()) {
+    applyActivityPhase(codeBinding.activityId, "INACTIVE");
+    hideActivityTimer(codeBinding.activityId);
+    hidePeerSolutions(codeBinding.activityId);
+    hidePinnedSubmission(codeBinding.activityId);
   }
 }
 
@@ -327,4 +397,47 @@ function tryParseServerMessage(
     console.error("Failed to parse server message:", error);
     return null;
   }
+}
+
+function getOrCreateStudentDisplayName(): string {
+  const storageKey = "qi_student_display_name";
+  const existingDisplayName = window.localStorage.getItem(storageKey);
+
+  if (existingDisplayName && existingDisplayName.trim()) {
+    return existingDisplayName.trim();
+  }
+
+  const promptedDisplayName = window.prompt(
+    "Chosse a display name for Pair phase. This can be a pseudonym like LionKing or JustinBieber.",
+    "",
+  );
+
+  const normalizedDisplayName = normalizeDisplayName(promptedDisplayName);
+  window.localStorage.setItem(storageKey, normalizedDisplayName);
+  return normalizedDisplayName;
+}
+
+function normalizeDisplayName(rawValue: string | null): string {
+  const trimmedValue = rawValue?.trim() ?? "";
+
+  if (!trimmedValue) {
+    return createFallbackDisplayName();
+  }
+
+  const sanitizedValue = trimmedValue.replace(/\s+/g, " ").slice(0, 24);
+  return sanitizedValue || createFallbackDisplayName();
+}
+
+function createFallbackDisplayName(): string {
+  return `student-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function isTeacherSlideMode(): boolean {
+  return getLessonRouteInfo().viewMode === "teacher_slide";
+}
+
+function applyLectureModeCssHooks(): void {
+  document.documentElement.dataset.qiLectureMode = isTeacherSlideMode()
+    ? "teacher-slide"
+    : "student";
 }

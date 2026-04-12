@@ -22,10 +22,15 @@ export function applyPinnedSubmissionState(
   }
 
   panelElement.hidden = false;
-  outputElement.textContent =
-    `Shared submission\n` +
-    `Submitted at: ${new Date(pinnedSubmission.submittedAt).toLocaleTimeString()}\n\n` +
-    `${pinnedSubmission.codePreview}`;
+  outputElement.innerHTML =
+    `<article class="qi-code-collaboration-card qi-code-collaboration-card-share">` +
+    `<div class="qi-code-collaboration-card-header">` +
+    `<span class="qi-code-collaboration-badge">Pinned</span>` +
+    `<strong>Shared submission</strong>` +
+    `<span>${new Date(pinnedSubmission.submittedAt).toLocaleTimeString()}</span>` +
+    `</div>` +
+    `<code>${escapeHtml(pinnedSubmission.codePreview)}</code>` +
+    `</article>`;
 }
 
 export function hidePinnedSubmission(activityId: string) {
@@ -42,4 +47,11 @@ export function hidePinnedSubmission(activityId: string) {
 
   panelElement.hidden = true;
   outputElement.textContent = "No shared submission is pinned.";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }

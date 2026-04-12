@@ -1,0 +1,19 @@
+---
+title: "Lesson 1 · Variables and Scope"
+format: revealjs
+---
+
+## Scope quiz
+
+::: {.qi-quiz-author src="activities/quiz/scope.json"}
+:::
+
+## Swap exercise
+
+::: {.qi-code-author src="activities/code/swap/activity.json"}
+:::
+
+## Confidence poll
+
+::: {.qi-poll-author src="activities/poll/confidence.json"}
+:::

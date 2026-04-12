@@ -29,7 +29,12 @@ export function findCodeEditorBindings(): CodeEditorBinding[] {
       codeEditorRootElement.querySelector<HTMLElement>("[data-code-status]");
     const outputElement =
       codeEditorRootElement.querySelector<HTMLElement>("[data-code-output]");
-    const starterCode = codeEditorRootElement.dataset.starterCode ?? "";
+    const starterTemplateElement =
+      codeEditorRootElement.querySelector<HTMLElement>(
+        "[data-code-starter-template]",
+      );
+    const starterCode =
+      starterTemplateElement?.textContent?.replace(/\n$/, "") ?? "";
 
     if (
       !activityId ||
@@ -72,4 +77,14 @@ export function updateCodeEditorOutput(
     return;
   }
   binding.outputElement.textContent = message;
+}
+
+export function updateCodeEditorOutputHtml(
+  binding: CodeEditorBinding,
+  html: string,
+) {
+  if (!binding.outputElement) {
+    return;
+  }
+  binding.outputElement.innerHTML = html;
 }

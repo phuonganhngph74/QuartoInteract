@@ -124,6 +124,8 @@ export class ActivityRegistry {
     existingEntry.phase = phase;
     existingEntry.phaseUpdatedAt = Date.now();
 
+    applyPhaseTransitionSideEffects(existingEntry, phase);
+
     return this.toSnapshot(existingEntry);
   }
 
@@ -162,6 +164,7 @@ export class ActivityRegistry {
   }
 
   private toSnapshot(entry: ActivityRegistryEntry): ActivityStateSnapshot {
+    normalizeEntryForSnapshot(entry);
     return {
       activityId: entry.activityId,
       type: entry.type,
@@ -256,4 +259,56 @@ function applyTimerAction(
     };
   }
   return currentTimer;
+}
+
+function applyPhaseTransitionSideEffects(
+  entry: ActivityRegistryEntry,
+  nextPhase: ActivityPhase,
+) {
+  const now = Date.now();
+
+  if (nextPhase === "THINK") {
+    entry.revealed = false;
+    entry.revealUpdatedAt = now;
+  }
+
+  if (nextPhase !== "SHARE") {
+    entry.pinnedSubmission = null;
+    entry.pinnedSubmissionUpdatedAt = now;
+  }
+
+  if (nextPhase === "DONE" || nextPhase === "INACTIVE") {
+    entry.timer = {
+      running: false,
+      durationMs: null,
+      remainingMs: null,
+      startedAt: null,
+      endsAt: null,
+      updatedAt: now,
+    };
+  }
+}
+
+function normalizeEntryForSnapshot(entry: ActivityRegistryEntry) {
+  const now = Date.now();
+
+  if (
+    entry.timer.running &&
+    entry.timer.endsAt !== null &&
+    entry.timer.endsAt <= now
+  ) {
+    entry.timer = {
+      running: false,
+      durationMs: entry.timer.durationMs,
+      remainingMs: 0,
+      startedAt: entry.timer.startedAt,
+      endsAt: null,
+      updatedAt: now,
+    };
+  }
+
+  if (entry.phase !== "SHARE" && entry.pinnedSubmission !== null) {
+    entry.pinnedSubmission = null;
+    entry.pinnedSubmissionUpdatedAt = now;
+  }
 }

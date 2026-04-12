@@ -39,6 +39,14 @@ export class CodeMirrorEditorAdapterFactory implements EditorAdapterFactory {
     const editorState = EditorState.create({
       doc: initialValue,
       extensions: [
+        EditorState.readOnly.of(false),
+        EditorView.editable.of(true),
+        EditorView.contentAttributes.of({
+          tabindex: "0",
+          spellcheck: "false",
+          autocorrect: "off",
+          autocapitalize: "off",
+        }),
         lineNumbers(),
         keymap.of(defaultKeymap),
         indentOnInput(),
@@ -63,6 +71,7 @@ export class CodeMirrorEditorAdapterFactory implements EditorAdapterFactory {
             minHeight: "260px",
             overflow: "auto",
             lineHeight: "1.8",
+            cursor: "text",
             fontFamily:
               'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
           },
@@ -92,6 +101,12 @@ export class CodeMirrorEditorAdapterFactory implements EditorAdapterFactory {
     const editorView = new EditorView({
       state: editorState,
       parent: containerElement,
+    });
+
+    containerElement.addEventListener("pointerdown", () => {
+      queueMicrotask(() => {
+        editorView.focus();
+      });
     });
 
     return new CodeMirrorEditorAdaptor(editorView);
