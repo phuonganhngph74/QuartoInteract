@@ -10,6 +10,14 @@ type ConnectionAnswerMap = Map<string, string>;
 export class QuizStore {
   private readonly answerByActivityId = new Map<string, ConnectionAnswerMap>();
 
+  resetActivity(activityId: string): void {
+    this.answerByActivityId.delete(activityId);
+  }
+
+  resetAll(): void {
+    this.answerByActivityId.clear();
+  }
+
   submitAnswer(
     activityId: string,
     connectionId: string,

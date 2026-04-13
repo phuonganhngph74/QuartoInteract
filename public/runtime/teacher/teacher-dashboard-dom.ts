@@ -23,6 +23,7 @@ export interface TeacherDashboardDom {
   dashboardPeerIdentitySectionElement: HTMLElement;
   dashboardTimerSectionElement: HTMLElement;
   dashboardRevealSectionElement: HTMLElement;
+  dashboardResetSectionElement: HTMLElement;
   dashboardCodeReviewSectionElement: HTMLElement;
   dashboardSubmissionRailElement: HTMLElement;
   dashboardReviewPreviewTitleElement: HTMLElement;
@@ -56,6 +57,9 @@ export interface TeacherDashboardDom {
   timerStopButtonElement: HTMLButtonElement;
   timerClearButtonElement: HTMLButtonElement;
   timerOutputElement: HTMLElement;
+  resetSelectedActivityButtonElement: HTMLButtonElement;
+  resetAllActivitiesButtonElement: HTMLButtonElement;
+  resetOutputElement: HTMLElement;
   codeFilterStatusElement: HTMLSelectElement;
   codeSortModeElement: HTMLSelectElement;
   shareActivityIdInputElement: HTMLInputElement;
@@ -107,6 +111,7 @@ export function getTeacherDashboardDom(): TeacherDashboardDom {
     ),
     dashboardTimerSectionElement: queryRequired("#dashboard-timer-section"),
     dashboardRevealSectionElement: queryRequired("#dashboard-reveal-section"),
+    dashboardResetSectionElement: queryRequired("#dashboard-reset-section"),
     dashboardCodeReviewSectionElement: queryRequired(
       "#dashboard-code-review-section",
     ),
@@ -158,6 +163,13 @@ export function getTeacherDashboardDom(): TeacherDashboardDom {
     timerStopButtonElement: queryRequired("#timer-stop-button"),
     timerClearButtonElement: queryRequired("#timer-clear-button"),
     timerOutputElement: queryRequired("#timer-output"),
+    resetSelectedActivityButtonElement: queryRequired(
+      "#reset-selected-activity-button",
+    ),
+    resetAllActivitiesButtonElement: queryRequired(
+      "#reset-all-activities-button",
+    ),
+    resetOutputElement: queryRequired("#reset-output"),
     codeFilterStatusElement: queryRequired("#code-filter-status"),
     codeSortModeElement: queryRequired("#code-sort-mode"),
     shareActivityIdInputElement: queryRequired("#share-activity-id"),

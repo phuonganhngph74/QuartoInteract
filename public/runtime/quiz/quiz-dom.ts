@@ -3,6 +3,7 @@ export interface QuizElementBinding {
   rootElement: HTMLElement;
   submitButtonElement: HTMLButtonElement;
   statusElement: HTMLElement;
+  defaultStatus: string;
 }
 
 export function findQuizBindings(): QuizElementBinding[] {
@@ -25,6 +26,7 @@ export function findQuizBindings(): QuizElementBinding[] {
       rootElement: quizRootElement,
       submitButtonElement,
       statusElement,
+      defaultStatus: statusElement.textContent?.trim() ?? "",
     });
   }
 
@@ -42,4 +44,16 @@ export function readSelectedQuizAnswer(
 
 export function updateQuizStatus(binding: QuizElementBinding, message: string) {
   binding.statusElement.textContent = message;
+}
+
+export function resetQuizUi(binding: QuizElementBinding) {
+  const selectedInputElement = binding.rootElement.querySelector<HTMLInputElement>(
+    'input[type="radio"]:checked',
+  );
+
+  if (selectedInputElement) {
+    selectedInputElement.checked = false;
+  }
+
+  binding.statusElement.textContent = binding.defaultStatus;
 }

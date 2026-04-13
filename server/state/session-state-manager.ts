@@ -68,6 +68,36 @@ export class SessionStateManager {
       pinnedSubmission,
     );
   }
+
+  resetActivity(
+    activityId: string,
+    type: ActivityType,
+  ): ActivityStateSnapshot {
+    if (type === "quiz") {
+      this.quizStore.resetActivity(activityId);
+    }
+
+    if (type === "poll") {
+      this.pollStore.resetActivity(activityId);
+    }
+
+    if (type === "code") {
+      this.codeSubmissionStore.resetActivity(activityId);
+    }
+
+    return (
+      this.activityRegistry.resetActivity(activityId) ??
+      this.activityRegistry.ensureActivity(activityId, type)
+    );
+  }
+
+  resetAllActivities(): ActivityStateSnapshot[] {
+    this.quizStore.resetAll();
+    this.pollStore.resetAll();
+    this.codeSubmissionStore.resetAll();
+    return this.activityRegistry.resetAllActivities();
+  }
+
   createSessionStateSnapshot(): SessionStateSnapshot {
     return {
       activities: this.activityRegistry.getAllActivitySnapshots(),

@@ -51,6 +51,7 @@ import {
   registerShareControls,
   renderPinnedSubmissionSummaryList,
 } from "./teacher/share-controls.js";
+import { registerResetControls } from "./teacher/reset-controls.js";
 import { getTeacherDashboardDom } from "./teacher/teacher-dashboard-dom.js";
 import {
   upsertActivityPhase,
@@ -194,6 +195,14 @@ registerShareControls({
   pinButtonElement: dom.sharePinButtonElement,
   clearButtonElement: dom.shareClearButtonElement,
   outputElement: dom.shareOutputElement,
+});
+
+registerResetControls({
+  getSocket: () => teacherSocket,
+  getSelectedActivity: () => activityNavigationController.getSelectedActivity(),
+  resetSelectedActivityButtonElement: dom.resetSelectedActivityButtonElement,
+  resetAllActivitiesButtonElement: dom.resetAllActivitiesButtonElement,
+  outputElement: dom.resetOutputElement,
 });
 
 dom.teacherLoginForm.addEventListener("submit", (event: SubmitEvent) => {

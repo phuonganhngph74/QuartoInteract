@@ -25,6 +25,29 @@ export class ActivityRegistry {
     ActivityRegistryEntry
   >();
 
+  resetActivity(activityId: string): ActivityStateSnapshot | null {
+    const existingEntry = this.entriesByActivityId.get(activityId);
+
+    if (!existingEntry) {
+      return null;
+    }
+
+    resetEntry(existingEntry);
+    return this.toSnapshot(existingEntry);
+  }
+
+  resetAllActivities(): ActivityStateSnapshot[] {
+    const updatedEntries = Array.from(this.entriesByActivityId.values());
+
+    for (const entry of updatedEntries) {
+      resetEntry(entry);
+    }
+
+    return updatedEntries
+      .map((entry) => this.toSnapshot(entry))
+      .sort((left, right) => left.createdAt - right.createdAt);
+  }
+
   ensureActivity(
     activityId: string,
     type: ActivityType,
@@ -311,4 +334,14 @@ function normalizeEntryForSnapshot(entry: ActivityRegistryEntry) {
     entry.pinnedSubmission = null;
     entry.pinnedSubmissionUpdatedAt = now;
   }
+}
+
+function resetEntry(entry: ActivityRegistryEntry) {
+  entry.phase = "INACTIVE";
+  entry.phaseUpdatedAt = null;
+  entry.timer = createEmptyTimerState();
+  entry.pinnedSubmission = null;
+  entry.pinnedSubmissionUpdatedAt = null;
+  entry.revealed = false;
+  entry.revealUpdatedAt = null;
 }
