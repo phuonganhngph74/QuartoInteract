@@ -1,7 +1,8 @@
 {
   "chart": {
     "empty": "No responses yet.",
-    "meta": "{count} · {percentage}%"
+    "meta": "{count} · {percentage}%",
+    "responses": "{count} responses"
   },
   "poll": {
     "empty": "No poll responses yet."

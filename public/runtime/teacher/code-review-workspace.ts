@@ -4,6 +4,7 @@ import type {
 } from "../../../src/shared/ws/code-editor.js";
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { SelectedActivitySummary } from "./activity-navigation.js";
+import { renderHighlightedJavaCode } from "../code-editor/highlight-code.js";
 import { formatMessage } from "../i18n/format-message.js";
 import messages from "../messages/code-review-workspace.json";
 
@@ -243,10 +244,13 @@ export function createCodeReviewWorkspaceController(
     submissionRailElement.innerHTML = submissions
       .map((submission) => {
         const status = getSubmissionStatusPresentation(submission);
-        const selectedClass =
-          submission.submittedId === selectedSubmitterId
-            ? "dashboard-submission-tab dashboard-submission-tab-active"
-            : "dashboard-submission-tab";
+        const classNames = ["dashboard-submission-tab"];
+        if (submission.submittedId === selectedSubmitterId) {
+          classNames.push("dashboard-submission-tab-active");
+        }
+        if (submission.submittedId === pinnedSubmitterId) {
+          classNames.push("dashboard-submission-tab-pinned");
+        }
         const pinnedBadge =
           submission.submittedId === pinnedSubmitterId
             ? `<span class="dashboard-submission-tab-pill">${messages.rail.pinned}</span>`
@@ -255,7 +259,7 @@ export function createCodeReviewWorkspaceController(
         return (
           `<button ` +
           `type="button" ` +
-          `class="${selectedClass}" ` +
+          `class="${classNames.join(" ")}" ` +
           `data-submitter-id="${submission.submittedId}">` +
           `<span class="dashboard-submission-tab-top">` +
           `<span class="dashboard-submission-tab-title">${formatSubmissionLabel(submission.submittedId)}</span>` +
@@ -333,7 +337,9 @@ export function createCodeReviewWorkspaceController(
       previewStatusElement.textContent = messages.preview.noneStatus;
       previewStatusElement.className = "dashboard-review-preview-status";
       previewTestsElement.textContent = messages.preview.noneTests;
-      previewCodeElement.textContent = messages.preview.noneCode;
+      previewCodeElement.innerHTML = renderHighlightedJavaCode(
+        messages.preview.noneCode,
+      );
       return;
     }
 
@@ -359,7 +365,9 @@ export function createCodeReviewWorkspaceController(
         passedCount: submission.passedCount,
         failedCount: submission.failedCount,
       });
-    previewCodeElement.textContent = submission.codePreview;
+    previewCodeElement.innerHTML = renderHighlightedJavaCode(
+      submission.codePreview,
+    );
   }
 
   return {
