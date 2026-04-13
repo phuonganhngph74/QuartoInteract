@@ -1,0 +1,11 @@
+{
+  "poll": {
+    "empty": "No poll responses yet.",
+    "meta": "{count} · {percentage}%"
+  },
+  "pinnedSubmission": {
+    "empty": "No pinned submission yet.",
+    "badge": "Pinned",
+    "title": "Shared submission"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "missingDom": "Lesson picker DOM elements are missing.",
+    "catalogLoadFailed": "Could not load the lesson catalog."
+  },
+  "empty": {
+    "status": "",
+    "state": "No lesson packages were found in src/lessons."
+  },
+  "catalog": {
+    "availableCount": "{count} lesson package{suffix} available.",
+    "teacherLabel": "Teacher label: {label}"
+  },
+  "actions": {
+    "openStudentLecture": "Open student lecture",
+    "openTeacherSlide": "Open teacher slide",
+    "openTeacherDashboard": "Open teacher dashboard"
+  }
+}

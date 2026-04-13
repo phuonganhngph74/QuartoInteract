@@ -1,0 +1,27 @@
+{
+  "quiz": {
+    "questionLabel": "Question:",
+    "submit": "Submit answer",
+    "status": "No quiz answer submitted yet.",
+    "resultsHidden": "Quiz results are hidden until the teacher reveals them."
+  },
+  "poll": {
+    "promptLabel": "Poll:",
+    "submit": "Submit response",
+    "status": "No poll response submitted yet.",
+    "teacherWaiting": "Waiting for live poll data..."
+  },
+  "code": {
+    "taskLabel": "Task:",
+    "starterLoadFailed": "// Starter file could not be loaded.",
+    "run": "Run",
+    "submit": "Submit",
+    "status": "No code action triggered yet.",
+    "outputPlaceholder": "Execution output will appear here.",
+    "peerSolutionsTitle": "Peer solutions during Pair phase",
+    "peerSolutionsEmpty": "No peer submissions are available yet.",
+    "sharedSubmissionTitle": "Shared submission during Share phase",
+    "sharedSubmissionEmpty": "No shared submission is pinned.",
+    "teacherPinnedEmpty": "No pinned submission yet."
+  }
+}

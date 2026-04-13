@@ -1,0 +1,12 @@
+{
+  "peerSolutions": {
+    "empty": "No peer solutions available yet.",
+    "hidden": "No peer submissions are available yet.",
+    "badge": "Peer"
+  },
+  "sharedSubmission": {
+    "empty": "No shared submission is pinned.",
+    "badge": "Pinned",
+    "title": "Shared submission"
+  }
+}

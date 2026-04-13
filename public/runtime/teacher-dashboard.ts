@@ -1,8 +1,8 @@
-import {
+import type {
   CodeActivityStateSummary,
   CodeSubmissionUpdateMessage,
 } from "../../src/shared/ws/code-editor.js";
-import {
+import type {
   ActivityStateSummary,
   ConnectAckMessage,
   ConnectErrorMessage,
@@ -10,27 +10,54 @@ import {
   QuizActivityStateSummary,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
-import { PollAggregateMessage } from "../../src/shared/ws/poll.js";
-
+import type { PeerIdentityModeStateMessage } from "../../src/shared/ws/peer.js";
+import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import type {
   QuizAggregateMessage,
   QuizRevealStateMessage,
 } from "../../src/shared/ws/quiz.js";
 import type { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
+import type { SessionPresenceStateMessage } from "../../src/shared/ws/presence.js";
 import type { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import type { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
+import { formatMessage } from "./i18n/format-message.js";
+import { getLessonRouteInfo } from "./lesson-path.js";
+import messages from "./messages/teacher-dashboard.json";
+import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
 import {
-  renderLatestPollAggregate,
+  createActivityNavigationController,
+  replaceGlobalManifestMetadata,
+} from "./teacher/activity-navigation.js";
+import { createCodeReviewWorkspaceController } from "./teacher/code-review-workspace.js";
+import { createContextualControlsController } from "./teacher/contextual-controls.js";
+import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
+import { loadTeacherLessonManifest } from "./teacher/lesson-manifest-client.js";
+import {
+  registerPeerIdentityControls,
+  renderPeerIdentityModeFromStateSync,
+  renderPeerIdentityModeState,
+} from "./teacher/peer-identity-controls.js";
+import {
   renderPollAggregateSummaryList,
 } from "./teacher/poll-aggregate-view.js";
-import {
-  renderLatestQuizAggregate,
-  renderQuizAggregatesSummaryList,
-} from "./teacher/quiz-aggregate-view.js";
 import {
   registerQuizRevealControls,
   renderQuizRevealState,
 } from "./teacher/quiz-reveal-controls.js";
+import {
+  renderQuizAggregatesSummaryList,
+} from "./teacher/quiz-aggregate-view.js";
+import {
+  registerShareControls,
+  renderPinnedSubmissionSummaryList,
+} from "./teacher/share-controls.js";
+import { getTeacherDashboardDom } from "./teacher/teacher-dashboard-dom.js";
+import {
+  upsertActivityPhase,
+  upsertActivityTimer,
+  upsertPinnedSubmissionState,
+  upsertSummaryByActivityId,
+} from "./teacher/teacher-dashboard-state.js";
 import {
   registerTpsPhaseControls,
   renderActivityPhaseSummaryList,
@@ -41,28 +68,6 @@ import {
   renderActivityTimerSummaryList,
   renderLatestTimerState,
 } from "./teacher/tps-timer-controls.js";
-import {
-  registerShareControls,
-  renderPinnedSubmissionState,
-  renderPinnedSubmissionSummaryList,
-} from "./teacher/share-controls.js";
-import type { PeerIdentityModeStateMessage } from "../../src/shared/ws/peer.js";
-import {
-  registerPeerIdentityControls,
-  renderPeerIdentityModeFromStateSync,
-  renderPeerIdentityModeState,
-} from "./teacher/peer-identity-controls.js";
-import {
-  createActivityNavigationController,
-  replaceGlobalManifestMetadata,
-} from "./teacher/activity-navigation.js";
-import { loadTeacherLessonManifest } from "./teacher/lesson-manifest-client.js";
-import type { SessionPresenceStateMessage } from "../../src/shared/ws/presence.js";
-import { renderDashboardMetrics } from "./teacher/dashboard-metrics.js";
-import { renderSelectedActivityPanels } from "./teacher/activity-panels.js";
-import { createContextualControlsController } from "./teacher/contextual-controls.js";
-import { createCodeReviewWorkspaceController } from "./teacher/code-review-workspace.js";
-import { getLessonRouteInfo } from "./lesson-path.js";
 
 type TeacherServerMessage =
   | ConnectAckMessage
@@ -78,318 +83,7 @@ type TeacherServerMessage =
   | TimerStateMessage
   | PhaseChangeMessage;
 
-const teacherLoginForm = document.querySelector<HTMLFormElement>(
-  "#teacher-login-form",
-);
-const teacherPasswordInput =
-  document.querySelector<HTMLInputElement>("#teacher-password");
-const teacherConnectButton = document.querySelector<HTMLButtonElement>(
-  "#teacher-connect-button",
-);
-const connectionStatusElement =
-  document.querySelector<HTMLElement>("#connection-status");
-const connectionLogElement =
-  document.querySelector<HTMLElement>("#connection-log");
-
-const dashboardLiveBadgeElement = document.querySelector<HTMLElement>(
-  "#dashboard-live-badge",
-);
-const dashboardActivityNavElement = document.querySelector<HTMLElement>(
-  "#dashboard-activity-nav",
-);
-const dashboardActivitySelectElement =
-  document.querySelector<HTMLSelectElement>("#dashboard-activity-select");
-const dashboardLessonTitleElement =
-  document.querySelector<HTMLElement>("#dashboard-lesson-title");
-const dashboardLessonMetaElement =
-  document.querySelector<HTMLElement>("#dashboard-lesson-meta");
-const dashboardSelectedActivityTitleElement =
-  document.querySelector<HTMLElement>("#dashboard-selected-activity-title");
-const dashboardSelectedActivityMetaElement =
-  document.querySelector<HTMLElement>("#dashboard-selected-activity-meta");
-const dashboardPhaseBadgeElement = document.querySelector<HTMLElement>(
-  "#dashboard-phase-badge",
-);
-const dashboardTimerBadgeElement = document.querySelector<HTMLElement>(
-  "#dashboard-timer-badge",
-);
-
-const dashboardMetricsGridElement = document.querySelector<HTMLElement>(
-  "#dashboard-metrics-grid",
-);
-const dashboardActivityChartTitleElement = document.querySelector<HTMLElement>(
-  "#dashboard-activity-chart-title",
-);
-const dashboardActivityChartSubtitleElement =
-  document.querySelector<HTMLElement>("#dashboard-activity-chart-subtitle");
-const dashboardActivityChartElement = document.querySelector<HTMLElement>(
-  "#dashboard-activity-chart",
-);
-const dashboardActivityChartSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-activity-chart-section",
-);
-const dashboardCodeFilterSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-code-filter-section",
-);
-const dashboardCurrentPeerIdentitySectionElement =
-  document.querySelector<HTMLElement>("#dashboard-peer-identity-section");
-const dashboardPeerIdentitySectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-peer-identity-controls-section",
-);
-const dashboardTimerSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-timer-section",
-);
-const dashboardRevealSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-reveal-section",
-);
-const dashboardCodeReviewSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-code-review-section",
-);
-const dashboardSubmissionRailElement = document.querySelector<HTMLElement>(
-  "#dashboard-submission-rail",
-);
-const dashboardReviewPreviewTitleElement = document.querySelector<HTMLElement>(
-  "#dashboard-review-preview-title",
-);
-const dashboardReviewPreviewMetaElement = document.querySelector<HTMLElement>(
-  "#dashboard-review-preview-meta",
-);
-const dashboardReviewPreviewStatusElement = document.querySelector<HTMLElement>(
-  "#dashboard-review-preview-status",
-);
-const dashboardReviewPreviewTestsElement = document.querySelector<HTMLElement>(
-  "#dashboard-review-preview-tests",
-);
-const dashboardReviewPreviewCodeElement = document.querySelector<HTMLElement>(
-  "#dashboard-review-preview-code",
-);
-const dashboardReviewPinButtonElement =
-  document.querySelector<HTMLButtonElement>("#dashboard-review-pin-button");
-const dashboardReviewClearPinButtonElement =
-  document.querySelector<HTMLButtonElement>(
-    "#dashboard-review-clear-pin-button",
-  );
-const dashboardCodeReviewStatusElement = document.querySelector<HTMLElement>(
-  "#dashboard-code-review-status",
-);
-
-const quizAggregateOutputElement = document.querySelector<HTMLElement>(
-  "#quiz-aggregate-output",
-);
-const quizRevealActivityIdInputElement =
-  document.querySelector<HTMLInputElement>("#quiz-reveal-activity-id");
-const quizRevealButtonElement = document.querySelector<HTMLButtonElement>(
-  "#quiz-reveal-button",
-);
-const quizHideButtonElement =
-  document.querySelector<HTMLButtonElement>("#quiz-hide-button");
-const quizRevealStateOutputElement = document.querySelector<HTMLElement>(
-  "#quiz-reveal-state-output",
-);
-
-const pollAggregateOutputElement = document.querySelector<HTMLElement>(
-  "#poll-aggregate-output",
-);
-
-const tpsActivityIdInputElement =
-  document.querySelector<HTMLInputElement>("#tps-activity-id");
-const tpsActivityTypeSelectElement =
-  document.querySelector<HTMLSelectElement>("#tps-activity-type");
-const tpsThinkButtonElement =
-  document.querySelector<HTMLButtonElement>("#tps-think-button");
-const tpsPairButtonElement =
-  document.querySelector<HTMLButtonElement>("#tps-pair-button");
-const tpsShareButtonElement =
-  document.querySelector<HTMLButtonElement>("#tps-share-button");
-const tpsDoneButtonElement =
-  document.querySelector<HTMLButtonElement>("#tps-done-button");
-const tpsPhaseOutputElement =
-  document.querySelector<HTMLElement>("#tps-phase-output");
-
-const peerIdentityModeSelectElement = document.querySelector<HTMLSelectElement>(
-  "#peer-identity-mode",
-);
-const peerIdentityUpdateButtonElement =
-  document.querySelector<HTMLButtonElement>("#peer-identity-update-button");
-const peerIdentityOutputElement = document.querySelector<HTMLElement>(
-  "#peer-identity-output",
-);
-
-const timerActivityIdInputElement =
-  document.querySelector<HTMLInputElement>("#timer-activity-id");
-const timerActivityTypeSelectElement =
-  document.querySelector<HTMLSelectElement>("#timer-activity-type");
-const timerDurationInputElement = document.querySelector<HTMLInputElement>(
-  "#timer-duration-seconds",
-);
-const timerStartButtonElement = document.querySelector<HTMLButtonElement>(
-  "#timer-start-button",
-);
-const timerStopButtonElement =
-  document.querySelector<HTMLButtonElement>("#timer-stop-button");
-const timerClearButtonElement = document.querySelector<HTMLButtonElement>(
-  "#timer-clear-button",
-);
-const timerOutputElement = document.querySelector<HTMLElement>("#timer-output");
-const codeFilterStatusElement = document.querySelector<HTMLSelectElement>(
-  "#code-filter-status",
-);
-const codeSortModeElement = document.querySelector<HTMLSelectElement>(
-  "#code-sort-mode",
-);
-
-const shareActivityIdInputElement =
-  document.querySelector<HTMLInputElement>("#share-activity-id");
-const shareSubmitterIdInputElement = document.querySelector<HTMLInputElement>(
-  "#share-submitter-id",
-);
-const sharePinButtonElement =
-  document.querySelector<HTMLButtonElement>("#share-pin-button");
-const shareClearButtonElement = document.querySelector<HTMLButtonElement>(
-  "#share-clear-button",
-);
-const shareOutputElement = document.querySelector<HTMLElement>("#share-output");
-
-if (
-  !teacherLoginForm ||
-  !teacherPasswordInput ||
-  !teacherConnectButton ||
-  !connectionStatusElement ||
-  !connectionLogElement ||
-  !dashboardLiveBadgeElement ||
-  !dashboardActivityNavElement ||
-  !dashboardActivitySelectElement ||
-  !dashboardLessonTitleElement ||
-  !dashboardLessonMetaElement ||
-  !dashboardSelectedActivityTitleElement ||
-  !dashboardSelectedActivityMetaElement ||
-  !dashboardPhaseBadgeElement ||
-  !dashboardTimerBadgeElement ||
-  !dashboardMetricsGridElement ||
-  !dashboardActivityChartTitleElement ||
-  !dashboardActivityChartSubtitleElement ||
-  !dashboardActivityChartElement ||
-  !dashboardActivityChartSectionElement ||
-  !dashboardCodeFilterSectionElement ||
-  !dashboardCurrentPeerIdentitySectionElement ||
-  !dashboardPeerIdentitySectionElement ||
-  !dashboardTimerSectionElement ||
-  !dashboardRevealSectionElement ||
-  !dashboardCodeReviewSectionElement ||
-  !dashboardSubmissionRailElement ||
-  !dashboardReviewPreviewTitleElement ||
-  !dashboardReviewPreviewMetaElement ||
-  !dashboardReviewPreviewStatusElement ||
-  !dashboardReviewPreviewTestsElement ||
-  !dashboardReviewPreviewCodeElement ||
-  !dashboardReviewPinButtonElement ||
-  !dashboardReviewClearPinButtonElement ||
-  !dashboardCodeReviewStatusElement ||
-  !quizAggregateOutputElement ||
-  !quizRevealActivityIdInputElement ||
-  !quizRevealButtonElement ||
-  !quizHideButtonElement ||
-  !quizRevealStateOutputElement ||
-  !pollAggregateOutputElement ||
-  !tpsActivityIdInputElement ||
-  !tpsActivityTypeSelectElement ||
-  !tpsThinkButtonElement ||
-  !tpsPairButtonElement ||
-  !tpsShareButtonElement ||
-  !tpsDoneButtonElement ||
-  !tpsPhaseOutputElement ||
-  !peerIdentityModeSelectElement ||
-  !peerIdentityUpdateButtonElement ||
-  !peerIdentityOutputElement ||
-  !timerActivityIdInputElement ||
-  !timerActivityTypeSelectElement ||
-  !timerDurationInputElement ||
-  !timerStartButtonElement ||
-  !timerStopButtonElement ||
-  !timerClearButtonElement ||
-  !timerOutputElement ||
-  !codeFilterStatusElement ||
-  !codeSortModeElement ||
-  !shareActivityIdInputElement ||
-  !shareSubmitterIdInputElement ||
-  !sharePinButtonElement ||
-  !shareClearButtonElement ||
-  !shareOutputElement
-) {
-  throw new Error("Teacher dashboard DOM elements are missing");
-}
-
-const teacherLoginFormElement = teacherLoginForm;
-const teacherPasswordInputElement = teacherPasswordInput;
-const teacherConnectButtonElement = teacherConnectButton;
-const connectionStatusElementNode = connectionStatusElement;
-const connectionLogElementNode = connectionLogElement;
-const dashboardLiveBadgeElementNode = dashboardLiveBadgeElement;
-const dashboardLessonTitleElementNode = dashboardLessonTitleElement;
-const dashboardLessonMetaElementNode = dashboardLessonMetaElement;
-const dashboardMetricsGridElementNode = dashboardMetricsGridElement;
-const dashboardActivityChartTitleElementNode =
-  dashboardActivityChartTitleElement;
-const dashboardActivityChartSubtitleElementNode =
-  dashboardActivityChartSubtitleElement;
-const dashboardActivityChartElementNode = dashboardActivityChartElement;
-const dashboardActivityChartSectionElementNode =
-  dashboardActivityChartSectionElement;
-const dashboardCodeFilterSectionElementNode = dashboardCodeFilterSectionElement;
-const dashboardCurrentPeerIdentitySectionElementNode =
-  dashboardCurrentPeerIdentitySectionElement;
-const dashboardPeerIdentitySectionElementNode =
-  dashboardPeerIdentitySectionElement;
-const dashboardTimerSectionElementNode = dashboardTimerSectionElement;
-const dashboardRevealSectionElementNode = dashboardRevealSectionElement;
-const dashboardCodeReviewSectionElementNode = dashboardCodeReviewSectionElement;
-const dashboardSubmissionRailElementNode = dashboardSubmissionRailElement;
-const dashboardReviewPreviewTitleElementNode =
-  dashboardReviewPreviewTitleElement;
-const dashboardReviewPreviewMetaElementNode =
-  dashboardReviewPreviewMetaElement;
-const dashboardReviewPreviewStatusElementNode =
-  dashboardReviewPreviewStatusElement;
-const dashboardReviewPreviewTestsElementNode =
-  dashboardReviewPreviewTestsElement;
-const dashboardReviewPreviewCodeElementNode =
-  dashboardReviewPreviewCodeElement;
-const dashboardReviewPinButtonElementNode =
-  dashboardReviewPinButtonElement;
-const dashboardReviewClearPinButtonElementNode =
-  dashboardReviewClearPinButtonElement;
-const dashboardCodeReviewStatusElementNode =
-  dashboardCodeReviewStatusElement;
-const quizAggregateOutputElementNode = quizAggregateOutputElement;
-const quizRevealActivityIdInputElementNode = quizRevealActivityIdInputElement;
-const quizRevealButtonElementNode = quizRevealButtonElement;
-const quizHideButtonElementNode = quizHideButtonElement;
-const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
-const pollAggregateOutputElementNode = pollAggregateOutputElement;
-const tpsActivityIdInputElementNode = tpsActivityIdInputElement;
-const tpsActivityTypeSelectElementNode = tpsActivityTypeSelectElement;
-const tpsThinkButtonElementNode = tpsThinkButtonElement;
-const tpsPairButtonElementNode = tpsPairButtonElement;
-const tpsShareButtonElementNode = tpsShareButtonElement;
-const tpsDoneButtonElementNode = tpsDoneButtonElement;
-const tpsPhaseOutputElementNode = tpsPhaseOutputElement;
-const peerIdentityModeSelectElementNode = peerIdentityModeSelectElement;
-const peerIdentityUpdateButtonElementNode = peerIdentityUpdateButtonElement;
-const peerIdentityOutputElementNode = peerIdentityOutputElement;
-const timerActivityIdInputElementNode = timerActivityIdInputElement;
-const timerActivityTypeSelectElementNode = timerActivityTypeSelectElement;
-const timerDurationInputElementNode = timerDurationInputElement;
-const timerStartButtonElementNode = timerStartButtonElement;
-const timerStopButtonElementNode = timerStopButtonElement;
-const timerClearButtonElementNode = timerClearButtonElement;
-const timerOutputElementNode = timerOutputElement;
-const codeFilterStatusElementNode = codeFilterStatusElement;
-const codeSortModeElementNode = codeSortModeElement;
-const shareActivityIdInputElementNode = shareActivityIdInputElement;
-const shareSubmittedIdInputElementNode = shareSubmitterIdInputElement;
-const sharePinButtonElementNode = sharePinButtonElement;
-const shareClearButtonElementNode = shareClearButtonElement;
-const shareOutputElementNode = shareOutputElement;
+const dom = getTeacherDashboardDom();
 
 let teacherSocket: WebSocket | null = null;
 let latestActivitySummaries: ActivityStateSummary[] = [];
@@ -399,118 +93,115 @@ let latestCodeActivitySummaries: CodeActivityStateSummary[] = [];
 let latestSessionPresence: SessionPresenceStateMessage["payload"] | null = null;
 
 const activityNavigationController = createActivityNavigationController({
-  navigationContainerElement: dashboardActivityNavElement,
-  navigationSelectElement: dashboardActivitySelectElement,
-  selectedTitleElement: dashboardSelectedActivityTitleElement,
-  selectedMetaElement: dashboardSelectedActivityMetaElement,
-  selectedPhaseBadgeElement: dashboardPhaseBadgeElement,
-  selectedTimerBadgeElement: dashboardTimerBadgeElement,
+  navigationContainerElement: dom.dashboardActivityNavElement,
+  navigationSelectElement: dom.dashboardActivitySelectElement,
+  selectedTitleElement: dom.dashboardSelectedActivityTitleElement,
+  selectedMetaElement: dom.dashboardSelectedActivityMetaElement,
+  selectedPhaseBadgeElement: dom.dashboardPhaseBadgeElement,
+  selectedTimerBadgeElement: dom.dashboardTimerBadgeElement,
   utilityInputElements: {
-    quizRevealActivityIdInputElement: quizRevealActivityIdInputElementNode,
-    tpsActivityIdInputElement: tpsActivityIdInputElementNode,
-    tpsActivityTypeSelectElement: tpsActivityTypeSelectElementNode,
-    timerActivityIdInputElement: timerActivityIdInputElementNode,
-    timerActivityTypeSelectElement: timerActivityTypeSelectElementNode,
-    shareActivityIdInputElement: shareActivityIdInputElementNode,
+    quizRevealActivityIdInputElement: dom.quizRevealActivityIdInputElement,
+    tpsActivityIdInputElement: dom.tpsActivityIdInputElement,
+    tpsActivityTypeSelectElement: dom.tpsActivityTypeSelectElement,
+    timerActivityIdInputElement: dom.timerActivityIdInputElement,
+    timerActivityTypeSelectElement: dom.timerActivityTypeSelectElement,
+    shareActivityIdInputElement: dom.shareActivityIdInputElement,
   },
 });
 
 const contextualControlsController = createContextualControlsController({
-  activityChartSectionElement: dashboardActivityChartSectionElementNode,
-  codeFilterSectionElement: dashboardCodeFilterSectionElementNode,
+  activityChartSectionElement: dom.dashboardActivityChartSectionElement,
+  codeFilterSectionElement: dom.dashboardCodeFilterSectionElement,
   currentPeerIdentitySectionElement:
-    dashboardCurrentPeerIdentitySectionElementNode,
-  peerIdentitySectionElement: dashboardPeerIdentitySectionElementNode,
-  timerSectionElement: dashboardTimerSectionElementNode,
-  revealSectionElement: dashboardRevealSectionElementNode,
-  codeReviewSectionElement: dashboardCodeReviewSectionElementNode,
+    dom.dashboardCurrentPeerIdentitySectionElement,
+  peerIdentitySectionElement: dom.dashboardPeerIdentitySectionElement,
+  timerSectionElement: dom.dashboardTimerSectionElement,
+  revealSectionElement: dom.dashboardRevealSectionElement,
+  codeReviewSectionElement: dom.dashboardCodeReviewSectionElement,
   phaseButtonElements: {
-    think: tpsThinkButtonElementNode,
-    pair: tpsPairButtonElementNode,
-    share: tpsShareButtonElementNode,
-    done: tpsDoneButtonElementNode,
+    think: dom.tpsThinkButtonElement,
+    pair: dom.tpsPairButtonElement,
+    share: dom.tpsShareButtonElement,
+    done: dom.tpsDoneButtonElement,
   },
 });
 
 const codeReviewWorkspaceController = createCodeReviewWorkspaceController({
   getSocket: () => teacherSocket,
-  sectionElement: dashboardCodeReviewSectionElementNode,
-  filterStatusElement: codeFilterStatusElementNode,
-  sortModeElement: codeSortModeElementNode,
-  submissionRailElement: dashboardSubmissionRailElementNode,
-  previewTitleElement: dashboardReviewPreviewTitleElementNode,
-  previewMetaElement: dashboardReviewPreviewMetaElementNode,
-  previewStatusElement: dashboardReviewPreviewStatusElementNode,
-  previewTestsElement: dashboardReviewPreviewTestsElementNode,
-  previewCodeElement: dashboardReviewPreviewCodeElementNode,
-  pinButtonElement: dashboardReviewPinButtonElementNode,
-  clearPinButtonElement: dashboardReviewClearPinButtonElementNode,
-  workspaceStatusElement: dashboardCodeReviewStatusElementNode,
+  sectionElement: dom.dashboardCodeReviewSectionElement,
+  filterStatusElement: dom.codeFilterStatusElement,
+  sortModeElement: dom.codeSortModeElement,
+  submissionRailElement: dom.dashboardSubmissionRailElement,
+  previewTitleElement: dom.dashboardReviewPreviewTitleElement,
+  previewMetaElement: dom.dashboardReviewPreviewMetaElement,
+  previewStatusElement: dom.dashboardReviewPreviewStatusElement,
+  previewTestsElement: dom.dashboardReviewPreviewTestsElement,
+  previewCodeElement: dom.dashboardReviewPreviewCodeElement,
+  pinButtonElement: dom.dashboardReviewPinButtonElement,
+  clearPinButtonElement: dom.dashboardReviewClearPinButtonElement,
+  workspaceStatusElement: dom.dashboardCodeReviewStatusElement,
 });
 
 void initializeTeacherLessonContext();
+
 activityNavigationController.subscribe(() => {
   renderDashboardOverview();
 });
-codeFilterStatusElementNode.addEventListener("change", () => {
-  renderDashboardOverview();
-});
-codeSortModeElementNode.addEventListener("change", () => {
-  renderDashboardOverview();
-});
+dom.codeFilterStatusElement.addEventListener("change", renderDashboardOverview);
+dom.codeSortModeElement.addEventListener("change", renderDashboardOverview);
 
 registerQuizRevealControls({
   getSocket: () => teacherSocket,
-  activityIdInputElement: quizRevealActivityIdInputElementNode,
-  revealButtonElement: quizRevealButtonElementNode,
-  hideButtonElement: quizHideButtonElementNode,
-  revealStateOutputElement: quizRevealStateOutputElementNode,
+  activityIdInputElement: dom.quizRevealActivityIdInputElement,
+  revealButtonElement: dom.quizRevealButtonElement,
+  hideButtonElement: dom.quizHideButtonElement,
+  revealStateOutputElement: dom.quizRevealStateOutputElement,
 });
 
 registerTpsPhaseControls({
   getSocket: () => teacherSocket,
-  activityIdInputElement: tpsActivityIdInputElementNode,
-  activityTypeSelectElement: tpsActivityTypeSelectElementNode,
-  thinkButtonElement: tpsThinkButtonElementNode,
-  pairButtonElement: tpsPairButtonElementNode,
-  shareButtonElement: tpsShareButtonElementNode,
-  doneButtonElement: tpsDoneButtonElementNode,
-  outputElement: tpsPhaseOutputElementNode,
+  activityIdInputElement: dom.tpsActivityIdInputElement,
+  activityTypeSelectElement: dom.tpsActivityTypeSelectElement,
+  thinkButtonElement: dom.tpsThinkButtonElement,
+  pairButtonElement: dom.tpsPairButtonElement,
+  shareButtonElement: dom.tpsShareButtonElement,
+  doneButtonElement: dom.tpsDoneButtonElement,
+  outputElement: dom.tpsPhaseOutputElement,
 });
 
 registerPeerIdentityControls({
   getSocket: () => teacherSocket,
-  modeSelectElement: peerIdentityModeSelectElementNode,
-  updateButtonElement: peerIdentityUpdateButtonElementNode,
-  outputElement: peerIdentityOutputElementNode,
+  modeSelectElement: dom.peerIdentityModeSelectElement,
+  updateButtonElement: dom.peerIdentityUpdateButtonElement,
+  outputElement: dom.peerIdentityOutputElement,
 });
 
 registerTpsTimerControls({
   getSocket: () => teacherSocket,
-  activityIdInputElement: timerActivityIdInputElementNode,
-  activityTypeSelectElement: timerActivityTypeSelectElementNode,
-  durationInputElement: timerDurationInputElementNode,
-  startButtonElement: timerStartButtonElementNode,
-  stopButtonElement: timerStopButtonElementNode,
-  clearButtonElement: timerClearButtonElementNode,
-  outputElement: timerOutputElementNode,
+  activityIdInputElement: dom.timerActivityIdInputElement,
+  activityTypeSelectElement: dom.timerActivityTypeSelectElement,
+  durationInputElement: dom.timerDurationInputElement,
+  startButtonElement: dom.timerStartButtonElement,
+  stopButtonElement: dom.timerStopButtonElement,
+  clearButtonElement: dom.timerClearButtonElement,
+  outputElement: dom.timerOutputElement,
 });
 
 registerShareControls({
   getSocket: () => teacherSocket,
-  activityIdInputElement: shareActivityIdInputElementNode,
-  submittedIdInputElement: shareSubmittedIdInputElementNode,
-  pinButtonElement: sharePinButtonElementNode,
-  clearButtonElement: shareClearButtonElementNode,
-  outputElement: shareOutputElementNode,
+  activityIdInputElement: dom.shareActivityIdInputElement,
+  submittedIdInputElement: dom.shareSubmitterIdInputElement,
+  pinButtonElement: dom.sharePinButtonElement,
+  clearButtonElement: dom.shareClearButtonElement,
+  outputElement: dom.shareOutputElement,
 });
 
-teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
+dom.teacherLoginForm.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
 
-  const teacherPassword = teacherPasswordInputElement.value.trim();
+  const teacherPassword = dom.teacherPasswordInput.value.trim();
   if (!teacherPassword) {
-    updateStatus("Please enter the teacher password.", "error");
+    updateStatus(messages.status.enterPassword, "error");
     return;
   }
 
@@ -519,15 +210,15 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
     (teacherSocket.readyState === WebSocket.OPEN ||
       teacherSocket.readyState === WebSocket.CONNECTING)
   ) {
-    updateStatus("Already connected to WebSocket server.", "error");
-    appendLogLine("Teacher WebSocket is already connected.");
+    updateStatus(messages.status.alreadyConnected, "error");
+    appendLogLine(messages.logs.alreadyConnected);
     return;
   }
 
-  teacherConnectButtonElement.disabled = true;
-  updateStatus("Connecting to WebSocket server...", "default");
-  updateLiveBadge("Connecting", false);
-  appendLogLine("Opening teacher WebSocket connection...");
+  dom.teacherConnectButton.disabled = true;
+  updateStatus(messages.status.connecting, "default");
+  updateLiveBadge(messages.liveBadge.connecting, false);
+  appendLogLine(messages.logs.openingConnection);
 
   const webSocketProtocol =
     window.location.protocol === "https:" ? "wss" : "ws";
@@ -537,12 +228,9 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   teacherSocket = socket;
 
   socket.addEventListener("open", () => {
-    appendLogLine(
-      "WebSocket connection opened. Sending authentication message...",
-    );
+    appendLogLine(messages.logs.connectionOpened);
 
     const lessonRouteInfo = getLessonRouteInfo();
-
     socket.send(
       JSON.stringify({
         type: "connect",
@@ -556,72 +244,81 @@ teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   });
 
   socket.addEventListener("message", (event: MessageEvent<string>) => {
-    appendLogLine(`Received message: ${event.data}`);
+    appendLogLine(
+      formatMessage(messages.logs.receivedMessage, {
+        message: event.data,
+      }),
+    );
 
-    const parsed = tryParseServerMessage(event.data);
-    if (!parsed) {
-      updateStatus("Received invalid message from server.", "error");
-      updateLiveBadge("Error", false);
-      appendLogLine("Failed to parse server message.");
-      teacherConnectButtonElement.disabled = false;
+    const parsedMessage = tryParseServerMessage(event.data);
+    if (!parsedMessage) {
+      updateStatus(messages.status.invalidServerMessage, "error");
+      updateLiveBadge(messages.liveBadge.error, false);
+      appendLogLine(messages.logs.failedToParse);
+      dom.teacherConnectButton.disabled = false;
       return;
     }
 
-    handleTeacherServerMessage(parsed);
+    handleTeacherServerMessage(parsedMessage);
   });
 
   socket.addEventListener("close", () => {
-    appendLogLine("WebSocket connection closed.");
-    updateLiveBadge("Offline", false);
-    teacherConnectButtonElement.disabled = false;
+    appendLogLine(messages.logs.connectionClosed);
+    updateLiveBadge(messages.liveBadge.offline, false);
+    dom.teacherConnectButton.disabled = false;
     teacherSocket = null;
   });
 
   socket.addEventListener("error", () => {
-    updateStatus("WebSocket connection error occurred.", "error");
-    updateLiveBadge("Error", false);
-    appendLogLine("WebSocket connection error.");
-    teacherConnectButtonElement.disabled = false;
+    updateStatus(messages.status.websocketErrorOccurred, "error");
+    updateLiveBadge(messages.liveBadge.error, false);
+    appendLogLine(messages.logs.websocketError);
+    dom.teacherConnectButton.disabled = false;
   });
 });
 
 function updateStatus(
   message: string,
   variant: "default" | "connected" | "error",
-) {
-  connectionStatusElementNode.textContent = message;
-  connectionStatusElementNode.className =
+): void {
+  dom.connectionStatusElement.textContent = message;
+  dom.connectionStatusElement.className =
     variant === "default" ? "status" : `status ${variant}`;
 }
 
 function updateLiveBadge(label: string, connected: boolean): void {
-  dashboardLiveBadgeElementNode.textContent = label;
-  dashboardLiveBadgeElementNode.className = connected
+  dom.dashboardLiveBadgeElement.textContent = label;
+  dom.dashboardLiveBadgeElement.className = connected
     ? "dashboard-chip dashboard-chip-live"
     : "dashboard-chip dashboard-chip-live-offline";
 }
 
-function handleTeacherServerMessage(message: TeacherServerMessage) {
+function handleTeacherServerMessage(message: TeacherServerMessage): void {
   if (message.type === "connect_ack") {
     updateStatus(
-      `Connected as ${message.payload.role}. Connection ID: ${message.payload.connectionId}`,
+      formatMessage(messages.status.connected, {
+        role: message.payload.role,
+        connectionId: message.payload.connectionId,
+      }),
       "connected",
     );
-    updateLiveBadge("Live", true);
-    teacherConnectButtonElement.disabled = false;
+    updateLiveBadge(messages.liveBadge.live, true);
+    dom.teacherConnectButton.disabled = false;
     return;
   }
 
   if (message.type === "connect_error") {
     updateStatus(message.payload.message, "error");
-    updateLiveBadge("Error", false);
-    teacherConnectButtonElement.disabled = false;
+    updateLiveBadge(messages.liveBadge.error, false);
+    dom.teacherConnectButton.disabled = false;
     return;
   }
 
   if (message.type === "state_sync") {
     appendLogLine(
-      `State sync received. Server time: ${new Date(message.payload.serverTime).toISOString()}`,
+      formatMessage(messages.logs.stateSyncReceived, {
+        serverTime: new Date(message.payload.serverTime).toISOString(),
+      }),
     );
 
     latestActivitySummaries = message.payload.activities;
@@ -633,68 +330,79 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
     activityNavigationController.applyActivityStateSummaries(
       message.payload.activities,
     );
-
     renderQuizAggregatesSummaryList(
-      quizAggregateOutputElementNode,
+      dom.quizAggregateOutputElement,
       message.payload.quizActivities ?? [],
     );
-
     renderPollAggregateSummaryList(
-      pollAggregateOutputElementNode,
+      dom.pollAggregateOutputElement,
       message.payload.pollActivities ?? [],
     );
-
     renderActivityPhaseSummaryList(
-      tpsPhaseOutputElementNode,
+      dom.tpsPhaseOutputElement,
       message.payload.activities,
     );
-
     renderActivityTimerSummaryList(
-      timerOutputElementNode,
+      dom.timerOutputElement,
       message.payload.activities,
     );
-
     renderPeerIdentityModeFromStateSync(
-      peerIdentityOutputElementNode,
+      dom.peerIdentityOutputElement,
       message.payload.peerIdentityMode,
     );
-
-    peerIdentityModeSelectElementNode.value = message.payload.peerIdentityMode;
-    renderActivityTimerSummaryList(
-      timerOutputElementNode,
-      message.payload.activities,
-    );
-
+    dom.peerIdentityModeSelectElement.value = message.payload.peerIdentityMode;
     renderPinnedSubmissionSummaryList(
-      shareOutputElementNode,
+      dom.shareOutputElement,
       message.payload.activities,
     );
-
     renderDashboardOverview();
     return;
   }
 
   if (message.type === "quiz_aggregate") {
-    upsertQuizAggregate(message);
+    latestQuizActivitySummaries = upsertSummaryByActivityId(
+      latestQuizActivitySummaries,
+      {
+        activityId: message.payload.activityId,
+        totalSubmissions: message.payload.totalSubmissions,
+        distribution: message.payload.distribution,
+        updatedAt: message.payload.updatedAt,
+      },
+    );
     renderDashboardOverview();
     return;
   }
 
   if (message.type === "poll_aggregate") {
-    upsertPollAggregate(message);
+    latestPollActivitySummaries = upsertSummaryByActivityId(
+      latestPollActivitySummaries,
+      {
+        activityId: message.payload.activityId,
+        totalSubmissions: message.payload.totalSubmissions,
+        distribution: message.payload.distribution,
+        updatedAt: message.payload.updatedAt,
+      },
+    );
     renderDashboardOverview();
     return;
   }
 
   if (message.type === "code_submission_update") {
-    upsertCodeActivitySummary(message.payload);
+    latestCodeActivitySummaries = upsertSummaryByActivityId(
+      latestCodeActivitySummaries,
+      message.payload,
+    );
     renderDashboardOverview();
     return;
   }
 
   if (message.type === "phase_change") {
-    renderLatestPhaseChange(tpsPhaseOutputElementNode, message);
-    upsertActivityPhase(message.payload.activityId, message.payload.phase);
+    renderLatestPhaseChange(dom.tpsPhaseOutputElement, message);
+    latestActivitySummaries = upsertActivityPhase(
+      latestActivitySummaries,
+      message.payload.activityId,
+      message.payload.phase,
+    );
     activityNavigationController.applyPhaseChange(
       message.payload.activityId,
       message.payload.phase,
@@ -703,8 +411,12 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   }
 
   if (message.type === "timer_state") {
-    renderLatestTimerState(timerOutputElementNode, message);
-    upsertActivityTimer(message.payload.activityId, message.payload.timer);
+    renderLatestTimerState(dom.timerOutputElement, message);
+    latestActivitySummaries = upsertActivityTimer(
+      latestActivitySummaries,
+      message.payload.activityId,
+      message.payload.timer,
+    );
     activityNavigationController.applyTimerState(
       message.payload.activityId,
       message.payload.timer,
@@ -713,14 +425,19 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   }
 
   if (message.type === "pinned_submission_state") {
-    upsertPinnedSubmissionState(message.payload.activityId, message.payload.pinnedSubmission, message.payload.updatedAt);
+    latestActivitySummaries = upsertPinnedSubmissionState(
+      latestActivitySummaries,
+      message.payload.activityId,
+      message.payload.pinnedSubmission,
+      message.payload.updatedAt,
+    );
     renderDashboardOverview();
     return;
   }
 
   if (message.type === "peer_identity_mode_state") {
-    renderPeerIdentityModeState(peerIdentityOutputElementNode, message);
-    peerIdentityModeSelectElementNode.value = message.payload.mode;
+    renderPeerIdentityModeState(dom.peerIdentityOutputElement, message);
+    dom.peerIdentityModeSelectElement.value = message.payload.mode;
     return;
   }
 
@@ -731,16 +448,16 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
   }
 
   if (message.type === "quiz_reveal_state") {
-    renderQuizRevealState(quizRevealStateOutputElementNode, message);
+    renderQuizRevealState(dom.quizRevealStateOutputElement, message);
   }
 }
 
-function renderDashboardOverview() {
+function renderDashboardOverview(): void {
   const selectedActivity = activityNavigationController.getSelectedActivity();
 
   contextualControlsController.applySelectedActivity(selectedActivity);
 
-  renderDashboardMetrics(dashboardMetricsGridElementNode, {
+  renderDashboardMetrics(dom.dashboardMetricsGridElement, {
     selectedActivity,
     activities: latestActivitySummaries,
     quizActivities: latestQuizActivitySummaries,
@@ -750,9 +467,9 @@ function renderDashboardOverview() {
   });
 
   renderSelectedActivityPanels(
-    dashboardActivityChartTitleElementNode,
-    dashboardActivityChartSubtitleElementNode,
-    dashboardActivityChartElementNode,
+    dom.dashboardActivityChartTitleElement,
+    dom.dashboardActivityChartSubtitleElement,
+    dom.dashboardActivityChartElement,
     {
       selectedActivity,
       quizActivities: latestQuizActivitySummaries,
@@ -770,17 +487,21 @@ function renderDashboardOverview() {
 
 async function initializeTeacherLessonContext(): Promise<void> {
   const lessonRouteInfo = getLessonRouteInfo();
-
-  dashboardLessonTitleElementNode.textContent =
-    `Teacher Dashboard — ${lessonRouteInfo.lessonId}`;
-  dashboardLessonMetaElementNode.textContent =
-    `Lesson route: /lessons/${lessonRouteInfo.lessonId}/teacher`;
+  dom.dashboardLessonTitleElement.textContent = formatMessage(
+    messages.manifest.title,
+    { lessonId: lessonRouteInfo.lessonId },
+  );
+  dom.dashboardLessonMetaElement.textContent = formatMessage(
+    messages.manifest.routeMeta,
+    { lessonId: lessonRouteInfo.lessonId },
+  );
 
   const lessonManifest = await loadTeacherLessonManifest();
-
   if (!lessonManifest) {
-    dashboardLessonMetaElementNode.textContent =
-      `Lesson route: /lessons/${lessonRouteInfo.lessonId}/teacher · Manifest could not be loaded.`;
+    dom.dashboardLessonMetaElement.textContent = formatMessage(
+      messages.manifest.routeMetaMissingManifest,
+      { lessonId: lessonRouteInfo.lessonId },
+    );
     replaceGlobalManifestMetadata([]);
     activityNavigationController.setManifestMetadata([]);
     activityNavigationController.bootstrapActivitiesFromManifest();
@@ -788,12 +509,20 @@ async function initializeTeacherLessonContext(): Promise<void> {
     return;
   }
 
-  dashboardLessonTitleElementNode.textContent =
-    `Teacher Dashboard — ${lessonManifest.lessonId}`;
-  dashboardLessonMetaElementNode.textContent =
-    `${lessonManifest.activities.length} activit${
-      lessonManifest.activities.length === 1 ? "y" : "ies"
-    } loaded from the lesson manifest.`;
+  dom.dashboardLessonTitleElement.textContent = formatMessage(
+    messages.manifest.title,
+    { lessonId: lessonManifest.lessonId },
+  );
+  dom.dashboardLessonMetaElement.textContent = formatMessage(
+    messages.manifest.loadedActivities,
+    {
+      count: lessonManifest.activities.length,
+      activityWord:
+        lessonManifest.activities.length === 1
+          ? messages.words.activitySingular
+          : messages.words.activityPlural,
+    },
+  );
 
   const manifestMetadata = lessonManifest.activities.map((activity, index) => ({
     activityId: activity.activityId,
@@ -809,110 +538,13 @@ async function initializeTeacherLessonContext(): Promise<void> {
   renderDashboardOverview();
 }
 
-function upsertQuizAggregate(message: QuizAggregateMessage) {
-  const nextSummary: QuizActivityStateSummary = {
-    activityId: message.payload.activityId,
-    totalSubmissions: message.payload.totalSubmissions,
-    distribution: message.payload.distribution,
-    updatedAt: message.payload.updatedAt,
-  };
-
-  latestQuizActivitySummaries = upsertSummaryByActivityId(
-    latestQuizActivitySummaries,
-    nextSummary,
-  );
-}
-
-function upsertCodeActivitySummary(nextSummary: CodeActivityStateSummary) {
-  latestCodeActivitySummaries = upsertSummaryByActivityId(
-    latestCodeActivitySummaries,
-    nextSummary,
-  );
-}
-
-function upsertActivityPhase(
-  activityId: string,
-  phase: ActivityStateSummary["phase"],
-) {
-  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
-    activitySummary.activityId === activityId
-      ? {
-          ...activitySummary,
-          phase,
-          phaseUpdatedAt: Date.now(),
-        }
-      : activitySummary,
-  );
-}
-
-function upsertActivityTimer(
-  activityId: string,
-  timer: ActivityStateSummary["timer"],
-) {
-  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
-    activitySummary.activityId === activityId
-      ? {
-          ...activitySummary,
-          timer,
-        }
-      : activitySummary,
-  );
-}
-
-function upsertSummaryByActivityId<T extends { activityId: string }>(
-  summaries: T[],
-  nextSummary: T,
-): T[] {
-  const existingIndex = summaries.findIndex(
-    (summary) => summary.activityId === nextSummary.activityId,
-  );
-
-  if (existingIndex < 0) {
-    return [...summaries, nextSummary];
-  }
-
-  const nextSummaries = [...summaries];
-  nextSummaries[existingIndex] = nextSummary;
-  return nextSummaries;
-}
-
-function upsertPollAggregate(message: PollAggregateMessage) {
-  const nextSummary: PollActivityStateSummary = {
-    activityId: message.payload.activityId,
-    totalSubmissions: message.payload.totalSubmissions,
-    distribution: message.payload.distribution,
-    updatedAt: message.payload.updatedAt,
-  };
-
-  latestPollActivitySummaries = upsertSummaryByActivityId(
-    latestPollActivitySummaries,
-    nextSummary,
-  );
-}
-
-function upsertPinnedSubmissionState(
-  activityId: string,
-  pinnedSubmission: ActivityStateSummary["pinnedSubmission"],
-  updatedAt: number,
-): void {
-  latestActivitySummaries = latestActivitySummaries.map((activitySummary) =>
-    activitySummary.activityId === activityId
-      ? {
-          ...activitySummary,
-          pinnedSubmission,
-          pinnedSubmissionUpdatedAt: updatedAt,
-        }
-      : activitySummary,
-  );
-}
-
-function appendLogLine(message: string) {
+function appendLogLine(message: string): void {
   const timestamp = new Date().toLocaleTimeString();
   const nextLine = `[${timestamp}] ${message}`;
-  connectionLogElementNode.textContent =
-    connectionLogElementNode.textContent === "Waiting for WebSocket activity..."
+  dom.connectionLogElement.textContent =
+    dom.connectionLogElement.textContent === messages.logs.initialConnectionLog
       ? nextLine
-      : `${connectionLogElementNode.textContent}\n${nextLine}`;
+      : `${dom.connectionLogElement.textContent}\n${nextLine}`;
 }
 
 function tryParseServerMessage(

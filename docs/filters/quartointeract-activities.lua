@@ -101,6 +101,8 @@ local input_file_path = PANDOC_STATE.input_files[1] or ""
 local lesson_dir = dirname(input_file_path)
 local lesson_config_path = resolve_existing_path(lesson_dir, "lesson.json")
 local lesson_config = load_json_file(lesson_config_path) or { lessonId = "lesson-01" }
+local filter_messages_path = "docs/filters/quartointeract-activities.messages.json"
+local filter_messages = load_json_file(filter_messages_path) or {}
 
 local function register_resolved_activity(activity_definition)
   if seen_activity_ids[activity_definition.activityId] then
@@ -155,26 +157,32 @@ local function render_quiz(activity_definition)
   data-qi-activity-type="quiz"
   data-correct-answer="%s"
 >
-  <p><strong>Question:</strong> %s</p>
+  <p><strong>%s</strong> %s</p>
 
   <div class="qi-choice-list">
 %s
   </div>
 
   <div class="qi-quiz-actions">
-    <button type="button" data-quiz-submit>Submit answer</button>
+    <button type="button" data-quiz-submit>%s</button>
   </div>
 
-  <p data-quiz-status>No quiz answer submitted yet.</p>
+  <p data-quiz-status>%s</p>
   <div data-quiz-results hidden>
-    Quiz results are hidden until the teacher reveals them.
+    %s
   </div>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.correctAnswer),
+    escape_html(filter_messages.quiz.questionLabel or "Question:"),
     escape_html(activity_definition.prompt),
-    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options)
+    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options),
+    escape_html(filter_messages.quiz.submit or "Submit answer"),
+    escape_html(filter_messages.quiz.status or "No quiz answer submitted yet."),
+    escape_html(
+      filter_messages.quiz.resultsHidden or "Quiz results are hidden until the teacher reveals them."
+    )
   )
 end
 
@@ -187,22 +195,25 @@ local function render_poll(activity_definition)
   data-qi-activity-id="%s"
   data-qi-activity-type="poll"
 >
-  <p><strong>Poll:</strong> %s</p>
+  <p><strong>%s</strong> %s</p>
 
   <div class="qi-choice-list">
 %s
   </div>
 
   <div class="qi-poll-actions">
-    <button type="button" data-poll-submit>Submit response</button>
+    <button type="button" data-poll-submit>%s</button>
   </div>
 
-  <p data-poll-status>No poll response submitted yet.</p>
+  <p data-poll-status>%s</p>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
+    escape_html(filter_messages.poll.promptLabel or "Poll:"),
     escape_html(activity_definition.prompt),
-    render_choice_options(activity_definition.activityId, "poll", activity_definition.options)
+    render_choice_options(activity_definition.activityId, "poll", activity_definition.options),
+    escape_html(filter_messages.poll.submit or "Submit response"),
+    escape_html(filter_messages.poll.status or "No poll response submitted yet.")
   )
 end
 
@@ -216,16 +227,18 @@ local function render_teacher_poll_slide(activity_definition)
   data-qi-activity-id="%s"
 >
   <div data-teacher-poll-chart>
-    Waiting for live poll data...
+    %s
   </div>
 </div>]],
     escape_html(activity_definition.title .. " · Poll chart"),
-    escape_html(activity_definition.activityId)
+    escape_html(activity_definition.activityId),
+    escape_html(filter_messages.poll.teacherWaiting or "Waiting for live poll data...")
   )
 end
 
 local function render_code(activity_definition)
   local starter_template = read_file(activity_definition.starterFile)
+    or (filter_messages.code and filter_messages.code.starterLoadFailed)
     or "// Starter file could not be loaded."
 
   return string.format(
@@ -237,34 +250,43 @@ local function render_code(activity_definition)
   data-qi-activity-id="%s"
   data-qi-activity-type="code"
 >
-  <p><strong>Task:</strong> %s</p>
+  <p><strong>%s</strong> %s</p>
 
   <pre data-code-starter-template hidden>%s</pre>
 
   <div data-code-editor-host></div>
 
   <div class="qi-code-editor-actions">
-    <button type="button" data-code-run>Run</button>
-    <button type="button" data-code-submit>Submit</button>
+    <button type="button" data-code-run>%s</button>
+    <button type="button" data-code-submit>%s</button>
   </div>
 
-  <p data-code-status>No code action triggered yet.</p>
-  <pre data-code-output>Execution output will appear here.</pre>
+  <p data-code-status>%s</p>
+  <pre data-code-output>%s</pre>
 
   <div data-peer-solutions hidden>
-    <p><strong>Peer solutions during Pair phase</strong></p>
-    <pre data-peer-solutions-output>No peer submissions are available yet.</pre>
+    <p><strong>%s</strong></p>
+    <pre data-peer-solutions-output>%s</pre>
   </div>
 
   <div data-shared-submission hidden>
-    <p><strong>Shared submission during Share phase</strong></p>
-    <pre data-shared-submission-output>No shared submission is pinned.</pre>
+    <p><strong>%s</strong></p>
+    <pre data-shared-submission-output>%s</pre>
   </div>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
+    escape_html(filter_messages.code.taskLabel or "Task:"),
     escape_html(activity_definition.prompt),
-    escape_html(starter_template)
+    escape_html(starter_template),
+    escape_html(filter_messages.code.run or "Run"),
+    escape_html(filter_messages.code.submit or "Submit"),
+    escape_html(filter_messages.code.status or "No code action triggered yet."),
+    escape_html(filter_messages.code.outputPlaceholder or "Execution output will appear here."),
+    escape_html(filter_messages.code.peerSolutionsTitle or "Peer solutions during Pair phase"),
+    escape_html(filter_messages.code.peerSolutionsEmpty or "No peer submissions are available yet."),
+    escape_html(filter_messages.code.sharedSubmissionTitle or "Shared submission during Share phase"),
+    escape_html(filter_messages.code.sharedSubmissionEmpty or "No shared submission is pinned.")
   )
 end
 
@@ -277,10 +299,11 @@ local function render_teacher_code_slide(activity_definition)
   data-teacher-slide-kind="pinned-code"
   data-qi-activity-id="%s"
 >
-  <pre data-teacher-pinned-code-output>No pinned submission yet.</pre>
+  <pre data-teacher-pinned-code-output>%s</pre>
 </div>]],
     escape_html(activity_definition.title .. " · Share slide"),
-    escape_html(activity_definition.activityId)
+    escape_html(activity_definition.activityId),
+    escape_html(filter_messages.code.teacherPinnedEmpty or "No pinned submission yet.")
   )
 end
 

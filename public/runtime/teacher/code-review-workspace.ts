@@ -4,6 +4,8 @@ import type {
 } from "../../../src/shared/ws/code-editor.js";
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { SelectedActivitySummary } from "./activity-navigation.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/code-review-workspace.json";
 
 export interface CodeReviewWorkspaceDependencies {
   getSocket(): WebSocket | null;
@@ -84,7 +86,7 @@ export function createCodeReviewWorkspaceController(
 
     if (!selectedActivity || selectedActivity.type !== "code") {
       sectionElement.hidden = true;
-      workspaceStatusElement.textContent = "No code activity selected.";
+      workspaceStatusElement.textContent = messages.workspace.noCodeActivitySelected;
       return;
     }
 
@@ -164,7 +166,7 @@ export function createCodeReviewWorkspaceController(
         !currentSelectedSubmission
       ) {
         workspaceStatusElement.textContent =
-          "The teacher WebSocket is not connected or no submission is selected. Cannot pin submission.";
+          messages.socket.pinUnavailable;
         return;
       }
 
@@ -179,14 +181,17 @@ export function createCodeReviewWorkspaceController(
         }),
       );
       workspaceStatusElement.textContent =
-        `Pin request sent for ${formatSubmissionLabel(currentSelectedSubmission.submittedId)}.`;
+        formatMessage(messages.request.pinSent, {
+          submittedId: formatSubmissionLabel(
+            currentSelectedSubmission.submittedId,
+          ),
+        });
     };
 
     clearPinButtonElement.onclick = () => {
       const nextSocket = getSocket();
       if (!nextSocket || nextSocket.readyState !== WebSocket.OPEN) {
-        workspaceStatusElement.textContent =
-          "The teacher WebSocket is not connected. Cannot clear pin.";
+        workspaceStatusElement.textContent = messages.socket.clearUnavailable;
         return;
       }
 
@@ -200,21 +205,25 @@ export function createCodeReviewWorkspaceController(
         }),
       );
       workspaceStatusElement.textContent =
-        `Clear pin request sent for ${selectedActivity.activityId}.`;
+        formatMessage(messages.request.clearSent, {
+          activityId: selectedActivity.activityId,
+        });
     };
 
     if (selectedActivity.phase !== "SHARE") {
       workspaceStatusElement.textContent =
-        "Pinning becomes active during Share phase.";
+        messages.workspace.pinRequiresSharePhase;
     } else if (!selectedSubmission) {
       workspaceStatusElement.textContent =
-        "No submission matches the current filter.";
+        messages.workspace.noSubmissionMatchesFilter;
     } else if (pinnedSubmitterId) {
       workspaceStatusElement.textContent =
-        `Pinned submission: ${formatSubmissionLabel(pinnedSubmitterId)}.`;
+        formatMessage(messages.workspace.pinnedSubmission, {
+          submittedId: formatSubmissionLabel(pinnedSubmitterId),
+        });
     } else {
       workspaceStatusElement.textContent =
-        "Select a submission and pin it for the Share phase.";
+        messages.workspace.selectSubmissionToPin;
     }
   }
 
@@ -227,7 +236,7 @@ export function createCodeReviewWorkspaceController(
   ): void {
     if (submissions.length === 0) {
       submissionRailElement.innerHTML =
-        `<div class="dashboard-empty-state">No code submissions match the current filters.</div>`;
+        `<div class="dashboard-empty-state">${messages.rail.noSubmissions}</div>`;
       return;
     }
 
@@ -240,7 +249,7 @@ export function createCodeReviewWorkspaceController(
             : "dashboard-submission-tab";
         const pinnedBadge =
           submission.submittedId === pinnedSubmitterId
-            ? `<span class="dashboard-submission-tab-pill">Pinned</span>`
+            ? `<span class="dashboard-submission-tab-pill">${messages.rail.pinned}</span>`
             : "";
 
         return (
@@ -256,7 +265,13 @@ export function createCodeReviewWorkspaceController(
           `<span class="dashboard-submission-tab-meta">${new Date(
             submission.submittedAt,
           ).toLocaleTimeString()}</span>` +
-          `<span class="dashboard-submission-tab-meta">${submission.passedCount} passed · ${submission.failedCount} failed</span>` +
+          `<span class="dashboard-submission-tab-meta">${formatMessage(
+            messages.rail.tests,
+            {
+              passedCount: submission.passedCount,
+              failedCount: submission.failedCount,
+            },
+          )}</span>` +
           `</button>`
         );
       })
@@ -297,8 +312,12 @@ export function createCodeReviewWorkspaceController(
         clearPinButtonElement.disabled = !pinnedSubmitterId || !socketConnected;
 
         workspaceStatusElement.textContent = nextSelectedSubmission
-          ? `Selected submission: ${formatSubmissionLabel(nextSelectedSubmission.submittedId)}.`
-          : "No submission is currently available for preview.";
+          ? formatMessage(messages.workspace.selectedSubmission, {
+              submittedId: formatSubmissionLabel(
+                nextSelectedSubmission.submittedId,
+              ),
+            })
+          : messages.workspace.noSubmissionForPreview;
       });
     }
   }
@@ -309,12 +328,12 @@ export function createCodeReviewWorkspaceController(
     pinnedSubmitterId: string | null,
   ): void {
     if (!submission) {
-      previewTitleElement.textContent = "No submission selected";
+      previewTitleElement.textContent = messages.preview.noneTitle;
       previewMetaElement.textContent = selectedActivity.activityId;
-      previewStatusElement.textContent = "No submission available";
+      previewStatusElement.textContent = messages.preview.noneStatus;
       previewStatusElement.className = "dashboard-review-preview-status";
-      previewTestsElement.textContent = "No test summary available";
-      previewCodeElement.textContent = "No code preview available";
+      previewTestsElement.textContent = messages.preview.noneTests;
+      previewCodeElement.textContent = messages.preview.noneCode;
       return;
     }
 
@@ -323,16 +342,23 @@ export function createCodeReviewWorkspaceController(
       submission.submittedId,
     );
     previewMetaElement.textContent =
-      `${new Date(submission.submittedAt).toLocaleTimeString()} · ` +
-      `${selectedActivity.activityId} · ` +
-      `${submission.submittedId}${
-        pinnedSubmitterId === submission.submittedId ? " · pinned" : ""
-      }`;
+      formatMessage(messages.preview.meta, {
+        submittedAt: new Date(submission.submittedAt).toLocaleTimeString(),
+        activityId: selectedActivity.activityId,
+        submittedId: submission.submittedId,
+        pinnedSuffix:
+          pinnedSubmitterId === submission.submittedId
+            ? messages.preview.pinnedSuffix
+            : "",
+      });
     previewStatusElement.textContent = status.label;
     previewStatusElement.className =
       `dashboard-review-preview-status ${status.previewVariant}`;
     previewTestsElement.textContent =
-      `${submission.passedCount} passed · ${submission.failedCount} failed`;
+      formatMessage(messages.preview.tests, {
+        passedCount: submission.passedCount,
+        failedCount: submission.failedCount,
+      });
     previewCodeElement.textContent = submission.codePreview;
   }
 
@@ -386,7 +412,7 @@ function getSubmissionStatusPresentation(submission: CodeSubmissionPreview): {
 } {
   if (submission.timeout) {
     return {
-      label: "Timed out",
+      label: messages.statusLabel.timeout,
       tabVariant: "dashboard-submission-tab-status-timeout",
       previewVariant: "dashboard-review-preview-status-timeout",
     };
@@ -394,7 +420,7 @@ function getSubmissionStatusPresentation(submission: CodeSubmissionPreview): {
 
   if (submission.runtimeError) {
     return {
-      label: "Runtime error",
+      label: messages.statusLabel.runtimeError,
       tabVariant: "dashboard-submission-tab-status-error",
       previewVariant: "dashboard-review-preview-status-error",
     };
@@ -402,7 +428,7 @@ function getSubmissionStatusPresentation(submission: CodeSubmissionPreview): {
 
   if (!submission.compiled) {
     return {
-      label: "Compilation error",
+      label: messages.statusLabel.compilationError,
       tabVariant: "dashboard-submission-tab-status-error",
       previewVariant: "dashboard-review-preview-status-error",
     };
@@ -410,14 +436,14 @@ function getSubmissionStatusPresentation(submission: CodeSubmissionPreview): {
 
   if (submission.passed) {
     return {
-      label: "Passed all tests",
+      label: messages.statusLabel.passed,
       tabVariant: "dashboard-submission-tab-status-pass",
       previewVariant: "dashboard-review-preview-status-pass",
     };
   }
 
   return {
-    label: "Failed tests",
+    label: messages.statusLabel.failed,
     tabVariant: "dashboard-submission-tab-status-fail",
     previewVariant: "dashboard-review-preview-status-fail",
   };

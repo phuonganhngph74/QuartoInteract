@@ -1,4 +1,6 @@
 import type { PeerSolutionsMessage } from "../../../src/shared/ws/peer.js";
+import messages from "../messages/code-editor-collaboration.json";
+import { escapeHtml } from "../utils/escape-html.js";
 
 export function renderPeerSolutions(message: PeerSolutionsMessage) {
   const peerPanelElement = document.querySelector<HTMLElement>(
@@ -16,7 +18,7 @@ export function renderPeerSolutions(message: PeerSolutionsMessage) {
 
   if (message.payload.solutions.length === 0) {
     peerOutputElement.innerHTML =
-      '<div class="qi-code-collaboration-empty">No peer solutions available yet.</div>';
+      `<div class="qi-code-collaboration-empty">${messages.peerSolutions.empty}</div>`;
     return;
   }
 
@@ -24,7 +26,7 @@ export function renderPeerSolutions(message: PeerSolutionsMessage) {
     return (
       `<article class="qi-code-collaboration-card">` +
       `<div class="qi-code-collaboration-card-header">` +
-      `<span class="qi-code-collaboration-badge">Peer</span>` +
+      `<span class="qi-code-collaboration-badge">${messages.peerSolutions.badge}</span>` +
       `<strong>${escapeHtml(solution.label)}</strong>` +
       `<span>${new Date(solution.submittedAt).toLocaleTimeString()}</span>` +
       `</div>` +
@@ -48,12 +50,5 @@ export function hidePeerSolutions(activityId: string) {
   }
 
   peerPanelElement.hidden = true;
-  peerOutputElement.textContent = "No peer submissions are available yet.";
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  peerOutputElement.textContent = messages.peerSolutions.hidden;
 }

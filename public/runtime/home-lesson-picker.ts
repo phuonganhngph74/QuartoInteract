@@ -1,4 +1,7 @@
 import type { LessonMetadata } from "../../src/shared/lessons/lesson-metadata.js";
+import { formatMessage } from "./i18n/format-message.js";
+import messages from "./messages/home-lesson-picker.json";
+import { escapeHtml } from "./utils/escape-html.js";
 
 const lessonPickerStatusElement =
   document.querySelector<HTMLElement>("#lesson-picker-status");
@@ -6,7 +9,7 @@ const lessonPickerGridElement =
   document.querySelector<HTMLElement>("#lesson-picker-grid");
 
 if (!lessonPickerStatusElement || !lessonPickerGridElement) {
-  throw new Error("Lesson picker DOM elements are missing.");
+  throw new Error(messages.errors.missingDom);
 }
 
 const lessonPickerStatusElementNode = lessonPickerStatusElement;
@@ -20,7 +23,7 @@ async function initializeLessonPicker(): Promise<void> {
 
     if (!response.ok) {
       lessonPickerStatusElementNode.textContent =
-        "Could not load the lesson catalog.";
+        messages.errors.catalogLoadFailed;
       return;
     }
 
@@ -29,22 +32,26 @@ async function initializeLessonPicker(): Promise<void> {
     renderLessonCatalog(lessons);
   } catch {
     lessonPickerStatusElementNode.textContent =
-      "Could not load the lesson catalog.";
+      messages.errors.catalogLoadFailed;
   }
 }
 
 function renderLessonCatalog(lessons: LessonMetadata[]): void {
   if (lessons.length === 0) {
-    lessonPickerStatusElementNode.textContent = "";
+    lessonPickerStatusElementNode.textContent = messages.empty.status;
     lessonPickerGridElementNode.hidden = false;
     lessonPickerGridElementNode.innerHTML =
-      '<div class="lesson-picker-empty">No lesson packages were found in src/lessons.</div>';
+      `<div class="lesson-picker-empty">${messages.empty.state}</div>`;
     return;
   }
 
-  lessonPickerStatusElementNode.textContent = `${lessons.length} lesson package${
-    lessons.length === 1 ? "" : "s"
-  } available.`;
+  lessonPickerStatusElementNode.textContent = formatMessage(
+    messages.catalog.availableCount,
+    {
+      count: lessons.length,
+      suffix: lessons.length === 1 ? "" : "s",
+    },
+  );
 
   lessonPickerGridElementNode.hidden = false;
   lessonPickerGridElementNode.innerHTML = lessons
@@ -69,20 +76,16 @@ function renderLessonCard(lesson: LessonMetadata): string {
     `<h2 class="lesson-card-title">${escapeHtml(lesson.title)}</h2>` +
     courseLabel +
     descriptionLabel +
-    `<div class="lesson-card-meta">Teacher label: ${lessonLabel}</div>` +
+    `<div class="lesson-card-meta">${formatMessage(
+      messages.catalog.teacherLabel,
+      { label: lessonLabel },
+    )}</div>` +
     `</div>` +
     `<div class="lesson-card-actions">` +
-    `<a class="lesson-link lesson-link-primary" href="/lessons/${encodedLessonId}/lecture">Open student lecture</a>` +
-    `<a class="lesson-link" href="/lessons/${encodedLessonId}/lecture-slide">Open teacher slide</a>` +
-    `<a class="lesson-link" href="/lessons/${encodedLessonId}/teacher">Open teacher dashboard</a>` +
+    `<a class="lesson-link lesson-link-primary" href="/lessons/${encodedLessonId}/lecture">${messages.actions.openStudentLecture}</a>` +
+    `<a class="lesson-link" href="/lessons/${encodedLessonId}/lecture-slide">${messages.actions.openTeacherSlide}</a>` +
+    `<a class="lesson-link" href="/lessons/${encodedLessonId}/teacher">${messages.actions.openTeacherDashboard}</a>` +
     `</div>` +
     `</article>`
   );
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }

@@ -1,5 +1,7 @@
 import type { PinnedSubmissionStateMessage } from "../../../src/shared/ws/share.js";
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-controls.json";
 
 export interface ShareControlsDependencies {
   getSocket(): WebSocket | null;
@@ -27,12 +29,12 @@ export function registerShareControls(dependencies: ShareControlsDependencies) {
 
     if (!activityId || !submittedId) {
       outputElement.textContent =
-        "Please enter both Activity ID and Submitted ID.";
+        messages.share.missingActivityAndSubmission;
       return;
     }
 
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      outputElement.textContent = "WebSocket connection is not established.";
+      outputElement.textContent = messages.share.socketNotConnected;
       return;
     }
 
@@ -47,7 +49,10 @@ export function registerShareControls(dependencies: ShareControlsDependencies) {
       }),
     );
 
-    outputElement.textContent = `Pin requiest sent.\nActivity: ${activityId}\nSubmitted ID: ${submittedId}`;
+    outputElement.textContent = formatMessage(
+      messages.share.pinRequestSent,
+      { activityId, submittedId },
+    );
   });
 
   clearButtonElement.addEventListener("click", () => {
@@ -55,12 +60,12 @@ export function registerShareControls(dependencies: ShareControlsDependencies) {
     const activityId = activityIdInputElement.value.trim();
 
     if (!activityId) {
-      outputElement.textContent = "Please enter the Activity ID.";
+      outputElement.textContent = messages.share.missingActivity;
       return;
     }
 
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      outputElement.textContent = "WebSocket connection is not established.";
+      outputElement.textContent = messages.share.socketNotConnected;
       return;
     }
 
@@ -74,7 +79,10 @@ export function registerShareControls(dependencies: ShareControlsDependencies) {
       }),
     );
 
-    outputElement.textContent = `Clear pin request sent for Activity: ${activityId}`;
+    outputElement.textContent = formatMessage(
+      messages.share.clearRequestSent,
+      { activityId },
+    );
   });
 }
 
@@ -84,15 +92,22 @@ export function renderPinnedSubmissionState(
 ) {
   const pinnedSubmission = message.payload.pinnedSubmission;
   if (!pinnedSubmission) {
-    targetElement.textContent = `Activity ${message.payload.activityId} has no pinned submission.`;
+    targetElement.textContent = formatMessage(
+      messages.share.noPinnedSubmissionForActivity,
+      { activityId: message.payload.activityId },
+    );
     return;
   }
 
-  targetElement.textContent =
-    `Activity: ${message.payload.activityId}\n` +
-    `Pinned Submission ID: ${pinnedSubmission.submittedId}\n` +
-    `Submiited at: ${new Date(pinnedSubmission.submittedAt).toLocaleString()}` +
-    `${pinnedSubmission.codePreview}`;
+  targetElement.textContent = formatMessage(
+    messages.share.pinnedSubmissionDetail,
+    {
+      activityId: message.payload.activityId,
+      submittedId: pinnedSubmission.submittedId,
+      submittedAt: new Date(pinnedSubmission.submittedAt).toLocaleString(),
+      codePreview: pinnedSubmission.codePreview,
+    },
+  );
 }
 
 export function renderPinnedSubmissionSummaryList(
@@ -103,22 +118,24 @@ export function renderPinnedSubmissionSummaryList(
     (activitySummary) => activitySummary.type === "code",
   );
   if (codeActivities.length === 0) {
-    targetElement.textContent = "No pinned submission state received yet";
+    targetElement.textContent = messages.share.noPinnedSubmissionState;
     return;
   }
 
   const blocks = codeActivities.map((activitySummary) => {
     if (!activitySummary.pinnedSubmission) {
-      return `${activitySummary.activityId}: No pinned submission`;
+      return formatMessage(messages.share.noPinnedSubmissionSummary, {
+        activityId: activitySummary.activityId,
+      });
     }
-    return (
-      `Activity: ${activitySummary.activityId}\n` +
-      `Pinned submitter: ${activitySummary.pinnedSubmission.submittedId}\n` +
-      `Submitted at: ${new Date(
+    return formatMessage(messages.share.pinnedSubmissionSummary, {
+      activityId: activitySummary.activityId,
+      submittedId: activitySummary.pinnedSubmission.submittedId,
+      submittedAt: new Date(
         activitySummary.pinnedSubmission.submittedAt,
-      ).toLocaleTimeString()}\n\n` +
-      `${activitySummary.pinnedSubmission.codePreview}`
-    );
+      ).toLocaleTimeString(),
+      codePreview: activitySummary.pinnedSubmission.codePreview,
+    });
   });
   targetElement.textContent = blocks.join("\n\n---\n\n");
 }

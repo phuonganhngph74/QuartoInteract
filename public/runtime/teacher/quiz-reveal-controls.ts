@@ -1,4 +1,6 @@
 import { QuizRevealStateMessage } from "../../../src/shared/ws/quiz.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-controls.json";
 
 export interface QuizRevealControlsDependencies {
   getSocket(): WebSocket | null;
@@ -42,10 +44,13 @@ export function renderQuizRevealState(
   targetElement: HTMLElement,
   message: QuizRevealStateMessage,
 ) {
-  targetElement.textContent =
-    `Activity: ${message.payload.activityId}\n` +
-    `Revealed: ${message.payload.revealed ? "yes" : "no"}\n` +
-    `Updated at: ${new Date(message.payload.updatedAt).toLocaleTimeString()}`;
+  targetElement.textContent = formatMessage(messages.reveal.state, {
+    activityId: message.payload.activityId,
+    revealed: message.payload.revealed
+      ? messages.reveal.revealedYes
+      : messages.reveal.revealedNo,
+    updatedAt: new Date(message.payload.updatedAt).toLocaleTimeString(),
+  });
 }
 
 function sendRevealUpdate(
@@ -57,12 +62,12 @@ function sendRevealUpdate(
   const socket = getSocket();
 
   if (!activityId) {
-    targetElement.textContent = "Please enter an activity ID.";
+    targetElement.textContent = messages.reveal.missingActivityId;
     return;
   }
 
   if (!socket || socket.readyState !== WebSocket.OPEN) {
-    targetElement.textContent = "Teacher WS connection is not open.";
+    targetElement.textContent = messages.reveal.socketNotConnected;
     return;
   }
 
@@ -76,8 +81,10 @@ function sendRevealUpdate(
     }),
   );
 
-  targetElement.textContent =
-    `Sending reveal update...\n` +
-    `Activity: ${activityId}\n` +
-    `Revealed: ${revealed ? "yes" : "no"}`;
+  targetElement.textContent = formatMessage(messages.reveal.sendingUpdate, {
+    activityId,
+    revealed: revealed
+      ? messages.reveal.revealedYes
+      : messages.reveal.revealedNo,
+  });
 }

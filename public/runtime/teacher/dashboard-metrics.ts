@@ -6,6 +6,8 @@ import type {
 } from "../../../src/shared/ws/connect.js";
 import type { SessionPresenceStatePayload } from "../../../src/shared/ws/presence.js";
 import type { SelectedActivitySummary } from "./activity-navigation.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/dashboard-metrics.json";
 
 export interface DashboardMetricsRenderData {
   selectedActivity: SelectedActivitySummary | null;
@@ -21,7 +23,8 @@ export function renderDashboardMetrics(
   data: DashboardMetricsRenderData,
 ) {
   if (!data.selectedActivity) {
-    targetElement.innerHTML = `<div class="dashboard-empty-state">Select an activity to inspect live metrics.</div>`;
+    targetElement.innerHTML =
+      `<div class="dashboard-empty-state">${messages.emptyState}</div>`;
     return;
   }
 
@@ -40,24 +43,24 @@ export function renderDashboardMetrics(
 
     targetElement.innerHTML = [
       createMetricCardHtml(
-        "Connected",
+        messages.common.connected,
         String(connectedCount),
-        "students live",
+        messages.common.studentsLive,
       ),
       createMetricCardHtml(
-        "Submitted",
+        messages.common.submitted,
         String(submittedCount),
-        "code submissions",
+        messages.code.submittedMeta,
       ),
       createMetricCardHtml(
-        "Pass all tests",
+        messages.code.passAllTests,
         String(passingCount),
-        "latest passing solutions",
+        messages.code.passingMeta,
       ),
       createMetricCardHtml(
-        "Fail",
+        messages.code.fail,
         String(failingCount),
-        "compile or test failures",
+        messages.code.failingMeta,
       ),
     ].join("");
 
@@ -76,24 +79,26 @@ export function renderDashboardMetrics(
 
     targetElement.innerHTML = [
       createMetricCardHtml(
-        "Connected",
+        messages.common.connected,
         String(connectedCount),
-        "students live",
+        messages.common.studentsLive,
       ),
       createMetricCardHtml(
-        "Submitted",
+        messages.common.submitted,
         String(submittedCount),
-        "quiz submissions",
+        messages.quiz.submittedMeta,
       ),
       createMetricCardHtml(
-        "Top answer",
-        topAnswer ?? "—",
-        topAnswerCount > 0 ? `${topAnswerCount} students` : "no answers yet",
+        messages.common.topAnswer,
+        topAnswer ?? messages.common.dash,
+        topAnswerCount > 0
+          ? formatMessage(messages.common.studentsCount, { count: topAnswerCount })
+          : messages.common.noAnswersYet,
       ),
       createMetricCardHtml(
-        "Answer choices",
+        messages.common.answerChoices,
         String(Object.keys(quizSummary?.distribution ?? {}).length),
-        "options with responses",
+        messages.quiz.answerChoicesMeta,
       ),
     ].join("");
 
@@ -110,17 +115,27 @@ export function renderDashboardMetrics(
   );
 
   targetElement.innerHTML = [
-    createMetricCardHtml("Connected", String(connectedCount), "students live"),
-    createMetricCardHtml("Submitted", String(submittedCount), "poll responses"),
     createMetricCardHtml(
-      "Top answer",
-      topAnswer ?? "—",
-      topAnswerCount > 0 ? `${topAnswerCount} students` : "no answers yet",
+      messages.common.connected,
+      String(connectedCount),
+      messages.common.studentsLive,
     ),
     createMetricCardHtml(
-      "Answer choices",
+      messages.common.submitted,
+      String(submittedCount),
+      messages.poll.submittedMeta,
+    ),
+    createMetricCardHtml(
+      messages.common.topAnswer,
+      topAnswer ?? messages.common.dash,
+      topAnswerCount > 0
+        ? formatMessage(messages.common.studentsCount, { count: topAnswerCount })
+        : messages.common.noAnswersYet,
+    ),
+    createMetricCardHtml(
+      messages.common.answerChoices,
       String(Object.keys(pollSummary?.distribution ?? {}).length),
-      "response groups",
+      messages.poll.answerChoicesMeta,
     ),
   ].join("");
 }

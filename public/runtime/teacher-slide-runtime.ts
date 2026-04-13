@@ -1,5 +1,8 @@
 import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import type { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js";
+import { formatMessage } from "./i18n/format-message.js";
+import messages from "./messages/teacher-slide-runtime.json";
+import { escapeHtml } from "./utils/escape-html.js";
 
 export function initializeTeacherSlideRuntime(): void {
   document.documentElement.dataset.qiTeacherSlideMode = "true";
@@ -18,7 +21,7 @@ export function renderTeacherSlidePollAggregate(
 
   const chartHtml =
     distributionEntries.length === 0
-      ? "<div>No poll responses yet.</div>"
+      ? `<div>${messages.poll.empty}</div>`
       : distributionEntries
           .map(([answer, count]) => {
             const percentage =
@@ -32,7 +35,10 @@ export function renderTeacherSlidePollAggregate(
               '<div class="qi-teacher-poll-bar-track">' +
               `<div class="qi-teacher-poll-bar-fill" style="width:${percentage}%;"></div>` +
               "</div>" +
-              `<div class="qi-teacher-poll-bar-meta">${count} · ${percentage}%</div>` +
+              `<div class="qi-teacher-poll-bar-meta">${formatMessage(
+                messages.poll.meta,
+                { count, percentage },
+              )}</div>` +
               "</div>"
             );
           })
@@ -52,7 +58,7 @@ export function renderTeacherPinnedSubmission(
 
   const previewText =
     message.payload.pinnedSubmission?.codePreview ??
-    "No pinned submission yet.";
+    messages.pinnedSubmission.empty;
 
   matchingOutputNodes.forEach((outputNode) => {
     if (!message.payload.pinnedSubmission) {
@@ -63,8 +69,8 @@ export function renderTeacherPinnedSubmission(
     outputNode.innerHTML =
       `<article class="qi-code-collaboration-card qi-code-collaboration-card-share">` +
       `<div class="qi-code-collaboration-card-header">` +
-      `<span class="qi-code-collaboration-badge">Pinned</span>` +
-      `<strong>Shared submission</strong>` +
+      `<span class="qi-code-collaboration-badge">${messages.pinnedSubmission.badge}</span>` +
+      `<strong>${messages.pinnedSubmission.title}</strong>` +
       `<span>${new Date(
         message.payload.pinnedSubmission.submittedAt,
       ).toLocaleTimeString()}</span>` +
@@ -72,11 +78,4 @@ export function renderTeacherPinnedSubmission(
       `<code>${escapeHtml(message.payload.pinnedSubmission.codePreview)}</code>` +
       `</article>`;
   });
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }

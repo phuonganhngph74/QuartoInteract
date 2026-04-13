@@ -1,5 +1,7 @@
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { TimerStateMessage } from "../../../src/shared/ws/timer.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-controls.json";
 
 export interface TpsTimerControlsDependencies {
   getSocket(): WebSocket | null;
@@ -87,21 +89,25 @@ export function renderActivityTimerSummaryList(
   summaries: ActivityStateSummary[],
 ): void {
   if (summaries.length === 0) {
-    targetElement.textContent = "No activity timers received yet.";
+    targetElement.textContent = messages.timer.noUpdates;
     return;
   }
 
   const blocks = summaries.map((summary) => {
     const timer = summary.timer;
 
-    return (
-      `Activity: ${summary.activityId}\n` +
-      `Type: ${summary.type}\n` +
-      `Running: ${timer.running ? "Yes" : "No"}\n` +
-      `Duration: ${formatDuration(timer.durationMs)}\n` +
-      `Remaining: ${formatDuration(timer.remainingMs)}\n` +
-      `Updated at: ${timer.updatedAt ? new Date(timer.updatedAt).toLocaleTimeString() : "Not set"}\n`
-    );
+    return formatMessage(messages.timer.summary, {
+      activityId: summary.activityId,
+      activityType: summary.type,
+      running: timer.running
+        ? messages.timer.runningYes
+        : messages.timer.runningNo,
+      duration: formatDuration(timer.durationMs),
+      remaining: formatDuration(timer.remainingMs),
+      updatedAt: timer.updatedAt
+        ? new Date(timer.updatedAt).toLocaleTimeString()
+        : messages.timer.notSet,
+    });
   });
   targetElement.textContent = blocks.join("\n\n---\n\n");
 }
@@ -117,17 +123,17 @@ function sendTimerUpdate(
   const socket = getSocket();
 
   if (!activityId) {
-    targetElement.textContent = "Please enter an activity ID.";
+    targetElement.textContent = messages.timer.missingActivityId;
     return;
   }
 
   if (activityType !== "quiz" && activityType !== "poll" && activityType !== "code") {
-    targetElement.textContent = "Please select a valid activity type.";
+    targetElement.textContent = messages.timer.invalidActivityType;
     return;
   }
 
   if (!socket || socket.readyState !== WebSocket.OPEN) {
-    targetElement.textContent = "WebSocket connection is not open.";
+    targetElement.textContent = messages.timer.socketNotConnected;
     return;
   }
 
@@ -153,17 +159,22 @@ function sendTimerUpdate(
     }),
   );
 
-  targetElement.textContent =
-    `Sending timer update...\n` +
-    `Activity: ${activityId}\n` +
-    `Type: ${activityType}\n` +
-    `Action: ${action}` +
-    (payload.durationMs ? `\nDuration: ${formatDuration(payload.durationMs)}` : "");
+  const durationSuffix = payload.durationMs
+    ? formatMessage(messages.timer.durationSuffix, {
+        duration: formatDuration(payload.durationMs),
+      })
+    : "";
+  targetElement.textContent = formatMessage(messages.timer.sendingUpdate, {
+    activityId,
+    activityType,
+    action,
+    durationSuffix,
+  });
 }
 
 function formatDuration(durationMs: number | null): string {
   if (durationMs === null) {
-    return "Not set";
+    return messages.timer.notSet;
   }
 
   const totalSeconds = Math.ceil(durationMs / 1000);

@@ -4,6 +4,8 @@ import type {
   QuizActivityStateSummary,
 } from "../../../src/shared/ws/connect.js";
 import type { SelectedActivitySummary } from "./activity-navigation.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-panels.json";
 
 export interface ActivityPanelsRenderData {
   selectedActivity: SelectedActivitySummary | null;
@@ -19,11 +21,10 @@ export function renderSelectedActivityPanels(
   data: ActivityPanelsRenderData,
 ) {
   if (!data.selectedActivity) {
-    chartTitleElement.textContent = "Selected activity overview";
-    chartSubtitleElement.textContent =
-      "Choose an activity from the dashboard navigation.";
+    chartTitleElement.textContent = messages.activityPanels.emptyTitle;
+    chartSubtitleElement.textContent = messages.activityPanels.emptySubtitle;
     chartBodyElement.innerHTML =
-      `<div class="dashboard-empty-state">No live activity selected.</div>`;
+      `<div class="dashboard-empty-state">${messages.activityPanels.emptyState}</div>`;
     return;
   }
 
@@ -33,9 +34,8 @@ export function renderSelectedActivityPanels(
         (summary) => summary.activityId === data.selectedActivity?.activityId,
       ) ?? null;
 
-    chartTitleElement.textContent = "Quiz answer distribution";
-    chartSubtitleElement.textContent =
-      "Live answer counts for the selected quiz activity.";
+    chartTitleElement.textContent = messages.activityPanels.quizTitle;
+    chartSubtitleElement.textContent = messages.activityPanels.quizSubtitle;
     chartBodyElement.innerHTML = renderDistributionChart(
       quizSummary?.distribution ?? {},
       quizSummary?.totalSubmissions ?? 0,
@@ -49,9 +49,8 @@ export function renderSelectedActivityPanels(
         (summary) => summary.activityId === data.selectedActivity?.activityId,
       ) ?? null;
 
-    chartTitleElement.textContent = "Poll distribution";
-    chartSubtitleElement.textContent =
-      "Live response groups for the selected poll activity.";
+    chartTitleElement.textContent = messages.activityPanels.pollTitle;
+    chartSubtitleElement.textContent = messages.activityPanels.pollSubtitle;
     chartBodyElement.innerHTML = renderDistributionChart(
       pollSummary?.distribution ?? {},
       pollSummary?.totalSubmissions ?? 0,
@@ -59,12 +58,11 @@ export function renderSelectedActivityPanels(
     return;
   }
 
-  chartTitleElement.textContent = "Selected activity overview";
-  chartSubtitleElement.textContent =
-    "Code activities are reviewed in the workspace above.";
+  chartTitleElement.textContent = messages.activityPanels.codeTitle;
+  chartSubtitleElement.textContent = messages.activityPanels.codeSubtitle;
   chartBodyElement.innerHTML =
     `<div class="dashboard-empty-state">` +
-    `Code activity distribution is hidden while the review workspace is active.` +
+    `${messages.activityPanels.codeEmptyState}` +
     `</div>`;
 }
 
@@ -77,7 +75,7 @@ function renderDistributionChart(
   );
 
   if (distributionEntries.length === 0) {
-    return `<div class="dashboard-empty-state">No submissions for this activity yet.</div>`;
+    return `<div class="dashboard-empty-state">${messages.activityPanels.noSubmissions}</div>`;
   }
 
   return (
@@ -95,7 +93,10 @@ function renderDistributionChart(
           `<div class="dashboard-distribution-bar-track">` +
           `<div class="dashboard-distribution-bar-fill" style="width:${percentage}%"></div>` +
           `</div>` +
-          `<div class="dashboard-distribution-value">${count} · ${percentage}%</div>` +
+          `<div class="dashboard-distribution-value">${formatMessage(
+            messages.activityPanels.distributionValue,
+            { count, percentage },
+          )}</div>` +
           `</div>`
         );
       })

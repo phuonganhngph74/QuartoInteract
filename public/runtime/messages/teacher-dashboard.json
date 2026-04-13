@@ -1,0 +1,37 @@
+{
+  "status": {
+    "enterPassword": "Please enter the teacher password.",
+    "alreadyConnected": "Already connected to WebSocket server.",
+    "connecting": "Connecting to WebSocket server...",
+    "invalidServerMessage": "Received invalid message from server.",
+    "websocketErrorOccurred": "WebSocket connection error occurred.",
+    "connected": "Connected as {role}. Connection ID: {connectionId}"
+  },
+  "logs": {
+    "initialConnectionLog": "Waiting for WebSocket activity...",
+    "alreadyConnected": "Teacher WebSocket is already connected.",
+    "openingConnection": "Opening teacher WebSocket connection...",
+    "connectionOpened": "WebSocket connection opened. Sending authentication message...",
+    "receivedMessage": "Received message: {message}",
+    "failedToParse": "Failed to parse server message.",
+    "connectionClosed": "WebSocket connection closed.",
+    "websocketError": "WebSocket connection error.",
+    "stateSyncReceived": "State sync received. Server time: {serverTime}"
+  },
+  "liveBadge": {
+    "connecting": "Connecting",
+    "error": "Error",
+    "offline": "Offline",
+    "live": "Live"
+  },
+  "manifest": {
+    "title": "Teacher Dashboard — {lessonId}",
+    "routeMeta": "Lesson route: /lessons/{lessonId}/teacher",
+    "routeMetaMissingManifest": "Lesson route: /lessons/{lessonId}/teacher · Manifest could not be loaded.",
+    "loadedActivities": "{count} {activityWord} loaded from the lesson manifest."
+  },
+  "words": {
+    "activitySingular": "activity",
+    "activityPlural": "activities"
+  }
+}
