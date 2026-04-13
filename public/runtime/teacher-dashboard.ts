@@ -20,11 +20,6 @@ import type { PinnedSubmissionStateMessage } from "../../src/shared/ws/share.js"
 import type { TimerStateMessage } from "../../src/shared/ws/timer.js";
 import type { PhaseChangeMessage } from "../../src/shared/ws/tps.js";
 import {
-  attachCodeSubmissionFilterControls,
-  renderCodeSubmissionSummaryList,
-  renderLatestCodeSubmissionUpdate,
-} from "./teacher/code-submission-view.js";
-import {
   renderLatestPollAggregate,
   renderPollAggregateSummaryList,
 } from "./teacher/poll-aggregate-view.js";
@@ -130,12 +125,14 @@ const dashboardActivityChartSubtitleElement =
 const dashboardActivityChartElement = document.querySelector<HTMLElement>(
   "#dashboard-activity-chart",
 );
-const dashboardRecentSubmissionsElement = document.querySelector<HTMLElement>(
-  "#dashboard-recent-submissions",
+const dashboardActivityChartSectionElement = document.querySelector<HTMLElement>(
+  "#dashboard-activity-chart-section",
 );
 const dashboardCodeFilterSectionElement = document.querySelector<HTMLElement>(
   "#dashboard-code-filter-section",
 );
+const dashboardCurrentPeerIdentitySectionElement =
+  document.querySelector<HTMLElement>("#dashboard-peer-identity-section");
 const dashboardPeerIdentitySectionElement = document.querySelector<HTMLElement>(
   "#dashboard-peer-identity-controls-section",
 );
@@ -147,9 +144,6 @@ const dashboardRevealSectionElement = document.querySelector<HTMLElement>(
 );
 const dashboardCodeReviewSectionElement = document.querySelector<HTMLElement>(
   "#dashboard-code-review-section",
-);
-const dashboardDetailedCodeSectionElement = document.querySelector<HTMLElement>(
-  "#dashboard-detailed-code-section",
 );
 const dashboardSubmissionRailElement = document.querySelector<HTMLElement>(
   "#dashboard-submission-rail",
@@ -197,10 +191,6 @@ const pollAggregateOutputElement = document.querySelector<HTMLElement>(
   "#poll-aggregate-output",
 );
 
-const codeSubmissionOutputElement = document.querySelector<HTMLElement>(
-  "#code-submission-output",
-);
-
 const tpsActivityIdInputElement =
   document.querySelector<HTMLInputElement>("#tps-activity-id");
 const tpsActivityTypeSelectElement =
@@ -241,6 +231,12 @@ const timerClearButtonElement = document.querySelector<HTMLButtonElement>(
   "#timer-clear-button",
 );
 const timerOutputElement = document.querySelector<HTMLElement>("#timer-output");
+const codeFilterStatusElement = document.querySelector<HTMLSelectElement>(
+  "#code-filter-status",
+);
+const codeSortModeElement = document.querySelector<HTMLSelectElement>(
+  "#code-sort-mode",
+);
 
 const shareActivityIdInputElement =
   document.querySelector<HTMLInputElement>("#share-activity-id");
@@ -253,9 +249,6 @@ const shareClearButtonElement = document.querySelector<HTMLButtonElement>(
   "#share-clear-button",
 );
 const shareOutputElement = document.querySelector<HTMLElement>("#share-output");
-
-const codeFilterActivityIdInputElement =
-  document.querySelector<HTMLInputElement>("#code-filter-activity-id");
 
 if (
   !teacherLoginForm ||
@@ -276,13 +269,13 @@ if (
   !dashboardActivityChartTitleElement ||
   !dashboardActivityChartSubtitleElement ||
   !dashboardActivityChartElement ||
-  !dashboardRecentSubmissionsElement ||
+  !dashboardActivityChartSectionElement ||
   !dashboardCodeFilterSectionElement ||
+  !dashboardCurrentPeerIdentitySectionElement ||
   !dashboardPeerIdentitySectionElement ||
   !dashboardTimerSectionElement ||
   !dashboardRevealSectionElement ||
   !dashboardCodeReviewSectionElement ||
-  !dashboardDetailedCodeSectionElement ||
   !dashboardSubmissionRailElement ||
   !dashboardReviewPreviewTitleElement ||
   !dashboardReviewPreviewMetaElement ||
@@ -298,7 +291,6 @@ if (
   !quizHideButtonElement ||
   !quizRevealStateOutputElement ||
   !pollAggregateOutputElement ||
-  !codeSubmissionOutputElement ||
   !tpsActivityIdInputElement ||
   !tpsActivityTypeSelectElement ||
   !tpsThinkButtonElement ||
@@ -316,12 +308,13 @@ if (
   !timerStopButtonElement ||
   !timerClearButtonElement ||
   !timerOutputElement ||
+  !codeFilterStatusElement ||
+  !codeSortModeElement ||
   !shareActivityIdInputElement ||
   !shareSubmitterIdInputElement ||
   !sharePinButtonElement ||
   !shareClearButtonElement ||
-  !shareOutputElement ||
-  !codeFilterActivityIdInputElement
+  !shareOutputElement
 ) {
   throw new Error("Teacher dashboard DOM elements are missing");
 }
@@ -340,15 +333,16 @@ const dashboardActivityChartTitleElementNode =
 const dashboardActivityChartSubtitleElementNode =
   dashboardActivityChartSubtitleElement;
 const dashboardActivityChartElementNode = dashboardActivityChartElement;
-const dashboardRecentSubmissionsElementNode = dashboardRecentSubmissionsElement;
+const dashboardActivityChartSectionElementNode =
+  dashboardActivityChartSectionElement;
 const dashboardCodeFilterSectionElementNode = dashboardCodeFilterSectionElement;
+const dashboardCurrentPeerIdentitySectionElementNode =
+  dashboardCurrentPeerIdentitySectionElement;
 const dashboardPeerIdentitySectionElementNode =
   dashboardPeerIdentitySectionElement;
 const dashboardTimerSectionElementNode = dashboardTimerSectionElement;
 const dashboardRevealSectionElementNode = dashboardRevealSectionElement;
 const dashboardCodeReviewSectionElementNode = dashboardCodeReviewSectionElement;
-const dashboardDetailedCodeSectionElementNode =
-  dashboardDetailedCodeSectionElement;
 const dashboardSubmissionRailElementNode = dashboardSubmissionRailElement;
 const dashboardReviewPreviewTitleElementNode =
   dashboardReviewPreviewTitleElement;
@@ -372,7 +366,6 @@ const quizRevealButtonElementNode = quizRevealButtonElement;
 const quizHideButtonElementNode = quizHideButtonElement;
 const quizRevealStateOutputElementNode = quizRevealStateOutputElement;
 const pollAggregateOutputElementNode = pollAggregateOutputElement;
-const codeSubmissionOutputElementNode = codeSubmissionOutputElement;
 const tpsActivityIdInputElementNode = tpsActivityIdInputElement;
 const tpsActivityTypeSelectElementNode = tpsActivityTypeSelectElement;
 const tpsThinkButtonElementNode = tpsThinkButtonElement;
@@ -390,12 +383,13 @@ const timerStartButtonElementNode = timerStartButtonElement;
 const timerStopButtonElementNode = timerStopButtonElement;
 const timerClearButtonElementNode = timerClearButtonElement;
 const timerOutputElementNode = timerOutputElement;
+const codeFilterStatusElementNode = codeFilterStatusElement;
+const codeSortModeElementNode = codeSortModeElement;
 const shareActivityIdInputElementNode = shareActivityIdInputElement;
 const shareSubmittedIdInputElementNode = shareSubmitterIdInputElement;
 const sharePinButtonElementNode = sharePinButtonElement;
 const shareClearButtonElementNode = shareClearButtonElement;
 const shareOutputElementNode = shareOutputElement;
-const codeFilterActivityIdInputElementNode = codeFilterActivityIdInputElement;
 
 let teacherSocket: WebSocket | null = null;
 let latestActivitySummaries: ActivityStateSummary[] = [];
@@ -418,17 +412,18 @@ const activityNavigationController = createActivityNavigationController({
     timerActivityIdInputElement: timerActivityIdInputElementNode,
     timerActivityTypeSelectElement: timerActivityTypeSelectElementNode,
     shareActivityIdInputElement: shareActivityIdInputElementNode,
-    codeFilterActivityIdInputElement: codeFilterActivityIdInputElementNode,
   },
 });
 
 const contextualControlsController = createContextualControlsController({
+  activityChartSectionElement: dashboardActivityChartSectionElementNode,
   codeFilterSectionElement: dashboardCodeFilterSectionElementNode,
+  currentPeerIdentitySectionElement:
+    dashboardCurrentPeerIdentitySectionElementNode,
   peerIdentitySectionElement: dashboardPeerIdentitySectionElementNode,
   timerSectionElement: dashboardTimerSectionElementNode,
   revealSectionElement: dashboardRevealSectionElementNode,
   codeReviewSectionElement: dashboardCodeReviewSectionElementNode,
-  detailedCodeSectionElement: dashboardDetailedCodeSectionElementNode,
   phaseButtonElements: {
     think: tpsThinkButtonElementNode,
     pair: tpsPairButtonElementNode,
@@ -440,6 +435,8 @@ const contextualControlsController = createContextualControlsController({
 const codeReviewWorkspaceController = createCodeReviewWorkspaceController({
   getSocket: () => teacherSocket,
   sectionElement: dashboardCodeReviewSectionElementNode,
+  filterStatusElement: codeFilterStatusElementNode,
+  sortModeElement: codeSortModeElementNode,
   submissionRailElement: dashboardSubmissionRailElementNode,
   previewTitleElement: dashboardReviewPreviewTitleElementNode,
   previewMetaElement: dashboardReviewPreviewMetaElementNode,
@@ -453,6 +450,12 @@ const codeReviewWorkspaceController = createCodeReviewWorkspaceController({
 
 void initializeTeacherLessonContext();
 activityNavigationController.subscribe(() => {
+  renderDashboardOverview();
+});
+codeFilterStatusElementNode.addEventListener("change", () => {
+  renderDashboardOverview();
+});
+codeSortModeElementNode.addEventListener("change", () => {
   renderDashboardOverview();
 });
 
@@ -501,8 +504,6 @@ registerShareControls({
   clearButtonElement: shareClearButtonElementNode,
   outputElement: shareOutputElementNode,
 });
-
-attachCodeSubmissionFilterControls(codeSubmissionOutputElementNode);
 
 teacherLoginFormElement.addEventListener("submit", (event: SubmitEvent) => {
   event.preventDefault();
@@ -643,11 +644,6 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
       message.payload.pollActivities ?? [],
     );
 
-    renderCodeSubmissionSummaryList(
-      codeSubmissionOutputElementNode,
-      message.payload.codeActivities,
-    );
-
     renderActivityPhaseSummaryList(
       tpsPhaseOutputElementNode,
       message.payload.activities,
@@ -692,7 +688,6 @@ function handleTeacherServerMessage(message: TeacherServerMessage) {
 
   if (message.type === "code_submission_update") {
     upsertCodeActivitySummary(message.payload);
-    renderLatestCodeSubmissionUpdate(codeSubmissionOutputElementNode, message);
     renderDashboardOverview();
     return;
   }
@@ -758,7 +753,6 @@ function renderDashboardOverview() {
     dashboardActivityChartTitleElementNode,
     dashboardActivityChartSubtitleElementNode,
     dashboardActivityChartElementNode,
-    dashboardRecentSubmissionsElementNode,
     {
       selectedActivity,
       quizActivities: latestQuizActivitySummaries,

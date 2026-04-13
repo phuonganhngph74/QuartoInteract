@@ -31,7 +31,6 @@ interface UtilityInputElements {
   timerActivityIdInputElement: HTMLInputElement;
   timerActivityTypeSelectElement: HTMLSelectElement;
   shareActivityIdInputElement: HTMLInputElement;
-  codeFilterActivityIdInputElement: HTMLInputElement;
 }
 
 export interface ActivityNavigationController {
@@ -328,19 +327,6 @@ export function createActivityNavigationController(
     utilityInputElements.timerActivityTypeSelectElement.value = nextActivityType;
     utilityInputElements.shareActivityIdInputElement.value =
       activity?.type === "code" ? nextActivityId : "";
-
-    const nextCodeFilterValue = activity?.type === "code" ? nextActivityId : "";
-    const previousCodeFilterValue =
-      utilityInputElements.codeFilterActivityIdInputElement.value;
-
-    utilityInputElements.codeFilterActivityIdInputElement.value =
-      nextCodeFilterValue;
-
-    if (previousCodeFilterValue !== nextCodeFilterValue) {
-      utilityInputElements.codeFilterActivityIdInputElement.dispatchEvent(
-        new Event("input", { bubbles: true }),
-      );
-    }
   }
 
   function notifyListeners(): void {

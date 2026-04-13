@@ -89,6 +89,16 @@
               ></select>
             </section>
 
+            <section
+              id="dashboard-live-overview-section"
+              class="dashboard-card dashboard-section-card"
+            >
+              <h2>Live overview</h2>
+              <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
+                <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
+              </div>
+            </section>
+
             <section class="dashboard-card dashboard-status-card">
               <h2>Connection log</h2>
               <pre id="connection-log">Waiting for WebSocket activity...</pre>
@@ -214,77 +224,6 @@
                 </div>
               </section>
 
-              <section class="dashboard-card dashboard-section-card">
-                <h2>Live overview</h2>
-                <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
-                  <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
-                </div>
-              </section>
-
-              <div class="dashboard-two-column">
-                <section class="dashboard-card dashboard-section-card">
-                  <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
-                  <p
-                    id="dashboard-activity-chart-subtitle"
-                    class="dashboard-helper-text"
-                  >
-                    Choose an activity from the navigation.
-                  </p>
-                  <div
-                    id="dashboard-activity-chart"
-                    class="dashboard-panel-body"
-                  >
-                    <div class="dashboard-empty-state">No live activity selected.</div>
-                  </div>
-                </section>
-
-                <section class="dashboard-card dashboard-section-card">
-                  <h2>Recent code submissions</h2>
-                  <div
-                    id="dashboard-recent-submissions"
-                    class="dashboard-panel-body"
-                  >
-                    <div class="dashboard-empty-state">
-                      Select a code activity to inspect recent submissions.
-                    </div>
-                  </div>
-                </section>
-              </div>
-
-              <section
-                id="dashboard-code-filter-section"
-                class="dashboard-card dashboard-section-card"
-              >
-                <h2>Code submission filters</h2>
-                <p class="dashboard-helper-text">
-                  The selected activity is synced automatically. Sorting and filtering stay active for code activities.
-                </p>
-
-                <div class="visually-hidden">
-                  <label for="code-filter-activity-id">Activity ID</label>
-                  <input id="code-filter-activity-id" type="text" />
-                </div>
-
-                <div class="dashboard-two-column">
-                  <div class="field">
-                    <label for="code-filter-status">Status filter</label>
-                    <select id="code-filter-status">
-                      <option value="all">all</option>
-                      <option value="passing">passing</option>
-                      <option value="failing">failing</option>
-                    </select>
-                  </div>
-
-                  <div class="field">
-                    <label for="code-sort-mode">Sort mode</label>
-                    <select id="code-sort-mode">
-                      <option value="latest">latest first</option>
-                      <option value="correctness">passing first</option>
-                    </select>
-                  </div>
-                </div>
-              </section>
-
               <div class="dashboard-two-column">
                 <section
                   id="dashboard-peer-identity-controls-section"
@@ -328,6 +267,28 @@
                 </div>
 
                 <div class="dashboard-code-review-section">
+                  <div
+                    id="dashboard-code-filter-section"
+                    class="dashboard-review-filter-bar"
+                  >
+                    <div class="field">
+                      <label for="code-filter-status">Status filter</label>
+                      <select id="code-filter-status">
+                        <option value="all">all</option>
+                        <option value="passing">passing</option>
+                        <option value="failing">failing</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="code-sort-mode">Sort mode</label>
+                      <select id="code-sort-mode">
+                        <option value="latest">latest first</option>
+                        <option value="correctness">passing first</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div id="dashboard-submission-rail" class="dashboard-submission-rail">
                     <div class="dashboard-empty-state">No code submissions are available yet.</div>
                   </div>
@@ -358,9 +319,12 @@
                     <div id="dashboard-review-preview-tests" class="dashboard-review-preview-tests">
                       No test summary available.
                     </div>
-                    <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
+                    <div class="dashboard-review-preview-code-block">
+                      <div class="dashboard-review-preview-code-label">Code preview</div>
+                      <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
 No code preview available.
-                    </pre>
+                      </pre>
+                    </div>
                   </section>
 
                   <pre id="dashboard-code-review-status">Select a code activity to review submissions.</pre>
@@ -368,11 +332,22 @@ No code preview available.
               </section>
 
               <section
-                id="dashboard-detailed-code-section"
+                id="dashboard-activity-chart-section"
                 class="dashboard-card dashboard-section-card"
               >
-                <h2>Detailed code submissions</h2>
-                <pre id="code-submission-output">No code submission update received yet.</pre>
+                <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
+                <p
+                  id="dashboard-activity-chart-subtitle"
+                  class="dashboard-helper-text"
+                >
+                  Choose an activity from the navigation.
+                </p>
+                <div
+                  id="dashboard-activity-chart"
+                  class="dashboard-panel-body"
+                >
+                  <div class="dashboard-empty-state">No live activity selected.</div>
+                </div>
               </section>
 
               <div class="visually-hidden">
