@@ -46,5 +46,13 @@
     "sendingUpdate": "Sending reveal update...\nActivity: {activityId}\nRevealed: {revealed}",
     "revealedYes": "yes",
     "revealedNo": "no"
+  },
+  "reset": {
+    "missingSelectedActivity": "Please select an activity before resetting it.",
+    "socketNotConnected": "Teacher WebSocket connection is not open.",
+    "confirmSelected": "Reset the selected activity and clear its live submissions, timer, reveal/share state?",
+    "confirmAll": "Reset all activities and clear the entire live lesson state?",
+    "sendingSelected": "Sending activity reset...\nActivity: {activityId}\nType: {activityType}",
+    "sendingAll": "Sending full session reset for all activities."
   }
 }
