@@ -103,6 +103,9 @@ local lesson_config_path = resolve_existing_path(lesson_dir, "lesson.json")
 local lesson_config = load_json_file(lesson_config_path) or { lessonId = "lesson-01" }
 local filter_messages_path = "docs/filters/quartointeract-activities.messages.json"
 local filter_messages = load_json_file(filter_messages_path) or {}
+local quiz_messages = filter_messages.quiz or {}
+local poll_messages = filter_messages.poll or {}
+local code_messages = filter_messages.code or {}
 
 local function register_resolved_activity(activity_definition)
   if seen_activity_ids[activity_definition.activityId] then
@@ -175,14 +178,33 @@ local function render_quiz(activity_definition)
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.correctAnswer),
-    escape_html(filter_messages.quiz.questionLabel or "Question:"),
+    escape_html(quiz_messages.questionLabel or "Question:"),
     escape_html(activity_definition.prompt),
     render_choice_options(activity_definition.activityId, "quiz", activity_definition.options),
-    escape_html(filter_messages.quiz.submit or "Submit answer"),
-    escape_html(filter_messages.quiz.status or "No quiz answer submitted yet."),
+    escape_html(quiz_messages.submit or "Submit answer"),
+    escape_html(quiz_messages.status or "No quiz answer submitted yet."),
     escape_html(
-      filter_messages.quiz.resultsHidden or "Quiz results are hidden until the teacher reveals them."
+      quiz_messages.resultsHidden or "Quiz results are hidden until the teacher reveals them."
     )
+  )
+end
+
+local function render_teacher_quiz_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
+  data-teacher-slide-kind="quiz-chart"
+  data-qi-activity-id="%s"
+>
+  <div data-teacher-quiz-chart>
+    %s
+  </div>
+</div>]],
+    escape_html(activity_definition.title .. " · Quiz chart"),
+    escape_html(activity_definition.activityId),
+    escape_html(quiz_messages.resultsHidden or "Quiz results are hidden until the teacher reveals them.")
   )
 end
 
@@ -209,11 +231,11 @@ local function render_poll(activity_definition)
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
-    escape_html(filter_messages.poll.promptLabel or "Poll:"),
+    escape_html(poll_messages.promptLabel or "Poll:"),
     escape_html(activity_definition.prompt),
     render_choice_options(activity_definition.activityId, "poll", activity_definition.options),
-    escape_html(filter_messages.poll.submit or "Submit response"),
-    escape_html(filter_messages.poll.status or "No poll response submitted yet.")
+    escape_html(poll_messages.submit or "Submit response"),
+    escape_html(poll_messages.status or "No poll response submitted yet.")
   )
 end
 
@@ -232,13 +254,13 @@ local function render_teacher_poll_slide(activity_definition)
 </div>]],
     escape_html(activity_definition.title .. " · Poll chart"),
     escape_html(activity_definition.activityId),
-    escape_html(filter_messages.poll.teacherWaiting or "Waiting for live poll data...")
+    escape_html(poll_messages.teacherWaiting or "Waiting for live poll data...")
   )
 end
 
 local function render_code(activity_definition)
   local starter_template = read_file(activity_definition.starterFile)
-    or (filter_messages.code and filter_messages.code.starterLoadFailed)
+    or code_messages.starterLoadFailed
     or "// Starter file could not be loaded."
 
   return string.format(
@@ -276,17 +298,17 @@ local function render_code(activity_definition)
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
-    escape_html(filter_messages.code.taskLabel or "Task:"),
+    escape_html(code_messages.taskLabel or "Task:"),
     escape_html(activity_definition.prompt),
     escape_html(starter_template),
-    escape_html(filter_messages.code.run or "Run"),
-    escape_html(filter_messages.code.submit or "Submit"),
-    escape_html(filter_messages.code.status or "No code action triggered yet."),
-    escape_html(filter_messages.code.outputPlaceholder or "Execution output will appear here."),
-    escape_html(filter_messages.code.peerSolutionsTitle or "Peer solutions during Pair phase"),
-    escape_html(filter_messages.code.peerSolutionsEmpty or "No peer submissions are available yet."),
-    escape_html(filter_messages.code.sharedSubmissionTitle or "Shared submission during Share phase"),
-    escape_html(filter_messages.code.sharedSubmissionEmpty or "No shared submission is pinned.")
+    escape_html(code_messages.run or "Run"),
+    escape_html(code_messages.submit or "Submit"),
+    escape_html(code_messages.status or "No code action triggered yet."),
+    escape_html(code_messages.outputPlaceholder or "Execution output will appear here."),
+    escape_html(code_messages.peerSolutionsTitle or "Peer solutions during Pair phase"),
+    escape_html(code_messages.peerSolutionsEmpty or "No peer submissions are available yet."),
+    escape_html(code_messages.sharedSubmissionTitle or "Shared submission during Share phase"),
+    escape_html(code_messages.sharedSubmissionEmpty or "No shared submission is pinned.")
   )
 end
 
@@ -303,7 +325,7 @@ local function render_teacher_code_slide(activity_definition)
 </div>]],
     escape_html(activity_definition.title .. " · Share slide"),
     escape_html(activity_definition.activityId),
-    escape_html(filter_messages.code.teacherPinnedEmpty or "No pinned submission yet.")
+    escape_html(code_messages.teacherPinnedEmpty or "No pinned submission yet.")
   )
 end
 
@@ -389,7 +411,10 @@ function Div(div)
   register_resolved_activity(resolved_definition)
 
   if requested_type == "quiz" then
-    return pandoc.RawBlock("html", render_quiz(resolved_definition))
+    return {
+      pandoc.RawBlock("html", render_quiz(resolved_definition)),
+      pandoc.RawBlock("html", render_teacher_quiz_slide(resolved_definition))
+    }
   end
 
   if requested_type == "poll" then

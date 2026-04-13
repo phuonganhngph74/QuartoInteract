@@ -5,6 +5,8 @@ import {
 import {
   ConnectAckMessage,
   ConnectErrorMessage,
+  PollActivityStateSummary,
+  QuizActivityStateSummary,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
 import {
@@ -14,6 +16,7 @@ import {
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import {
+  QuizAggregateMessage,
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
@@ -47,7 +50,10 @@ import { validateRenderedActivityContract } from "./activity-contract-validation
 import { getLessonRouteInfo } from "./lesson-path.js";
 import {
   renderTeacherPinnedSubmission,
+  renderTeacherSlidePollSummary,
   renderTeacherSlidePollAggregate,
+  renderTeacherSlideQuizAggregate,
+  renderTeacherSlideQuizSummary,
 } from "./teacher-slide-runtime.js";
 import { formatMessage } from "./i18n/format-message.js";
 import messages from "./messages/lecture-runtime.json";
@@ -67,6 +73,7 @@ type StudentServerMessage =
   | ConnectAckMessage
   | ConnectErrorMessage
   | QuizSubmissionAckMessage
+  | QuizAggregateMessage
   | QuizRevealStateMessage
   | PollSubmissionAckMessage
   | PollAggregateMessage
@@ -225,6 +232,14 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     return;
   }
 
+  if (message.type === "quiz_aggregate") {
+    if (isTeacherSlideMode()) {
+      renderTeacherSlideQuizAggregate(message);
+    }
+
+    return;
+  }
+
   if (message.type === "poll_aggregate") {
     if (isTeacherSlideMode()) {
       renderTeacherSlidePollAggregate(message);
@@ -293,7 +308,22 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "state_sync") {
     applyActivityStateFromSessionSnapshot(message.payload.activities);
+
+    if (isTeacherSlideMode()) {
+      renderTeacherSlideAggregateSummaries(
+        message.payload.quizActivities,
+        message.payload.pollActivities,
+      );
+    }
   }
+}
+
+function renderTeacherSlideAggregateSummaries(
+  quizActivities: QuizActivityStateSummary[],
+  pollActivities: PollActivityStateSummary[],
+): void {
+  quizActivities.forEach(renderTeacherSlideQuizSummary);
+  pollActivities.forEach(renderTeacherSlidePollSummary);
 }
 
 function tryParseServerMessage(

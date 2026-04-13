@@ -1,7 +1,13 @@
 {
-  "poll": {
-    "empty": "No poll responses yet.",
+  "chart": {
+    "empty": "No responses yet.",
     "meta": "{count} · {percentage}%"
+  },
+  "poll": {
+    "empty": "No poll responses yet."
+  },
+  "quiz": {
+    "empty": "No quiz answers yet."
   },
   "pinnedSubmission": {
     "empty": "No pinned submission yet.",
