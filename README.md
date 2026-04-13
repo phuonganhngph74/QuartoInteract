@@ -34,30 +34,78 @@ src/lessons/lesson-01/
             └── Harness.java
 ```
 
-## Authoring
+## Instructor Authoring
 
-### Quiz
+Instructor-facing authoring is now split into two paths:
+
+- `quiz` and `poll` are written directly in `lecture.qmd` with markdown
+- `code` stays file-based in `activities/code/.../activity.json`
+
+### Quiz in Markdown
+
+````md
+::: {.qi-quiz #quiz_scope_variables title="Slide 8 · Scope quiz" correct="A" slide-label="EP 1 · Quiz + Peer Instruction"}
+Which statement about Java variable scope is correct?
+
+```java
+for (int i = 0; i < 3; i++) {
+  int x = i;
+}
+System.out.println(x);
+```
+
+- It does not compile because `x` is out of scope.
+- It prints `0`.
+- It prints `3`.
+- It throws a runtime exception.
+:::
+````
+
+What the instructor must provide for a markdown quiz:
+
+- `#...` or `id="..."`: stable activity id
+- `title="..."`: teacher-facing title
+- `correct="A"`: correct option letter
+- `slide-label="..."`: short dashboard label
+- normal markdown prompt content
+- a final bullet list of answer choices
+
+You can use normal Quarto markdown in the prompt:
+
+- paragraphs
+- inline code
+- fenced code blocks
+- emphasis and lists
+
+### Poll in Markdown
 
 ```md
-::: {.qi-quiz-author src="activities/quiz/scope.json"}
+::: {.qi-poll #poll_confidence title="Confidence poll" slide-label="EP 3 · Confidence poll"}
+How confident do you feel right now?
+
+- I am still very unsure.
+- I understand some parts.
+- I could solve it with a bit of support.
+- I feel confident and could explain it to someone else.
 :::
 ```
 
-### Poll
+What the instructor must provide for a markdown poll:
 
-```md
-::: {.qi-poll-author src="activities/poll/confidence.json"}
-:::
-```
+- `#...` or `id="..."`: stable activity id
+- `title="..."`: teacher-facing title
+- `slide-label="..."`: short dashboard label
+- normal markdown prompt content
+- a final bullet list of poll options
 
-### Code
+### Code Activity
 
 ```md
 ::: {.qi-code-author src="activities/code/swap/activity.json"}
 :::
 ```
 
-A code activity JSON provides:
+A code activity JSON still provides:
 
 - `activityId`
 - `title`
@@ -70,6 +118,15 @@ A code activity JSON provides:
 - `peerPreviewLimit`
 
 The harness file is copied directly into the sandbox and executed with the submitted student code.
+
+### Recommended Instructor Workflow
+
+1. Add normal teaching slides to `lecture.qmd`.
+2. Insert `quiz` and `poll` directly in markdown.
+3. Keep `code` activities in `activities/code/...`.
+4. Run `npm run render`.
+5. Run `npm run dev`.
+6. Open `http://localhost:3000` and launch the student lecture, teacher slide, and teacher dashboard.
 
 ## Routes
 

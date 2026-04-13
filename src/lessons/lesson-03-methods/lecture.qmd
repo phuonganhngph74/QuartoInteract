@@ -17,7 +17,13 @@ format: revealjs
 
 ## Quick check: method basics
 
-::: {.qi-quiz-author src="activities/quiz/method-basics.json"}
+::: {.qi-quiz #quiz_method_basics title="Slide 3 · Method basics quiz" correct="B" slide-label="EP 1 · Quiz + Peer Instruction"}
+What is the main purpose of a method in Java?
+
+- To automatically fix syntax errors in the program.
+- To group instructions into a reusable unit that can be called when needed.
+- To store many values in one variable like an array.
+- To replace all variables with constants.
 :::
 
 ## Anatomy of a method
@@ -40,7 +46,13 @@ public static int add(int a, int b) {
 
 ## Quiz: parameters vs arguments
 
-::: {.qi-quiz-author src="activities/quiz/parameters-vs-arguments.json"}
+::: {.qi-quiz #quiz_parameters_arguments title="Slide 6 · Parameters vs arguments" correct="C" slide-label="EP 2 · Quiz + Peer Instruction"}
+Which statement correctly describes parameters and arguments?
+
+- Parameters are the values in the method call, while arguments only exist in the method definition.
+- Parameters and arguments are different words for exactly the same thing in every context.
+- Parameters appear in the method definition, and arguments are the concrete values passed in a method call.
+- Arguments can only be used in methods that return void.
 :::
 
 ## Worked example
@@ -66,7 +78,13 @@ System.out.println(result);
 
 ## Quiz: return values
 
-::: {.qi-quiz-author src="activities/quiz/return-values.json"}
+::: {.qi-quiz #quiz_return_values title="Slide 10 · Return values quiz" correct="A" slide-label="EP 4 · Quiz + Peer Instruction"}
+What must be true for a method declared as `public static int total()`?
+
+- It should return an int value when it finishes.
+- It can only print a value, not return one.
+- It must always accept exactly one parameter.
+- It can only be called once in a program.
 :::
 
 ## Method design tips
@@ -92,10 +110,22 @@ boolean answer = isEven(8);
 
 ## Quiz: tracing method calls
 
-::: {.qi-quiz-author src="activities/quiz/tracing-calls.json"}
+::: {.qi-quiz #quiz_tracing_calls title="Slide 14 · Tracing method calls" correct="D" slide-label="EP 6 · Quiz + Peer Instruction"}
+If `isEven(8)` returns `true`, what is stored in `boolean answer = isEven(8);`?
+
+- The method name `isEven`.
+- The number `8`.
+- A printed message only, with no stored value.
+- The boolean value `true`.
 :::
 
 ## Exit poll
 
-::: {.qi-poll-author src="activities/poll/confidence.json"}
+::: {.qi-poll #poll_confidence_methods title="Slide 15 · Methods confidence poll" slide-label="EP 7 · Confidence poll"}
+How confident do you feel about reading and writing small Java methods right now?
+
+- I am still very unsure.
+- I understand the idea, but I still need a lot of support.
+- I can solve small tasks if I have a bit of time.
+- I feel confident and could explain the basics to someone else.
 :::
