@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 
-import { readLessonCatalog } from './lessons/lesson-catalog.js';
+import { readLessonCatalog, resolveDefaultLessonId } from './lessons/lesson-catalog.js';
 import { resolveProjectRootPath } from './project-root.js';
 import { createApplicationWebSocketServer } from './ws-server.js';
 
@@ -22,6 +22,7 @@ const runtimeOutputDirectoryPath = path.join(projectRootPath, 'dist', 'public', 
 
 const teacherPassword = process.env.TEACHER_PASSWORD;
 const port = Number(process.env.PORT ?? 3000);
+const defaultLessonId = resolveDefaultLessonId();
 
 if (!teacherPassword) {
   throw new Error('TEACHER_PASSWORD must be set before starting the server.');
@@ -61,15 +62,15 @@ app.get('/api/lessons', (_request: Request, response: Response) => {
 });
 
 app.get('/lecture', (_request: Request, response: Response) => {
-  response.redirect('/lessons/lesson-01/lecture');
+  redirectToDefaultLesson(response, 'lecture');
 });
 
 app.get('/lecture.html', (_request: Request, response: Response) => {
-  response.redirect('/lessons/lesson-01/lecture');
+  redirectToDefaultLesson(response, 'lecture');
 });
 
 app.get('/teacher', (_request: Request, response: Response) => {
-  response.redirect('/lessons/lesson-01/teacher');
+  redirectToDefaultLesson(response, 'teacher');
 });
 
 app.get('/lessons/:lessonId/lecture', (request: Request, response: Response) => {
@@ -95,11 +96,17 @@ createApplicationWebSocketServer(httpServer, {
 
 httpServer.listen(port, () => {
   console.log(`QuartoInteract server listening on http://localhost:${port}`);
-  console.log(`Student lecture: http://localhost:${port}/lessons/lesson-01/lecture`);
-  console.log(
-    `Teacher lecture slide: http://localhost:${port}/lessons/lesson-01/lecture-slide`,
-  );
-  console.log(`Teacher dashboard: http://localhost:${port}/lessons/lesson-01/teacher`);
+
+  if (defaultLessonId) {
+    console.log(`Student lecture: http://localhost:${port}/lessons/${defaultLessonId}/lecture`);
+    console.log(
+      `Teacher lecture slide: http://localhost:${port}/lessons/${defaultLessonId}/lecture-slide`,
+    );
+    console.log(`Teacher dashboard: http://localhost:${port}/lessons/${defaultLessonId}/teacher`);
+  } else {
+    console.warn('No lesson metadata found under src/lessons; lesson redirect shortcuts are disabled.');
+  }
+
   console.log(`WebSocket endpoint: ws://localhost:${port}/ws`);
 });
 
@@ -126,6 +133,20 @@ function sendLessonLecture(lessonId: string | undefined, response: Response): vo
 
 function getRouteParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function redirectToDefaultLesson(
+  response: Response,
+  viewMode: 'lecture' | 'teacher',
+): void {
+  if (!defaultLessonId) {
+    response
+      .status(404)
+      .send('No lessons are available yet. Add a lesson under src/lessons first.');
+    return;
+  }
+
+  response.redirect(`/lessons/${encodeURIComponent(defaultLessonId)}/${viewMode}`);
 }
 
 function resolveLessonLectureFilesDirectoryPath(

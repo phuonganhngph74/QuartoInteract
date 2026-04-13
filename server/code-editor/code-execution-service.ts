@@ -5,6 +5,7 @@ import os from "node:os";
 import { promises as fs } from "node:fs";
 import { spawn } from "node:child_process";
 
+import { resolveDefaultLessonId } from "../lessons/lesson-catalog.js";
 import { resolveCodeActivityResources } from "./code-activity-resource-loader.js";
 
 interface DockerCommanResult {
@@ -31,7 +32,9 @@ export class CodeExecutionService {
     activityIdOrCode: string,
     maybeCode?: string,
   ): Promise<CodeResultPayload> {
-    const lessonId = maybeCode ? lessonIdOrActivityId : "lesson-01";
+    const lessonId = maybeCode
+      ? lessonIdOrActivityId
+      : (resolveDefaultLessonId() ?? "");
     const activityId = maybeCode ? activityIdOrCode : lessonIdOrActivityId;
     const code = maybeCode ?? activityIdOrCode;
     const normalizedCode = code.trim();

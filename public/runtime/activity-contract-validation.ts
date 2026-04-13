@@ -34,7 +34,7 @@ export async function validateRenderedActivityContract(): Promise<void> {
 
   try {
     const response = await fetch(
-      `/generated/lessons/${lessonId}/activity-manifest.json`,
+      `/generated/lessons/${encodeURIComponent(lessonId)}/activity-manifest.json`,
     );
 
     if (!response.ok) {
