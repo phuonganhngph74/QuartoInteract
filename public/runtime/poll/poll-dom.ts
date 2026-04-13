@@ -3,6 +3,7 @@ export interface PollElementBinding {
   rootElement: HTMLElement;
   submitButtonElement: HTMLButtonElement;
   statusElement: HTMLElement | null;
+  defaultStatus: string;
 }
 
 export function findPollBindings(): PollElementBinding[] {
@@ -25,6 +26,7 @@ export function findPollBindings(): PollElementBinding[] {
       rootElement: pollRootElement,
       submitButtonElement,
       statusElement,
+      defaultStatus: statusElement?.textContent?.trim() ?? "",
     });
   }
   return bindings;
@@ -45,4 +47,18 @@ export function updatePollStatus(binding: PollElementBinding, message: string) {
   }
 
   binding.statusElement.textContent = message;
+}
+
+export function resetPollUi(binding: PollElementBinding) {
+  const selectedInputElement = binding.rootElement.querySelector<HTMLInputElement>(
+    'input[type="radio"]:checked',
+  );
+
+  if (selectedInputElement) {
+    selectedInputElement.checked = false;
+  }
+
+  if (binding.statusElement) {
+    binding.statusElement.textContent = binding.defaultStatus;
+  }
 }

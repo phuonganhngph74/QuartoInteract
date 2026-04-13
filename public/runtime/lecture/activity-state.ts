@@ -1,5 +1,8 @@
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
-import { findCodeEditorBindings } from "../code-editor/code-editor-dom.js";
+import {
+  findCodeEditorBindings,
+  resetCodeEditorUi,
+} from "../code-editor/code-editor-dom.js";
 import {
   hidePeerSolutions,
   renderPeerSolutions,
@@ -8,8 +11,8 @@ import {
   applyPinnedSubmissionState,
   hidePinnedSubmission,
 } from "../code-editor/share-artifact-view.js";
-import { findPollBindings } from "../poll/poll-dom.js";
-import { findQuizBindings } from "../quiz/quiz-dom.js";
+import { findPollBindings, resetPollUi } from "../poll/poll-dom.js";
+import { findQuizBindings, resetQuizUi } from "../quiz/quiz-dom.js";
 import { applyQuizRevealState } from "../quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "../tps/phase-banner.js";
 import {
@@ -88,11 +91,13 @@ function resetActivityUiBeforeStateSync(): void {
     applyActivityPhase(quizBinding.activityId, "INACTIVE");
     hideActivityTimer(quizBinding.activityId);
     applyQuizRevealState(quizBinding.activityId, false);
+    resetQuizUi(quizBinding);
   }
 
   for (const pollBinding of findPollBindings()) {
     applyActivityPhase(pollBinding.activityId, "INACTIVE");
     hideActivityTimer(pollBinding.activityId);
+    resetPollUi(pollBinding);
   }
 
   for (const codeBinding of findCodeEditorBindings()) {
@@ -100,5 +105,6 @@ function resetActivityUiBeforeStateSync(): void {
     hideActivityTimer(codeBinding.activityId);
     hidePeerSolutions(codeBinding.activityId);
     hidePinnedSubmission(codeBinding.activityId);
+    resetCodeEditorUi(codeBinding);
   }
 }
