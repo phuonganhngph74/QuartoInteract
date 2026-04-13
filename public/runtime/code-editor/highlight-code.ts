@@ -15,3 +15,18 @@ export function renderHighlightedJavaCode(code: string): string {
     `</code></pre>`
   );
 }
+
+export function highlightContextCodeBlocks(): void {
+  const snippetHosts = document.querySelectorAll<HTMLElement>(
+    "[data-qi-context-code-host]",
+  );
+
+  snippetHosts.forEach((host) => {
+    const code = host.dataset.qiContextCode ?? "";
+    if (!code) {
+      return;
+    }
+
+    host.innerHTML = renderHighlightedJavaCode(code);
+  });
+}

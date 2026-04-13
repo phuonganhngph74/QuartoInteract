@@ -11,6 +11,8 @@ export interface BaseResolvedActivityDefinition {
   title: string;
   slideLabel: string;
   prompt: string;
+  contextCode?: string;
+  contextCodeLanguage?: "java";
 }
 
 export interface ResolvedQuizActivityDefinition
@@ -91,6 +93,15 @@ export function isResolvedActivityDefinition(
       (value.correctAnswer === undefined ||
         typeof value.correctAnswer === "string")
     );
+  }
+
+  if (
+    (value.contextCode !== undefined &&
+      typeof value.contextCode !== "string") ||
+    (value.contextCodeLanguage !== undefined &&
+      value.contextCodeLanguage !== "java")
+  ) {
+    return false;
   }
 
   if (value.activityType === "poll") {

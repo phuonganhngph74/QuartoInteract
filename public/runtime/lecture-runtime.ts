@@ -27,6 +27,7 @@ import {
   handleCodeResultMessage,
   registerCodeEditorController,
 } from "./code-editor/code-editor-controler.js";
+import { highlightContextCodeBlocks } from "./code-editor/highlight-code.js";
 import {
   findCodeEditorBindings,
   updateCodeEditorStatus,
@@ -50,6 +51,7 @@ import { validateRenderedActivityContract } from "./activity-contract-validation
 import { getLessonRouteInfo } from "./lesson-path.js";
 import {
   renderTeacherPinnedSubmission,
+  renderTeacherPinnedSubmissionSummary,
   renderTeacherSlidePollSummary,
   renderTeacherSlidePollAggregate,
   renderTeacherSlideQuizAggregate,
@@ -93,6 +95,7 @@ initializeLectureRuntime();
 function initializeLectureRuntime(): void {
   applyLectureModeCssHooks();
   void validateRenderedActivityContract();
+  highlightContextCodeBlocks();
 
   if (isTeacherSlideMode()) {
     initializeTeacherSlideRuntime();
@@ -314,6 +317,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
         message.payload.quizActivities,
         message.payload.pollActivities,
       );
+      message.payload.activities.forEach(renderTeacherPinnedSubmissionSummary);
     }
   }
 }

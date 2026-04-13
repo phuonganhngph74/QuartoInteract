@@ -1,4 +1,5 @@
 import type {
+  ActivityStateSummary,
   PollActivityStateSummary,
   QuizActivityStateSummary,
 } from "../../src/shared/ws/connect.js";
@@ -61,16 +62,37 @@ export function renderTeacherSlidePollSummary(
 export function renderTeacherPinnedSubmission(
   message: PinnedSubmissionStateMessage,
 ): void {
+  renderTeacherPinnedSubmissionContent(
+    message.payload.activityId,
+    message.payload.pinnedSubmission,
+  );
+}
+
+export function renderTeacherPinnedSubmissionSummary(
+  summary: ActivityStateSummary,
+): void {
+  if (summary.type !== "code") {
+    return;
+  }
+
+  renderTeacherPinnedSubmissionContent(
+    summary.activityId,
+    summary.pinnedSubmission,
+  );
+}
+
+function renderTeacherPinnedSubmissionContent(
+  activityId: string,
+  pinnedSubmission: PinnedSubmissionStateMessage["payload"]["pinnedSubmission"],
+): void {
   const matchingOutputNodes = document.querySelectorAll<HTMLElement>(
-    `[data-teacher-slide-kind="pinned-code"][data-qi-activity-id="${message.payload.activityId}"] [data-teacher-pinned-code-output]`,
+    `[data-teacher-slide-kind="pinned-code"][data-qi-activity-id="${activityId}"] [data-teacher-pinned-code-output]`,
   );
 
-  const previewText =
-    message.payload.pinnedSubmission?.codePreview ??
-    messages.pinnedSubmission.empty;
+  const previewText = pinnedSubmission?.codePreview ?? messages.pinnedSubmission.empty;
 
   matchingOutputNodes.forEach((outputNode) => {
-    if (!message.payload.pinnedSubmission) {
+    if (!pinnedSubmission) {
       outputNode.textContent = previewText;
       return;
     }
@@ -81,10 +103,10 @@ export function renderTeacherPinnedSubmission(
       `<span class="qi-code-collaboration-badge">${messages.pinnedSubmission.badge}</span>` +
       `<strong>${messages.pinnedSubmission.title}</strong>` +
       `<span>${new Date(
-        message.payload.pinnedSubmission.submittedAt,
+        pinnedSubmission.submittedAt,
       ).toLocaleTimeString()}</span>` +
       `</div>` +
-      renderHighlightedJavaCode(message.payload.pinnedSubmission.codePreview) +
+      renderHighlightedJavaCode(pinnedSubmission.codePreview) +
       `</article>`;
   });
 }

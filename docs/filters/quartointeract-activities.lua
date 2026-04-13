@@ -87,6 +87,14 @@ local function escape_html(value)
   return escaped
 end
 
+local function trim(value)
+  if value == nil then
+    return ""
+  end
+
+  return tostring(value):gsub("^%s+", ""):gsub("%s+$", "")
+end
+
 local function load_json_file(file_path)
   local raw_content = read_file(file_path)
 
@@ -127,7 +135,9 @@ local function render_choice_options(activity_id, activity_type, options)
 
   for _, option_definition in ipairs(options or {}) do
     local option_value = escape_html(option_definition.value)
-    local option_label = escape_html(option_definition.label)
+    local option_html = option_definition.html
+      and option_definition.html
+      or string.format("<p>%s</p>", escape_html(option_definition.label))
     local answer_attribute =
       activity_type == "quiz" and "data-quiz-answer" or "data-poll-answer"
 
@@ -136,18 +146,60 @@ local function render_choice_options(activity_id, activity_type, options)
       string.format(
         '<label class="qi-choice-option">' ..
           '<input type="radio" name="%s" value="%s" %s />' ..
-          '<span><strong>%s.</strong> %s</span>' ..
+          '<div class="qi-choice-option-copy">' ..
+            '<strong class="qi-choice-option-letter">%s.</strong>' ..
+            '<div class="qi-choice-option-content">%s</div>' ..
+          '</div>' ..
         '</label>',
         escape_html(activity_id),
         option_value,
         answer_attribute,
         option_value,
-        option_label
+        option_html
       )
     )
   end
 
   return table.concat(html_fragments, "\n")
+end
+
+local function render_activity_prompt(activity_definition, label_text)
+  if activity_definition.promptHtml and activity_definition.promptHtml ~= "" then
+    return string.format(
+      [[
+  <div class="qi-activity-prompt">
+    <p class="qi-activity-prompt-label"><strong>%s</strong></p>
+    %s
+  </div>]],
+      escape_html(label_text),
+      activity_definition.promptHtml
+    )
+  end
+
+  return string.format(
+    [[
+  <p><strong>%s</strong> %s</p>]],
+    escape_html(label_text),
+    escape_html(activity_definition.prompt)
+  )
+end
+
+local function render_context_code(activity_definition)
+  if not activity_definition.contextCode or activity_definition.contextCode == "" then
+    return ""
+  end
+
+  return string.format(
+    [[
+  <div
+    class="qi-activity-context-code"
+    data-qi-context-code-host
+    data-qi-context-language="%s"
+    data-qi-context-code="%s"
+  ></div>]],
+    escape_html(activity_definition.contextCodeLanguage or "java"),
+    escape_html(activity_definition.contextCode)
+  )
 end
 
 local function render_quiz(activity_definition)
@@ -160,7 +212,8 @@ local function render_quiz(activity_definition)
   data-qi-activity-type="quiz"
   data-correct-answer="%s"
 >
-  <p><strong>%s</strong> %s</p>
+%s
+%s
 
   <div class="qi-choice-list">
 %s
@@ -178,8 +231,8 @@ local function render_quiz(activity_definition)
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.correctAnswer),
-    escape_html(quiz_messages.questionLabel or "Question:"),
-    escape_html(activity_definition.prompt),
+    render_activity_prompt(activity_definition, quiz_messages.questionLabel or "Question:"),
+    render_context_code(activity_definition),
     render_choice_options(activity_definition.activityId, "quiz", activity_definition.options),
     escape_html(quiz_messages.submit or "Submit answer"),
     escape_html(quiz_messages.status or "No quiz answer submitted yet."),
@@ -217,7 +270,8 @@ local function render_poll(activity_definition)
   data-qi-activity-id="%s"
   data-qi-activity-type="poll"
 >
-  <p><strong>%s</strong> %s</p>
+%s
+%s
 
   <div class="qi-choice-list">
 %s
@@ -231,8 +285,8 @@ local function render_poll(activity_definition)
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
-    escape_html(poll_messages.promptLabel or "Poll:"),
-    escape_html(activity_definition.prompt),
+    render_activity_prompt(activity_definition, poll_messages.promptLabel or "Poll:"),
+    render_context_code(activity_definition),
     render_choice_options(activity_definition.activityId, "poll", activity_definition.options),
     escape_html(poll_messages.submit or "Submit response"),
     escape_html(poll_messages.status or "No poll response submitted yet.")
@@ -358,6 +412,8 @@ local function resolve_file_based_definition(div, expected_type)
       title = source_payload.title,
       slideLabel = source_payload.slideLabel or source_payload.title,
       prompt = source_payload.prompt,
+      contextCode = source_payload.contextCode,
+      contextCodeLanguage = source_payload.contextCodeLanguage or "java",
       language = source_payload.language or "java",
       starterFile = join_paths(source_dir, source_payload.starterFile),
       harnessFile = join_paths(source_dir, source_payload.harnessFile),
@@ -373,6 +429,8 @@ local function resolve_file_based_definition(div, expected_type)
       title = source_payload.title,
       slideLabel = source_payload.slideLabel or source_payload.title,
       prompt = source_payload.prompt,
+      contextCode = source_payload.contextCode,
+      contextCodeLanguage = source_payload.contextCodeLanguage or "java",
       revealMode = source_payload.revealMode or "teacher_controlled",
       correctAnswer = source_payload.correctAnswer,
       options = source_payload.options or {}
@@ -385,24 +443,172 @@ local function resolve_file_based_definition(div, expected_type)
     title = source_payload.title,
     slideLabel = source_payload.slideLabel or source_payload.title,
     prompt = source_payload.prompt,
+    contextCode = source_payload.contextCode,
+    contextCodeLanguage = source_payload.contextCodeLanguage or "java",
     options = source_payload.options or {}
   }
 end
 
-function Div(div)
-  local requested_type = nil
+local function stringify_blocks(blocks)
+  local fragments = {}
 
-  if has_class(div, "qi-quiz-author") then
-    requested_type = "quiz"
-  elseif has_class(div, "qi-poll-author") then
-    requested_type = "poll"
-  elseif has_class(div, "qi-code-author") then
-    requested_type = "code"
-  else
+  for _, block in ipairs(blocks or {}) do
+    local block_text = trim(pandoc.utils.stringify(block))
+
+    if block_text ~= "" then
+      table.insert(fragments, block_text)
+    end
+  end
+
+  return table.concat(fragments, " ")
+end
+
+local function render_blocks_to_html(blocks)
+  if not blocks or #blocks == 0 then
+    return ""
+  end
+
+  local rendered = pandoc.write(pandoc.Pandoc(blocks), "html")
+  return trim(rendered)
+end
+
+local function option_letter_for_index(index)
+  return string.char(string.byte("A") + index - 1)
+end
+
+local function strip_choice_prefix(text, index)
+  local expected_letter = option_letter_for_index(index)
+  local normalized = trim(text)
+
+  normalized = normalized:gsub("^" .. expected_letter .. "[%.%)%:]%s*", "")
+  normalized = normalized:gsub("^" .. expected_letter .. "%s+", "")
+
+  return trim(normalized)
+end
+
+local function extract_option_html_and_label(item_blocks, index)
+  local option_html = render_blocks_to_html(item_blocks)
+  local option_label = strip_choice_prefix(stringify_blocks(item_blocks), index)
+
+  if option_label == "" then
+    option_label = option_letter_for_index(index)
+  end
+
+  return option_html, option_label
+end
+
+local function resolve_markdown_authored_definition(div, expected_type)
+  local activity_id = div.identifier or div.attributes["id"]
+  local title = div.attributes["title"]
+
+  if not activity_id or activity_id == "" then
+    io.stderr:write("[QuartoInteract] Markdown-authored activity is missing an id.\n")
     return nil
   end
 
-  local resolved_definition = resolve_file_based_definition(div, requested_type)
+  if not title or title == "" then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" is missing a title attribute.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  if #div.content == 0 then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" has no content.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  local options_block = div.content[#div.content]
+
+  if not options_block or options_block.t ~= "BulletList" then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" must end with a bullet list of options.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  local prompt_blocks = {}
+
+  for index = 1, #div.content - 1 do
+    table.insert(prompt_blocks, div.content[index])
+  end
+
+  local options = {}
+
+  for index, item_blocks in ipairs(options_block.content) do
+    local option_value = option_letter_for_index(index)
+    local option_html, option_label = extract_option_html_and_label(item_blocks, index)
+
+    table.insert(options, {
+      value = option_value,
+      label = option_label,
+      html = option_html
+    })
+  end
+
+  local shared_definition = {
+    activityId = activity_id,
+    activityType = expected_type,
+    title = title,
+    slideLabel = div.attributes["slide-label"] or title,
+    prompt = stringify_blocks(prompt_blocks),
+    promptHtml = render_blocks_to_html(prompt_blocks),
+    options = options
+  }
+
+  if expected_type == "quiz" then
+    local correct_answer = div.attributes["correct"]
+
+    if not correct_answer or correct_answer == "" then
+      io.stderr:write(
+        string.format(
+          '[QuartoInteract] Markdown-authored quiz "%s" is missing a correct attribute.\n',
+          activity_id
+        )
+      )
+      return nil
+    end
+
+    shared_definition.revealMode = "teacher_controlled"
+    shared_definition.correctAnswer = correct_answer
+  end
+
+  return shared_definition
+end
+
+function Div(div)
+  local requested_type = nil
+  local resolved_definition = nil
+
+  if has_class(div, "qi-quiz-author") then
+    requested_type = "quiz"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  elseif has_class(div, "qi-quiz") then
+    requested_type = "quiz"
+    resolved_definition = resolve_markdown_authored_definition(div, requested_type)
+  elseif has_class(div, "qi-poll-author") then
+    requested_type = "poll"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  elseif has_class(div, "qi-poll") then
+    requested_type = "poll"
+    resolved_definition = resolve_markdown_authored_definition(div, requested_type)
+  elseif has_class(div, "qi-code-author") then
+    requested_type = "code"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  else
+    return nil
+  end
 
   if not resolved_definition then
     return div

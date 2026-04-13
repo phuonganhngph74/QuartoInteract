@@ -1,6 +1,6 @@
 import type { SharedSubmissionPreview } from "../../../src/shared/ws/share.js";
+import { renderHighlightedJavaCode } from "./highlight-code.js";
 import messages from "../messages/code-editor-collaboration.json";
-import { escapeHtml } from "../utils/escape-html.js";
 
 export function applyPinnedSubmissionState(
   activityId: string,
@@ -31,7 +31,7 @@ export function applyPinnedSubmissionState(
     `<strong>${messages.sharedSubmission.title}</strong>` +
     `<span>${new Date(pinnedSubmission.submittedAt).toLocaleTimeString()}</span>` +
     `</div>` +
-    `<code>${escapeHtml(pinnedSubmission.codePreview)}</code>` +
+    renderHighlightedJavaCode(pinnedSubmission.codePreview) +
     `</article>`;
 }
 

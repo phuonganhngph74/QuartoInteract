@@ -37,6 +37,9 @@ html[data-qi-lecture-mode="student"]
 
 html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   display: block;
+  width: min(82vw, 920px);
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .qi-teacher-poll-bar {
@@ -280,6 +283,7 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .qi-poll,
 .qi-code-editor {
   width: min(82vw, 920px);
+  max-width: 100%;
   margin-top: 0.75rem;
   margin-right: auto;
   margin-left: auto;
@@ -289,16 +293,18 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   background: #ffffff;
   box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08);
   font-size: 0.68em;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .qi-quiz {
   border-left: 8px solid var(--qi-purple);
-  background: #fcfbff;
+  background: #ffffff;
 }
 
 .qi-poll {
   border-left: 8px solid var(--qi-warm);
-  background: #fffdfa;
+  background: #ffffff;
 }
 
 .qi-code-editor {
@@ -316,9 +322,27 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 
 .qi-choice-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
   margin: 0.65rem 0 0.75rem;
+}
+
+.qi-activity-prompt {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.qi-activity-prompt-label {
+  margin-bottom: 0;
+}
+
+.qi-activity-prompt > :last-child {
+  margin-bottom: 0;
+}
+
+.qi-activity-prompt pre {
+  margin: 0.35rem 0 0.15rem;
 }
 
 .qi-choice-option,
@@ -327,12 +351,12 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   grid-template-columns: auto 1fr;
   gap: 0.5rem;
   align-items: start;
-  min-height: 4.5rem;
-  padding: 0.55rem 0.65rem;
+  min-height: 0;
+  padding: 0.7rem 0.8rem;
   border: 1px solid #dbe3ef;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
   cursor: pointer;
   line-height: 1.25;
   transition:
@@ -347,7 +371,7 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .qi-quiz-option:hover {
   transform: translateY(-1px);
   border-color: #93c5fd;
-  box-shadow: 0 9px 18px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.1);
 }
 
 .qi-choice-option input,
@@ -361,8 +385,35 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .qi-choice-option:has(input:checked),
 .qi-quiz-option:has(input:checked) {
   border-color: #6d5bd0;
-  background: #f0edff;
+  background: #f7f5ff;
   box-shadow: 0 0 0 2px rgba(88, 66, 195, 0.16);
+}
+
+.qi-choice-option-copy {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.qi-choice-option-letter {
+  line-height: 1.35;
+}
+
+.qi-choice-option-content {
+  min-width: 0;
+}
+
+.qi-choice-option-content > :first-child {
+  margin-top: 0;
+}
+
+.qi-choice-option-content > :last-child {
+  margin-bottom: 0;
+}
+
+.qi-choice-option-content pre {
+  margin: 0.35rem 0 0.15rem;
 }
 
 .qi-choice-option-revealed-correct,
@@ -547,6 +598,8 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   z-index: 3;
   display: grid;
   gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
   max-height: 260px;
   margin-top: 0.6rem;
   padding: 0.65rem;
@@ -557,9 +610,11 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   color: #111827;
   overflow: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.8rem;
   line-height: 1.35;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  box-sizing: border-box;
 }
 
 .qi-code-test-result {
@@ -726,11 +781,14 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 [data-shared-submission] {
   position: relative;
   z-index: 3;
+  width: 100%;
+  max-width: 100%;
   margin-top: 0.7rem;
   padding: 0.7rem;
   border-radius: 14px;
   background: linear-gradient(135deg, #ecfeff 0%, #f8fbff 100%);
   border: 1px solid #67e8f9;
+  box-sizing: border-box;
 }
 
 [data-shared-submission] p {
@@ -741,6 +799,8 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 [data-shared-submission-output] {
   display: grid;
   gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
   max-height: 280px;
   margin: 0;
   padding: 0.55rem;
@@ -752,10 +812,13 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   white-space: normal;
   font-size: 0.78rem;
   line-height: 1.35;
+  box-sizing: border-box;
 }
 
 [data-teacher-pinned-code-output] {
   display: block;
+  width: 100%;
+  max-width: 100%;
   max-height: 520px;
   padding: 0.8rem;
   border: 1px solid #bae6fd;
@@ -764,8 +827,22 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   color: #111827;
   overflow: auto;
   white-space: normal;
-  font-size: 0.72em;
+  font-size: 0.9em;
   line-height: 1.35;
+  box-sizing: border-box;
+}
+
+[data-teacher-pinned-code-output] .qi-code-collaboration-card-header {
+  font-size: 1rem;
+}
+
+[data-teacher-pinned-code-output] .qi-highlighted-code-block {
+  padding: 1rem 1.1rem;
+}
+
+[data-teacher-pinned-code-output] .qi-highlighted-code-block code.hljs {
+  font-size: 1.08rem;
+  line-height: 1.65;
 }
 
 .qi-code-collaboration-empty {
@@ -776,11 +853,15 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .qi-code-collaboration-card {
   display: grid;
   gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.6rem 0.7rem;
   border: 1px solid #dbe3ef;
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+  box-sizing: border-box;
 }
 
 .qi-code-collaboration-card-share {
@@ -831,57 +912,66 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 
 .qi-highlighted-code-block {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  border: 1px solid rgba(203, 213, 225, 0.95);
   border-radius: 14px;
   background:
-    linear-gradient(180deg, #0f172a 0%, #111b31 100%);
-  color: #e5eefc;
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: #1e293b;
   overflow: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 10px 24px rgba(15, 23, 42, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px rgba(15, 23, 42, 0.05);
+  box-sizing: border-box;
 }
 
 .qi-highlighted-code-block code.hljs {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 0;
   background: transparent;
   color: inherit;
   font-size: 0.82rem;
   line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .qi-highlighted-code-block .hljs-keyword,
 .qi-highlighted-code-block .hljs-selector-tag,
 .qi-highlighted-code-block .hljs-literal {
-  color: #8b5cf6;
+  color: #7c3aed;
 }
 
 .qi-highlighted-code-block .hljs-type,
 .qi-highlighted-code-block .hljs-title.class_,
 .qi-highlighted-code-block .hljs-title.class .hljs-title {
-  color: #7dd3fc;
+  color: #0f766e;
 }
 
 .qi-highlighted-code-block .hljs-title.function_,
 .qi-highlighted-code-block .hljs-title.function_ .hljs-title,
 .qi-highlighted-code-block .hljs-title {
-  color: #60a5fa;
+  color: #1d4ed8;
 }
 
 .qi-highlighted-code-block .hljs-number,
 .qi-highlighted-code-block .hljs-symbol {
-  color: #f59e0b;
+  color: #b45309;
 }
 
 .qi-highlighted-code-block .hljs-string {
-  color: #86efac;
+  color: #047857;
 }
 
 .qi-highlighted-code-block .hljs-comment,
 .qi-highlighted-code-block .hljs-quote {
-  color: #94a3b8;
+  color: #64748b;
   font-style: italic;
 }
