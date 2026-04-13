@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 
 import { readLessonCatalog } from './lessons/lesson-catalog.js';
+import { resolveProjectRootPath } from './project-root.js';
 import { createApplicationWebSocketServer } from './ws-server.js';
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
-const projectRootPath = path.resolve(currentDirectoryPath, '..');
+const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
 
 const outputRootPath = path.join(projectRootPath, '_output');
 const slideOutputDirectoryPath = path.join(outputRootPath, 'src', 'slides');

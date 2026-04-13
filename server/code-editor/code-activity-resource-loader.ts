@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { getResolvedCodeActivityDefinition } from "../activities/activity-manifest-loader.js";
+import { resolveProjectRootPath } from "../project-root.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
-const projectRootPath = path.resolve(currentDirectoryPath, "..", "..");
+const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
 
 export interface ResolvedCodeActivityResources {
   activityId: string;

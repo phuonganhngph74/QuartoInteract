@@ -10,10 +10,11 @@ import {
   type ResolvedActivityDefinition,
   type ResolvedCodeActivityDefinition,
 } from "../../src/shared/authoring/activity-schema.js";
+import { resolveProjectRootPath } from "../project-root.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
-const projectRootPath = path.resolve(currentDirectoryPath, "..", "..");
+const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
 const defaultLessonId = "lesson-01";
 const emptyManifestDocument: ActivityManifestDocument = {
   lessonId: defaultLessonId,

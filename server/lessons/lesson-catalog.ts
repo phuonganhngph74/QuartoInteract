@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { LessonMetadata } from "../../src/shared/lessons/lesson-metadata.js";
+import { resolveProjectRootPath } from "../project-root.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
-const projectRootPath = path.resolve(currentDirectoryPath, "..", "..");
+const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
 const lessonsRootPath = path.join(projectRootPath, "src", "lessons");
 
 export function readLessonCatalog(): LessonMetadata[] {
