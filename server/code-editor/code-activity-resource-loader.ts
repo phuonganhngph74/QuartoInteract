@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { getResolvedCodeActivityDefinition } from "../activities/activity-manifest-loader.js";
+import { resolveDefaultLessonId } from "../lessons/lesson-catalog.js";
 import { resolveProjectRootPath } from "../project-root.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
@@ -23,7 +24,9 @@ export function resolveCodeActivityResources(
   lessonIdOrActivityId: string,
   maybeActivityId?: string,
 ): ResolvedCodeActivityResources | null {
-  const lessonId = maybeActivityId ? lessonIdOrActivityId : "lesson-01";
+  const lessonId = maybeActivityId
+    ? lessonIdOrActivityId
+    : (resolveDefaultLessonId() ?? "");
   const activityId = maybeActivityId ?? lessonIdOrActivityId;
   const activityDefinition = getResolvedCodeActivityDefinition(
     lessonId,

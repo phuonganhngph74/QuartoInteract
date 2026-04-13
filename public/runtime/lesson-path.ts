@@ -39,7 +39,7 @@ export function getLessonRouteInfo(): LessonRouteInfo {
   }
 
   return {
-    lessonId: "lesson-01",
+    lessonId: "",
     viewMode: "student_lecture",
   };
 }

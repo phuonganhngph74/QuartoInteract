@@ -10,6 +10,10 @@ const currentDirectoryPath = path.dirname(currentFilePath);
 const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
 const lessonsRootPath = path.join(projectRootPath, "src", "lessons");
 
+export function resolveDefaultLessonId(): string | null {
+  return readLessonCatalog()[0]?.lessonId ?? null;
+}
+
 export function readLessonCatalog(): LessonMetadata[] {
   if (!fs.existsSync(lessonsRootPath)) {
     return [];

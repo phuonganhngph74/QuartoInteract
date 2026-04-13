@@ -10,20 +10,20 @@ import {
   type ResolvedActivityDefinition,
   type ResolvedCodeActivityDefinition,
 } from "../../src/shared/authoring/activity-schema.js";
+import { resolveDefaultLessonId } from "../lessons/lesson-catalog.js";
 import { resolveProjectRootPath } from "../project-root.js";
 
 const currentFilePath = fileURLToPath(import.meta.url);
 const currentDirectoryPath = path.dirname(currentFilePath);
 const projectRootPath = resolveProjectRootPath(currentDirectoryPath);
-const defaultLessonId = "lesson-01";
 const emptyManifestDocument: ActivityManifestDocument = {
-  lessonId: defaultLessonId,
+  lessonId: "",
   generatedAt: 0,
   activities: [],
 };
 
 export function readActivityManifestDocument(
-  lessonId = defaultLessonId,
+  lessonId = resolveFallbackLessonId(),
 ): ActivityManifestDocument {
   let rawManifest: string;
 
@@ -55,7 +55,9 @@ export function getResolvedActivityDefinition(
   lessonIdOrActivityId: string,
   maybeActivityId?: string,
 ): ResolvedActivityDefinition | null {
-  const lessonId = maybeActivityId ? lessonIdOrActivityId : defaultLessonId;
+  const lessonId = maybeActivityId
+    ? lessonIdOrActivityId
+    : resolveFallbackLessonId();
   const activityId = maybeActivityId ?? lessonIdOrActivityId;
   const manifestDocument = readActivityManifestDocument(lessonId);
 
@@ -66,7 +68,9 @@ export function getResolvedCodeActivityDefinition(
   lessonIdOrActivityId: string,
   maybeActivityId?: string,
 ): ResolvedCodeActivityDefinition | null {
-  const lessonId = maybeActivityId ? lessonIdOrActivityId : defaultLessonId;
+  const lessonId = maybeActivityId
+    ? lessonIdOrActivityId
+    : resolveFallbackLessonId();
   const activityId = maybeActivityId ?? lessonIdOrActivityId;
   const manifestDocument = readActivityManifestDocument(lessonId);
 
@@ -74,7 +78,7 @@ export function getResolvedCodeActivityDefinition(
 }
 
 export function getResolvedActivityNavigationMetadata(
-  lessonId = defaultLessonId,
+  lessonId = resolveFallbackLessonId(),
 ): Array<{
   activityId: string;
   activityType: ResolvedActivityDefinition["activityType"];
@@ -101,6 +105,10 @@ function getManifestFilePath(lessonId: string): string {
     lessonId,
     "activity-manifest.json",
   );
+}
+
+function resolveFallbackLessonId(): string {
+  return resolveDefaultLessonId() ?? "";
 }
 
 function isMissingManifestError(error: unknown): error is NodeJS.ErrnoException {
