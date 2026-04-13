@@ -29,6 +29,14 @@ export interface PeerPreviewOptions {
 export class CodeSubmissionStore {
   private readonly submissionsByActivityId = new Map<string, SubmissionMap>();
 
+  resetActivity(activityId: string): void {
+    this.submissionsByActivityId.delete(activityId);
+  }
+
+  resetAll(): void {
+    this.submissionsByActivityId.clear();
+  }
+
   storeSubmission(
     activityId: string,
     connectionId: string,

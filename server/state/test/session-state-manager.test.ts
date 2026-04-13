@@ -84,4 +84,92 @@ describe("SessionStateManager", () => {
     );
     expect(pinnedSnapshot.pinnedSubmission?.submittedId).toBe("student-9");
   });
+
+  it("resets a single activity and clears its aggregate state", () => {
+    const quizStore = new QuizStore();
+    const pollStore = new PollStore();
+    const codeSubmissionStore = new CodeSubmissionStore();
+    const activityRegistry = new ActivityRegistry();
+
+    const sessionStateManager = new SessionStateManager(
+      activityRegistry,
+      quizStore,
+      pollStore,
+      codeSubmissionStore,
+    );
+
+    sessionStateManager.ensureActivityRegistered("code_swap_01", "code");
+    sessionStateManager.updateActivityPhase("code_swap_01", "code", "SHARE");
+    sessionStateManager.updateActivityTimer(
+      "code_swap_01",
+      "code",
+      "start",
+      60000,
+    );
+    sessionStateManager.updatePinnedSubmission("code_swap_01", "code", {
+      submittedId: "student-1",
+      submittedAt: 123,
+      codePreview: "preview",
+    });
+    codeSubmissionStore.storeSubmission(
+      "code_swap_01",
+      "student-1",
+      "public class Solution {}",
+      null,
+    );
+
+    const resetSnapshot = sessionStateManager.resetActivity(
+      "code_swap_01",
+      "code",
+    );
+    const sessionSnapshot = sessionStateManager.createSessionStateSnapshot();
+
+    expect(resetSnapshot.phase).toBe("INACTIVE");
+    expect(resetSnapshot.timer.running).toBe(false);
+    expect(resetSnapshot.timer.durationMs).toBeNull();
+    expect(resetSnapshot.pinnedSubmission).toBeNull();
+    expect(resetSnapshot.revealState.revealed).toBe(false);
+    expect(sessionSnapshot.codeActivities).toHaveLength(0);
+  });
+
+  it("resets all registered activities and clears all aggregate stores", () => {
+    const quizStore = new QuizStore();
+    const pollStore = new PollStore();
+    const codeSubmissionStore = new CodeSubmissionStore();
+    const activityRegistry = new ActivityRegistry();
+
+    const sessionStateManager = new SessionStateManager(
+      activityRegistry,
+      quizStore,
+      pollStore,
+      codeSubmissionStore,
+    );
+
+    sessionStateManager.ensureActivityRegistered("quiz_scope_01", "quiz");
+    sessionStateManager.ensureActivityRegistered("poll_scope_01", "poll");
+    sessionStateManager.ensureActivityRegistered("code_scope_01", "code");
+
+    quizStore.submitAnswer("quiz_scope_01", "student-1", "A");
+    pollStore.submitAnswer("poll_scope_01", "student-1", "B");
+    codeSubmissionStore.storeSubmission(
+      "code_scope_01",
+      "student-1",
+      "public class Solution {}",
+      null,
+    );
+    sessionStateManager.updateActivityPhase("quiz_scope_01", "quiz", "THINK");
+    sessionStateManager.updateActivityPhase("poll_scope_01", "poll", "PAIR");
+    sessionStateManager.updateActivityPhase("code_scope_01", "code", "SHARE");
+
+    const resetSnapshots = sessionStateManager.resetAllActivities();
+    const sessionSnapshot = sessionStateManager.createSessionStateSnapshot();
+
+    expect(resetSnapshots).toHaveLength(3);
+    expect(
+      resetSnapshots.every((activitySnapshot) => activitySnapshot.phase === "INACTIVE"),
+    ).toBe(true);
+    expect(sessionSnapshot.quizActivities).toHaveLength(0);
+    expect(sessionSnapshot.pollActivities).toHaveLength(0);
+    expect(sessionSnapshot.codeActivities).toHaveLength(0);
+  });
 });

@@ -58,6 +58,7 @@ import {
   isPinSubmissionUpdateMessage,
   PinnedSubmissionStateMessage,
 } from "../src/shared/ws/share.js";
+import { isActivityResetMessage } from "../src/shared/ws/reset.js";
 
 import {
   isPeerVisibilityAllowedInPhase,
@@ -248,6 +249,16 @@ export function createApplicationWebSocketServer(
         return;
       }
 
+      if (isActivityResetMessage(parsedMessage)) {
+        handleActivityResetMessage(
+          socket,
+          parsedMessage,
+          existingContext,
+          connectionContexts,
+        );
+        return;
+      }
+
       sendMessage(socket, {
         type: "connect_error",
         payload: {
@@ -334,17 +345,10 @@ function handleInitialConnectMessage(
     },
   };
 
-  const initialStateSyncMessage: StateSyncMessage = {
-    type: "state_sync",
-    payload: {
-      ...lessonSession.sessionStateManager.createSessionStateSnapshot(),
-      peerIdentityMode: lessonSession.peerIdentityManager.getMode(),
-      sessionPresence: createSessionPresencePayload(
-        connectionContext.lessonId,
-        connectionContexts,
-      ),
-    },
-  };
+  const initialStateSyncMessage = createStateSyncMessage(
+    connectionContext.lessonId,
+    connectionContexts,
+  );
 
   sendMessage(socket, connectAckMessage);
   sendMessage(socket, initialStateSyncMessage);
@@ -357,6 +361,36 @@ function handleInitialConnectMessage(
     connectionContexts,
     initialStateSyncMessage.payload.activities,
   );
+}
+
+function handleActivityResetMessage(
+  socket: WebSocket,
+  message: { payload: { scope: "activity" | "all"; activityId?: string; activityType?: "quiz" | "poll" | "code" } },
+  connectionContext: ConnectionContext,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  const lessonSession = getOrCreateLessonSession(connectionContext.lessonId);
+
+  if (connectionContext.role !== "teacher") {
+    sendMessage(socket, {
+      type: "connect_error",
+      payload: {
+        message: "Only teachers may reset activity state.",
+      },
+    });
+    return;
+  }
+
+  if (message.payload.scope === "activity") {
+    lessonSession.sessionStateManager.resetActivity(
+      message.payload.activityId!,
+      message.payload.activityType!,
+    );
+  } else {
+    lessonSession.sessionStateManager.resetAllActivities();
+  }
+
+  broadcastStateSync(connectionContext.lessonId, connectionContexts);
 }
 
 function handleQuizAnswerMessage(
@@ -855,6 +889,37 @@ function handlePinSubmissionUpdateMessage(
     connectionContexts,
     pinnedSubmissionStateMessage,
   );
+}
+
+function createStateSyncMessage(
+  lessonId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): StateSyncMessage {
+  const lessonSession = getOrCreateLessonSession(lessonId);
+
+  return {
+    type: "state_sync",
+    payload: {
+      ...lessonSession.sessionStateManager.createSessionStateSnapshot(),
+      peerIdentityMode: lessonSession.peerIdentityManager.getMode(),
+      sessionPresence: createSessionPresencePayload(lessonId, connectionContexts),
+    },
+  };
+}
+
+function broadcastStateSync(
+  lessonId: string,
+  connectionContexts: Map<WebSocket, ConnectionContext>,
+): void {
+  const stateSyncMessage = createStateSyncMessage(lessonId, connectionContexts);
+
+  for (const [socket, context] of connectionContexts.entries()) {
+    if (context.lessonId !== lessonId) {
+      continue;
+    }
+
+    sendMessage(socket, stateSyncMessage);
+  }
 }
 
 function tryParseJson(value: string): unknown {
