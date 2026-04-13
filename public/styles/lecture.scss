@@ -28,6 +28,13 @@ html[data-qi-lecture-mode="student"] .qi-teacher-only-slide {
   display: none !important;
 }
 
+html[data-qi-lecture-mode="student"]
+  .reveal
+  .slides
+  section:has(.qi-teacher-only-slide) {
+  display: none !important;
+}
+
 html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
   display: block;
 }
@@ -68,6 +75,23 @@ html[data-qi-lecture-mode="teacher-slide"] .qi-teacher-only-slide {
 .reveal .slides section.present:has(.qi-code-editor) {
   overflow-y: visible;
   padding-right: 0;
+}
+
+html[data-qi-lecture-mode="teacher-slide"]
+  .reveal
+  .slides
+  section.present:has(.qi-quiz),
+html[data-qi-lecture-mode="teacher-slide"]
+  .reveal
+  .slides
+  section.present:has(.qi-poll),
+html[data-qi-lecture-mode="teacher-slide"]
+  .reveal
+  .slides
+  section.present:has(.qi-code-editor) {
+  max-height: 92vh;
+  overflow-y: auto;
+  padding-right: 0.35rem;
 }
 
 .reveal .slides section:has(.qi-quiz) h2,

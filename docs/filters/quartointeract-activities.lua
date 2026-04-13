@@ -211,16 +211,16 @@ local function render_teacher_poll_slide(activity_definition)
     [[
 <div
   class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
   data-teacher-slide-kind="poll-chart"
   data-qi-activity-id="%s"
 >
-  <h2>%s · Poll chart</h2>
   <div data-teacher-poll-chart>
     Waiting for live poll data...
   </div>
 </div>]],
-    escape_html(activity_definition.activityId),
-    escape_html(activity_definition.title)
+    escape_html(activity_definition.title .. " · Poll chart"),
+    escape_html(activity_definition.activityId)
   )
 end
 
@@ -273,14 +273,14 @@ local function render_teacher_code_slide(activity_definition)
     [[
 <div
   class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
   data-teacher-slide-kind="pinned-code"
   data-qi-activity-id="%s"
 >
-  <h2>%s · Share slide</h2>
   <pre data-teacher-pinned-code-output>No pinned submission yet.</pre>
 </div>]],
-    escape_html(activity_definition.activityId),
-    escape_html(activity_definition.title)
+    escape_html(activity_definition.title .. " · Share slide"),
+    escape_html(activity_definition.activityId)
   )
 end
 
@@ -383,6 +383,23 @@ function Div(div)
 end
 
 function Pandoc(doc)
+  local rebuilt_blocks = {}
+
+  for _, block in ipairs(doc.blocks) do
+    if block.t == "RawBlock" and block.format == "html" then
+      local teacher_slide_title =
+        block.text:match('data%-teacher%-slide%-title="([^"]+)"')
+
+      if teacher_slide_title then
+        table.insert(rebuilt_blocks, pandoc.Header(2, teacher_slide_title))
+      end
+    end
+
+    table.insert(rebuilt_blocks, block)
+  end
+
+  doc.blocks = rebuilt_blocks
+
   os.execute("mkdir -p generated")
   os.execute(string.format("mkdir -p generated/lessons/%s", lesson_config.lessonId))
   os.execute(string.format("mkdir -p ../../generated/lessons/%s", lesson_config.lessonId))
