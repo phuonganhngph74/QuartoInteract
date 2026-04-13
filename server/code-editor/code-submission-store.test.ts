@@ -153,4 +153,227 @@ describe("CodeSubmissionStore", () => {
 
     expect(sharedPreview).toBeNull();
   });
+
+  it("prefers non-passing peers for a student who passes all tests", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-pass", "pass_all");
+    storeSubmissionWithOutcome(submissionStore, "student-partial", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-hard", "hard_fail");
+
+    const peerSolutions = submissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-pass",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 2,
+      },
+    );
+
+    expect(peerSolutions.map((preview) => preview.label)).toEqual([
+      "student-partial",
+      "student-hard",
+    ]);
+  });
+
+  it("prefers a passing peer for a hard-failing student", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-pass", "pass_all");
+    storeSubmissionWithOutcome(submissionStore, "student-partial", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-hard", "hard_fail");
+
+    const peerSolutions = submissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-hard",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 2,
+      },
+    );
+
+    expect(peerSolutions.map((preview) => preview.label)).toEqual([
+      "student-pass",
+      "student-partial",
+    ]);
+  });
+
+  it("falls back to partial-fail peers before hard-fail peers when nobody passes", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-partial-a", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-partial-b", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-hard", "hard_fail");
+
+    const peerSolutions = submissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-hard",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 2,
+      },
+    );
+
+    expect(peerSolutions).toHaveLength(2);
+    expect(peerSolutions.every((preview) => preview.label.startsWith("student-partial"))).toBe(
+      true,
+    );
+  });
+
+  it("falls back to hard-fail peers before other partial peers for a partial solution when nobody passes", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-partial-a", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-partial-b", "partial_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-hard", "hard_fail");
+
+    const peerSolutions = submissionStore.getPeerSolutionPreviews(
+      "code_swap_01",
+      "student-partial-a",
+      {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 2,
+      },
+    );
+
+    expect(peerSolutions.map((preview) => preview.label)).toEqual([
+      "student-hard",
+      "student-partial-b",
+    ]);
+  });
+
+  it("creates stable one-to-one pairings that are reciprocal when the class size is even", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-pass-a", "pass_all");
+    storeSubmissionWithOutcome(submissionStore, "student-pass-b", "pass_all");
+    storeSubmissionWithOutcome(
+      submissionStore,
+      "student-partial-a",
+      "partial_fail",
+    );
+    storeSubmissionWithOutcome(submissionStore, "student-hard-a", "hard_fail");
+
+    const passPeerLabels = submissionStore
+      .getPeerSolutionPreviews("code_swap_01", "student-pass-a", {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 3,
+      })
+      .map((preview) => preview.label);
+    const partialPeerLabels = submissionStore
+      .getPeerSolutionPreviews("code_swap_01", "student-partial-a", {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 3,
+      })
+      .map((preview) => preview.label);
+
+    expect(passPeerLabels).toEqual(["student-partial-a"]);
+    expect(partialPeerLabels).toEqual(["student-pass-a"]);
+  });
+
+  it("creates a single trio when the class size is odd so nobody is left without peers", () => {
+    const submissionStore = new CodeSubmissionStore();
+
+    storeSubmissionWithOutcome(submissionStore, "student-pass-a", "pass_all");
+    storeSubmissionWithOutcome(submissionStore, "student-pass-b", "pass_all");
+    storeSubmissionWithOutcome(
+      submissionStore,
+      "student-partial-a",
+      "partial_fail",
+    );
+    storeSubmissionWithOutcome(submissionStore, "student-hard-a", "hard_fail");
+    storeSubmissionWithOutcome(submissionStore, "student-hard-b", "hard_fail");
+
+    const hardPeerLabels = submissionStore
+      .getPeerSolutionPreviews("code_swap_01", "student-hard-b", {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 3,
+      })
+      .map((preview) => preview.label);
+    const partialPeerLabels = submissionStore
+      .getPeerSolutionPreviews("code_swap_01", "student-partial-a", {
+        mode: "pseudonym",
+        resolvePseudonym: (connectionId) => connectionId,
+        limit: 3,
+      })
+      .map((preview) => preview.label);
+
+    expect(hardPeerLabels).toEqual(["student-pass-a", "student-partial-a"]);
+    expect(partialPeerLabels).toContain("student-pass-a");
+    expect(partialPeerLabels).toContain("student-hard-b");
+  });
 });
+
+function storeSubmissionWithOutcome(
+  submissionStore: CodeSubmissionStore,
+  connectionId: string,
+  outcome: "pass_all" | "partial_fail" | "hard_fail",
+): void {
+  const receivedAt = Date.now();
+
+  submissionStore.storeSubmission(
+    "code_swap_01",
+    connectionId,
+    `public class Solution { static String id = "${connectionId}"; }`,
+    buildResultForOutcome("code_swap_01", outcome, receivedAt),
+  );
+}
+
+function buildResultForOutcome(
+  activityId: string,
+  outcome: "pass_all" | "partial_fail" | "hard_fail",
+  receivedAt: number,
+) {
+  if (outcome === "pass_all") {
+    return {
+      activityId,
+      compiled: true,
+      tests: [
+        {
+          name: "test-1",
+          passed: true,
+          expected: "1",
+          actual: "1",
+        },
+      ],
+      receivedAt,
+    };
+  }
+
+  if (outcome === "partial_fail") {
+    return {
+      activityId,
+      compiled: true,
+      tests: [
+        {
+          name: "test-1",
+          passed: true,
+          expected: "1",
+          actual: "1",
+        },
+        {
+          name: "test-2",
+          passed: false,
+          expected: "2",
+          actual: "0",
+        },
+      ],
+      receivedAt,
+    };
+  }
+
+  return {
+    activityId,
+    compiled: false,
+    compilationError: "missing semicolon",
+    tests: [],
+    receivedAt,
+  };
+}

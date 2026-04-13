@@ -19,6 +19,19 @@ export interface CodeSubmissionRecord {
 }
 
 type SubmissionMap = Map<string, CodeSubmissionRecord>;
+type SubmissionOutcome = "pass_all" | "partial_fail" | "hard_fail";
+type HardFailReason =
+  | "compilation_error"
+  | "runtime_error"
+  | "timeout"
+  | "missing_result";
+
+interface SubmissionEvaluation {
+  failedCount: number;
+  hardFailReason: HardFailReason | null;
+  outcome: SubmissionOutcome;
+  passedCount: number;
+}
 
 export interface PeerPreviewOptions {
   mode: PeerIdentityMode;
@@ -97,13 +110,30 @@ export class CodeSubmissionStore {
     excludeConnectionId: string,
     options: PeerPreviewOptions,
   ): PeerSolutionPreview[] {
-    const eligibleSubmissions = this.getLatestSubmissions(activityId).filter(
-      (submissionRecord) => submissionRecord.connectionId !== excludeConnectionId,
+    const latestSubmissions = this.getLatestSubmissions(activityId);
+    const requesterSubmission = latestSubmissions.find(
+      (submissionRecord) => submissionRecord.connectionId === excludeConnectionId,
     );
-    const selectedSubmissions = pickRandomItems(
-      eligibleSubmissions,
-      options.limit ?? 2,
-    );
+    const requesterEvaluation = evaluateSubmission(requesterSubmission ?? null);
+    const peerGroups = buildPeerGroups(latestSubmissions);
+    const requesterGroup =
+      peerGroups.find((group) =>
+        group.some(
+          (submissionRecord) =>
+            submissionRecord.connectionId === excludeConnectionId,
+        ),
+      ) ?? [];
+    const selectedSubmissions = requesterGroup
+      .filter((submissionRecord) => submissionRecord.connectionId !== excludeConnectionId)
+      .sort((leftSubmission, rightSubmission) =>
+        comparePeerCandidates(
+          leftSubmission,
+          rightSubmission,
+          requesterSubmission ?? null,
+          requesterEvaluation,
+        ),
+      )
+      .slice(0, options.limit ?? 2);
 
     return selectedSubmissions.map((submissionRecord, index) => ({
       label:
@@ -178,20 +208,347 @@ export class CodeSubmissionStore {
   }
 }
 
-function pickRandomItems<T>(items: T[], limit: number): T[] {
-  if (items.length <= limit) {
-    return items;
+function comparePeerCandidates(
+  leftSubmission: CodeSubmissionRecord,
+  rightSubmission: CodeSubmissionRecord,
+  requesterSubmission: CodeSubmissionRecord | null,
+  requesterEvaluation: SubmissionEvaluation,
+): number {
+  const leftEvaluation = evaluateSubmission(leftSubmission);
+  const rightEvaluation = evaluateSubmission(rightSubmission);
+  const requesterPreferences = getOutcomePreferences(requesterEvaluation.outcome);
+  const leftPreferenceIndex = requesterPreferences.indexOf(leftEvaluation.outcome);
+  const rightPreferenceIndex = requesterPreferences.indexOf(rightEvaluation.outcome);
+
+  if (leftPreferenceIndex !== rightPreferenceIndex) {
+    return leftPreferenceIndex - rightPreferenceIndex;
   }
 
-  const shuffledItems = [...items];
-
-  for (let currentIndex = shuffledItems.length - 1; currentIndex > 0; currentIndex -= 1) {
-    const randomIndex = Math.floor(Math.random() * (currentIndex + 1));
-    const currentItem = shuffledItems[currentIndex]!;
-    const randomItem = shuffledItems[randomIndex]!;
-    shuffledItems[currentIndex] = randomItem;
-    shuffledItems[randomIndex] = currentItem;
+  if (leftEvaluation.outcome === "pass_all" && rightEvaluation.outcome === "pass_all") {
+    return comparePassCandidates(leftSubmission, rightSubmission);
   }
 
-  return shuffledItems.slice(0, limit);
+  if (
+    leftEvaluation.outcome === "partial_fail" &&
+    rightEvaluation.outcome === "partial_fail"
+  ) {
+    return comparePartialFailCandidates(
+      leftSubmission,
+      leftEvaluation,
+      rightSubmission,
+      rightEvaluation,
+      requesterEvaluation,
+    );
+  }
+
+  if (
+    leftEvaluation.outcome === "hard_fail" &&
+    rightEvaluation.outcome === "hard_fail"
+  ) {
+    return compareHardFailCandidates(
+      leftSubmission,
+      leftEvaluation,
+      rightSubmission,
+      rightEvaluation,
+      requesterEvaluation,
+    );
+  }
+
+  if (
+    leftEvaluation.outcome === "partial_fail" &&
+    rightEvaluation.outcome === "hard_fail"
+  ) {
+    return compareCrossOutcomeCandidates(
+      leftSubmission,
+      leftEvaluation,
+      rightSubmission,
+      rightEvaluation,
+      requesterEvaluation,
+    );
+  }
+
+  if (
+    leftEvaluation.outcome === "hard_fail" &&
+    rightEvaluation.outcome === "partial_fail"
+  ) {
+    return -compareCrossOutcomeCandidates(
+      rightSubmission,
+      rightEvaluation,
+      leftSubmission,
+      leftEvaluation,
+      requesterEvaluation,
+    );
+  }
+
+  return compareBySubmissionIdentity(leftSubmission, rightSubmission);
+}
+
+function comparePassCandidates(
+  leftSubmission: CodeSubmissionRecord,
+  rightSubmission: CodeSubmissionRecord,
+): number {
+  return compareBySubmissionIdentity(leftSubmission, rightSubmission);
+}
+
+function comparePartialFailCandidates(
+  leftSubmission: CodeSubmissionRecord,
+  leftEvaluation: SubmissionEvaluation,
+  rightSubmission: CodeSubmissionRecord,
+  rightEvaluation: SubmissionEvaluation,
+  requesterEvaluation: SubmissionEvaluation,
+): number {
+  if (requesterEvaluation.outcome === "partial_fail") {
+    const leftDifference = Math.abs(
+      leftEvaluation.failedCount - requesterEvaluation.failedCount,
+    );
+    const rightDifference = Math.abs(
+      rightEvaluation.failedCount - requesterEvaluation.failedCount,
+    );
+
+    if (leftDifference !== rightDifference) {
+      return rightDifference - leftDifference;
+    }
+  }
+
+  if (leftEvaluation.failedCount !== rightEvaluation.failedCount) {
+    return leftEvaluation.failedCount - rightEvaluation.failedCount;
+  }
+
+  return compareBySubmissionIdentity(leftSubmission, rightSubmission);
+}
+
+function compareHardFailCandidates(
+  leftSubmission: CodeSubmissionRecord,
+  leftEvaluation: SubmissionEvaluation,
+  rightSubmission: CodeSubmissionRecord,
+  rightEvaluation: SubmissionEvaluation,
+  requesterEvaluation: SubmissionEvaluation,
+): number {
+  if (
+    requesterEvaluation.outcome === "hard_fail" &&
+    requesterEvaluation.hardFailReason
+  ) {
+    const leftMatchesReason =
+      leftEvaluation.hardFailReason === requesterEvaluation.hardFailReason;
+    const rightMatchesReason =
+      rightEvaluation.hardFailReason === requesterEvaluation.hardFailReason;
+
+    if (leftMatchesReason !== rightMatchesReason) {
+      return leftMatchesReason ? 1 : -1;
+    }
+  }
+
+  return compareBySubmissionIdentity(leftSubmission, rightSubmission);
+}
+
+function compareCrossOutcomeCandidates(
+  leftSubmission: CodeSubmissionRecord,
+  leftEvaluation: SubmissionEvaluation,
+  rightSubmission: CodeSubmissionRecord,
+  rightEvaluation: SubmissionEvaluation,
+  requesterEvaluation: SubmissionEvaluation,
+): number {
+  if (requesterEvaluation.outcome === "pass_all") {
+    if (leftEvaluation.failedCount !== rightEvaluation.failedCount) {
+      return leftEvaluation.failedCount - rightEvaluation.failedCount;
+    }
+  }
+
+  if (requesterEvaluation.outcome === "hard_fail") {
+    if (leftEvaluation.failedCount !== rightEvaluation.failedCount) {
+      return leftEvaluation.failedCount - rightEvaluation.failedCount;
+    }
+  }
+
+  return compareBySubmissionIdentity(leftSubmission, rightSubmission);
+}
+
+function compareBySubmissionIdentity(
+  leftSubmission: CodeSubmissionRecord,
+  rightSubmission: CodeSubmissionRecord,
+): number {
+  return leftSubmission.connectionId.localeCompare(rightSubmission.connectionId);
+}
+
+function evaluateSubmission(
+  submissionRecord: CodeSubmissionRecord | null,
+): SubmissionEvaluation {
+  const latestResult = submissionRecord?.latestResult;
+  const passedCount =
+    latestResult?.tests.filter((testResult) => testResult.passed).length ?? 0;
+  const failedCount =
+    latestResult?.tests.filter((testResult) => !testResult.passed).length ?? 0;
+
+  if (!latestResult) {
+    return {
+      outcome: "hard_fail",
+      passedCount,
+      failedCount,
+      hardFailReason: "missing_result",
+    };
+  }
+
+  if (!latestResult.compiled) {
+    return {
+      outcome: "hard_fail",
+      passedCount,
+      failedCount,
+      hardFailReason: "compilation_error",
+    };
+  }
+
+  if (latestResult.runtimeError) {
+    return {
+      outcome: "hard_fail",
+      passedCount,
+      failedCount,
+      hardFailReason: "runtime_error",
+    };
+  }
+
+  if (latestResult.timeout) {
+    return {
+      outcome: "hard_fail",
+      passedCount,
+      failedCount,
+      hardFailReason: "timeout",
+    };
+  }
+
+  if (failedCount === 0) {
+    return {
+      outcome: "pass_all",
+      passedCount,
+      failedCount,
+      hardFailReason: null,
+    };
+  }
+
+  return {
+    outcome: "partial_fail",
+    passedCount,
+    failedCount,
+    hardFailReason: null,
+  };
+}
+
+function getOutcomePreferences(
+  outcome: SubmissionOutcome,
+): SubmissionOutcome[] {
+  if (outcome === "pass_all") {
+    return ["partial_fail", "hard_fail", "pass_all"];
+  }
+
+  if (outcome === "partial_fail") {
+    return ["pass_all", "hard_fail", "partial_fail"];
+  }
+
+  return ["pass_all", "partial_fail", "hard_fail"];
+}
+
+function buildPeerGroups(
+  submissions: CodeSubmissionRecord[],
+): CodeSubmissionRecord[][] {
+  const passAllSubmissions: CodeSubmissionRecord[] = [];
+  const partialFailSubmissions: CodeSubmissionRecord[] = [];
+  const hardFailSubmissions: CodeSubmissionRecord[] = [];
+
+  for (const submission of submissions) {
+    const evaluation = evaluateSubmission(submission);
+
+    if (evaluation.outcome === "pass_all") {
+      passAllSubmissions.push(submission);
+      continue;
+    }
+
+    if (evaluation.outcome === "partial_fail") {
+      partialFailSubmissions.push(submission);
+      continue;
+    }
+
+    hardFailSubmissions.push(submission);
+  }
+
+  passAllSubmissions.sort(compareBySubmissionIdentity);
+  partialFailSubmissions.sort(compareBySubmissionIdentity);
+  hardFailSubmissions.sort(compareBySubmissionIdentity);
+
+  const groups: CodeSubmissionRecord[][] = [];
+
+  pairBuckets(groups, passAllSubmissions, partialFailSubmissions);
+  pairBuckets(groups, passAllSubmissions, hardFailSubmissions);
+  pairBuckets(groups, partialFailSubmissions, hardFailSubmissions);
+  pairWithinBucket(groups, partialFailSubmissions);
+  pairWithinBucket(groups, hardFailSubmissions);
+  pairWithinBucket(groups, passAllSubmissions);
+
+  const leftoverSubmissions = [
+    ...passAllSubmissions,
+    ...partialFailSubmissions,
+    ...hardFailSubmissions,
+  ];
+
+  if (leftoverSubmissions.length === 1) {
+    assignLeftoverSubmission(groups, leftoverSubmissions[0]!);
+  }
+
+  return groups;
+}
+
+function pairBuckets(
+  groups: CodeSubmissionRecord[][],
+  primaryBucket: CodeSubmissionRecord[],
+  secondaryBucket: CodeSubmissionRecord[],
+): void {
+  while (primaryBucket.length > 0 && secondaryBucket.length > 0) {
+    groups.push([primaryBucket.shift()!, secondaryBucket.shift()!]);
+  }
+}
+
+function pairWithinBucket(
+  groups: CodeSubmissionRecord[][],
+  bucket: CodeSubmissionRecord[],
+): void {
+  while (bucket.length >= 2) {
+    groups.push([bucket.shift()!, bucket.shift()!]);
+  }
+}
+
+function assignLeftoverSubmission(
+  groups: CodeSubmissionRecord[][],
+  leftoverSubmission: CodeSubmissionRecord,
+): void {
+  if (groups.length === 0) {
+    groups.push([leftoverSubmission]);
+    return;
+  }
+
+  const leftoverEvaluation = evaluateSubmission(leftoverSubmission);
+  let bestGroupIndex = 0;
+  let bestGroupScore = Number.POSITIVE_INFINITY;
+
+  groups.forEach((group, groupIndex) => {
+    const groupScore = scoreGroupForLeftover(group, leftoverEvaluation);
+
+    if (groupScore < bestGroupScore) {
+      bestGroupScore = groupScore;
+      bestGroupIndex = groupIndex;
+    }
+  });
+
+  groups[bestGroupIndex] = [...groups[bestGroupIndex]!, leftoverSubmission];
+}
+
+function scoreGroupForLeftover(
+  group: CodeSubmissionRecord[],
+  leftoverEvaluation: SubmissionEvaluation,
+): number {
+  const preferredOutcomes = getOutcomePreferences(leftoverEvaluation.outcome);
+  const sizePenalty = group.length > 2 ? 1000 : group.length * 100;
+  const preferencePenalty = group.reduce((total, submissionRecord) => {
+    const groupOutcome = evaluateSubmission(submissionRecord).outcome;
+    return total + preferredOutcomes.indexOf(groupOutcome);
+  }, 0);
+
+  return sizePenalty + preferencePenalty;
 }
