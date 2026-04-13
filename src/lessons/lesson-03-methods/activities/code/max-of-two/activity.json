@@ -1,0 +1,11 @@
+{
+  "activityId": "code_max_of_two",
+  "title": "Slide 8 · Max of two exercise",
+  "slideLabel": "EP 3 · Code + TPS",
+  "prompt": "Implement a method that returns the larger of two integer values.",
+  "language": "java",
+  "starterFile": "Starter.java",
+  "harnessFile": "Harness.java",
+  "timeoutMs": 4000,
+  "peerPreviewLimit": 2
+}

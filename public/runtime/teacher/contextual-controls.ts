@@ -1,12 +1,13 @@
 import type { SelectedActivitySummary } from "./activity-navigation.js";
 
 export interface ContextualControlsDependencies {
+  activityChartSectionElement: HTMLElement;
   codeFilterSectionElement: HTMLElement;
+  currentPeerIdentitySectionElement: HTMLElement;
   peerIdentitySectionElement: HTMLElement;
   timerSectionElement: HTMLElement;
   revealSectionElement: HTMLElement;
   codeReviewSectionElement: HTMLElement;
-  detailedCodeSectionElement: HTMLElement;
   phaseButtonElements: {
     think: HTMLButtonElement;
     pair: HTMLButtonElement;
@@ -23,12 +24,13 @@ export function createContextualControlsController(
   dependencies: ContextualControlsDependencies,
 ): ContextualControlsController {
   const {
+    activityChartSectionElement,
     codeFilterSectionElement,
+    currentPeerIdentitySectionElement,
     peerIdentitySectionElement,
     timerSectionElement,
     revealSectionElement,
     codeReviewSectionElement,
-    detailedCodeSectionElement,
     phaseButtonElements,
   } = dependencies;
 
@@ -40,11 +42,12 @@ export function createContextualControlsController(
 
     timerSectionElement.hidden = false;
 
+    activityChartSectionElement.hidden = selectedType === "code";
     revealSectionElement.hidden = selectedType !== "quiz";
+    currentPeerIdentitySectionElement.hidden = selectedType !== "code";
     peerIdentitySectionElement.hidden = selectedType !== "code";
     codeFilterSectionElement.hidden = selectedType !== "code";
     codeReviewSectionElement.hidden = selectedType !== "code";
-    detailedCodeSectionElement.hidden = selectedType !== "code";
 
     updatePhaseButtonState(selectedPhase);
   }

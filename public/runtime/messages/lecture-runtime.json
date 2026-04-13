@@ -1,0 +1,28 @@
+{
+  "badge": {
+    "loading": "Student runtime loading...",
+    "alreadyConnected": "Student socket already connected.",
+    "connecting": "Connecting student socket...",
+    "invalidServerMessage": "Invalid server message",
+    "connectionClosed": "Connection closed",
+    "websocketError": "WebSocket error",
+    "connectedAs": "Connected as {role}"
+  },
+  "log": {
+    "connectionOpened": "[QuartoInteract] Student WebSocket connection opened. Sending authentication message...",
+    "messageReceived": "[QuartoInteract] Student message received:",
+    "connectionClosed": "[QuartoInteract] Student WebSocket connection closed.",
+    "websocketError": "[QuartoInteract] Student WebSocket error:",
+    "badgeMissing": "Connection badge element not found.",
+    "parseFailed": "Failed to parse server message:"
+  },
+  "submission": {
+    "submittedAnswer": "Submitted answer: {answer}",
+    "codeSubmitted": "Code submitted to the teacher"
+  },
+  "displayName": {
+    "storageKey": "qi_student_display_name",
+    "prompt": "Choose a display name for Pair phase. This can be a pseudonym like LionKing or JustinBieber.",
+    "fallbackPrefix": "student-"
+  }
+}

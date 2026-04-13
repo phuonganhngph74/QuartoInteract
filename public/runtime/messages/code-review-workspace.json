@@ -1,0 +1,40 @@
+{
+  "workspace": {
+    "noCodeActivitySelected": "No code activity selected.",
+    "pinRequiresSharePhase": "Pinning becomes active during Share phase.",
+    "noSubmissionMatchesFilter": "No submission matches the current filter.",
+    "selectSubmissionToPin": "Select a submission and pin it for the Share phase.",
+    "selectedSubmission": "Selected submission: {submittedId}.",
+    "pinnedSubmission": "Pinned submission: {submittedId}.",
+    "noSubmissionForPreview": "No submission is currently available for preview."
+  },
+  "socket": {
+    "pinUnavailable": "The teacher WebSocket is not connected or no submission is selected. Cannot pin submission.",
+    "clearUnavailable": "The teacher WebSocket is not connected. Cannot clear pin."
+  },
+  "request": {
+    "pinSent": "Pin request sent for {submittedId}.",
+    "clearSent": "Clear pin request sent for {activityId}."
+  },
+  "preview": {
+    "noneTitle": "No submission selected",
+    "noneStatus": "No submission available",
+    "noneTests": "No test summary available",
+    "noneCode": "No code preview available",
+    "meta": "{submittedAt} · {activityId} · {submittedId}{pinnedSuffix}",
+    "pinnedSuffix": " · pinned",
+    "tests": "{passedCount} passed · {failedCount} failed"
+  },
+  "rail": {
+    "noSubmissions": "No code submissions match the current filters.",
+    "pinned": "Pinned",
+    "tests": "{passedCount} passed · {failedCount} failed"
+  },
+  "statusLabel": {
+    "timeout": "Timed out",
+    "runtimeError": "Runtime error",
+    "compilationError": "Compilation error",
+    "passed": "Passed all tests",
+    "failed": "Failed tests"
+  }
+}

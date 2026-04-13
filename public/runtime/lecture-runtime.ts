@@ -3,9 +3,10 @@ import {
   CodeSubmissionAckMessage,
 } from "../../src/shared/ws/code-editor.js";
 import {
-  ActivityStateSummary,
   ConnectAckMessage,
   ConnectErrorMessage,
+  PollActivityStateSummary,
+  QuizActivityStateSummary,
   StateSyncMessage,
 } from "../../src/shared/ws/connect.js";
 import {
@@ -15,6 +16,7 @@ import {
 import { PollSubmissionAckMessage } from "../../src/shared/ws/poll.js";
 import type { PollAggregateMessage } from "../../src/shared/ws/poll.js";
 import {
+  QuizAggregateMessage,
   QuizRevealStateMessage,
   QuizSubmissionAckMessage,
 } from "../../src/shared/ws/quiz.js";
@@ -25,6 +27,7 @@ import {
   handleCodeResultMessage,
   registerCodeEditorController,
 } from "./code-editor/code-editor-controler.js";
+import { highlightContextCodeBlocks } from "./code-editor/highlight-code.js";
 import {
   findCodeEditorBindings,
   updateCodeEditorStatus,
@@ -41,25 +44,38 @@ import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
 import {
-  applyActivityTimerState,
-  hideActivityTimer,
-} from "./tps/timer-display.js";
-import {
   applyPinnedSubmissionState,
   hidePinnedSubmission,
 } from "./code-editor/share-artifact-view.js";
 import { validateRenderedActivityContract } from "./activity-contract-validation.js";
 import { getLessonRouteInfo } from "./lesson-path.js";
 import {
-  initializeTeacherSlideRuntime,
   renderTeacherPinnedSubmission,
+  renderTeacherPinnedSubmissionSummary,
+  renderTeacherSlidePollSummary,
   renderTeacherSlidePollAggregate,
+  renderTeacherSlideQuizAggregate,
+  renderTeacherSlideQuizSummary,
 } from "./teacher-slide-runtime.js";
+import { formatMessage } from "./i18n/format-message.js";
+import messages from "./messages/lecture-runtime.json";
+import {
+  applyActivityStateFromSessionSnapshot,
+  applyCodePhaseSideEffects,
+  applyDefaultInactiveState,
+} from "./lecture/activity-state.js";
+import {
+  attachConnectionBadge,
+  updateConnectionBadge,
+} from "./lecture/connection-badge.js";
+import { removeTeacherCompanionSlidesInStudentMode } from "./lecture/teacher-companion-slides.js";
+import { initializeTeacherSlideRuntime } from "./teacher-slide-runtime.js";
 
 type StudentServerMessage =
   | ConnectAckMessage
   | ConnectErrorMessage
   | QuizSubmissionAckMessage
+  | QuizAggregateMessage
   | QuizRevealStateMessage
   | PollSubmissionAckMessage
   | PollAggregateMessage
@@ -79,12 +95,15 @@ initializeLectureRuntime();
 function initializeLectureRuntime(): void {
   applyLectureModeCssHooks();
   void validateRenderedActivityContract();
+  highlightContextCodeBlocks();
 
   if (isTeacherSlideMode()) {
     initializeTeacherSlideRuntime();
+  } else {
+    removeTeacherCompanionSlidesInStudentMode();
   }
 
-  attachConnectionBadge();
+  attachConnectionBadge(messages.badge.loading);
   connectStudentSocket();
   applyDefaultInactiveState();
 
@@ -102,37 +121,17 @@ function initializeLectureRuntime(): void {
   });
 }
 
-function applyDefaultInactiveState() {
-  const activityIds = new Set<string>();
-
-  for (const quizBinding of findQuizBindings()) {
-    activityIds.add(quizBinding.activityId);
-  }
-
-  for (const pollBinding of findPollBindings()) {
-    activityIds.add(pollBinding.activityId);
-  }
-
-  for (const codeBinding of findCodeEditorBindings()) {
-    activityIds.add(codeBinding.activityId);
-  }
-
-  for (const activityId of activityIds) {
-    applyActivityPhase(activityId, "INACTIVE");
-  }
-}
-
 function connectStudentSocket() {
   if (
     studentSocket &&
     (studentSocket.readyState === WebSocket.OPEN ||
       studentSocket.readyState === WebSocket.CONNECTING)
   ) {
-    updateConnectionBadge("Student socket already connected.", "connected");
+    updateConnectionBadge(messages.badge.alreadyConnected, "connected");
     return;
   }
 
-  updateConnectionBadge("Connecting student socket...", "pending");
+  updateConnectionBadge(messages.badge.connecting, "pending");
 
   const webSocketProtocol =
     window.location.protocol === "https:" ? "wss" : "ws";
@@ -142,9 +141,7 @@ function connectStudentSocket() {
   studentSocket = socket;
 
   socket.addEventListener("open", () => {
-    console.log(
-      "[QuartoInteract] Student WebSocket connection opened. Sending authentication message...",
-    );
+    console.log(messages.log.connectionOpened);
 
     const lessonRouteInfo = getLessonRouteInfo();
 
@@ -167,11 +164,11 @@ function connectStudentSocket() {
   });
 
   socket.addEventListener("message", (event: MessageEvent<string>) => {
-    console.log("[QuartoInteract] Student message received:", event.data);
+    console.log(messages.log.messageReceived, event.data);
 
     const parsedMessage = tryParseServerMessage(event.data);
     if (!parsedMessage) {
-      updateConnectionBadge("Invalid server message", "error");
+      updateConnectionBadge(messages.badge.invalidServerMessage, "error");
       return;
     }
 
@@ -179,20 +176,25 @@ function connectStudentSocket() {
   });
 
   socket.addEventListener("close", () => {
-    console.log("[QuartoInteract] Student WebSocket connection closed.");
-    updateConnectionBadge("Connection closed", "error");
+    console.log(messages.log.connectionClosed);
+    updateConnectionBadge(messages.badge.connectionClosed, "error");
     studentSocket = null;
   });
 
   socket.addEventListener("error", (event) => {
-    console.error("[QuartoInteract] Student WebSocket error:", event);
-    updateConnectionBadge("WebSocket error", "error");
+    console.error(messages.log.websocketError, event);
+    updateConnectionBadge(messages.badge.websocketError, "error");
   });
 }
 
 function handleStudentServerMessage(message: StudentServerMessage) {
   if (message.type === "connect_ack") {
-    updateConnectionBadge(`Connected as ${message.payload.role}`, "connected");
+    updateConnectionBadge(
+      formatMessage(messages.badge.connectedAs, {
+        role: message.payload.role,
+      }),
+      "connected",
+    );
     return;
   }
 
@@ -209,7 +211,9 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     if (matchingQuizBinding) {
       updateQuizStatus(
         matchingQuizBinding,
-        `Submitted answer: ${message.payload.answer}`,
+        formatMessage(messages.submission.submittedAnswer, {
+          answer: message.payload.answer,
+        }),
       );
     }
     return;
@@ -223,9 +227,19 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     if (matchingPollBinding) {
       updatePollStatus(
         matchingPollBinding,
-        `Submitted answer: ${message.payload.answer}`,
+        formatMessage(messages.submission.submittedAnswer, {
+          answer: message.payload.answer,
+        }),
       );
     }
+    return;
+  }
+
+  if (message.type === "quiz_aggregate") {
+    if (isTeacherSlideMode()) {
+      renderTeacherSlideQuizAggregate(message);
+    }
+
     return;
   }
 
@@ -244,7 +258,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
     if (matchingCodeBinding) {
       updateCodeEditorStatus(
         matchingCodeBinding,
-        "Code submitted to the teacher",
+        messages.submission.codeSubmitted,
       );
     }
     return;
@@ -280,18 +294,11 @@ function handleStudentServerMessage(message: StudentServerMessage) {
   if (message.type === "phase_change") {
     applyActivityPhase(message.payload.activityId, message.payload.phase);
 
-    if (
-      message.payload.activityType === "code" &&
-      message.payload.phase !== "PAIR"
-    ) {
-      hidePeerSolutions(message.payload.activityId);
-    }
-
-    if (
-      message.payload.activityType === "code" &&
-      message.payload.phase !== "SHARE"
-    ) {
-      hidePinnedSubmission(message.payload.activityId);
+    if (message.payload.activityType === "code") {
+      applyCodePhaseSideEffects(
+        message.payload.activityId,
+        message.payload.phase,
+      );
     }
 
     return;
@@ -304,87 +311,23 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "state_sync") {
     applyActivityStateFromSessionSnapshot(message.payload.activities);
-  }
-}
 
-function applyActivityStateFromSessionSnapshot(
-  activitiesSummaries: ActivityStateSummary[],
-) {
-  resetActivityUiBeforeStateSync();
-
-  for (const activitySummary of activitiesSummaries) {
-    applyActivityPhase(activitySummary.activityId, activitySummary.phase);
-    applyActivityTimerState(activitySummary.activityId, activitySummary.timer);
-
-    if (activitySummary.type === "quiz") {
-      applyQuizRevealState(
-        activitySummary.activityId,
-        activitySummary.revealState.revealed,
+    if (isTeacherSlideMode()) {
+      renderTeacherSlideAggregateSummaries(
+        message.payload.quizActivities,
+        message.payload.pollActivities,
       );
-    }
-
-    if (activitySummary.type === "code") {
-      if (activitySummary.phase !== "PAIR") {
-        hidePeerSolutions(activitySummary.activityId);
-      }
-
-      if (activitySummary.phase === "SHARE") {
-        applyPinnedSubmissionState(
-          activitySummary.activityId,
-          activitySummary.pinnedSubmission,
-        );
-      } else {
-        hidePinnedSubmission(activitySummary.activityId);
-      }
+      message.payload.activities.forEach(renderTeacherPinnedSubmissionSummary);
     }
   }
 }
 
-function resetActivityUiBeforeStateSync() {
-  for (const quizBinding of findQuizBindings()) {
-    applyActivityPhase(quizBinding.activityId, "INACTIVE");
-    hideActivityTimer(quizBinding.activityId);
-    applyQuizRevealState(quizBinding.activityId, false);
-  }
-
-  for (const pollBinding of findPollBindings()) {
-    applyActivityPhase(pollBinding.activityId, "INACTIVE");
-    hideActivityTimer(pollBinding.activityId);
-  }
-
-  for (const codeBinding of findCodeEditorBindings()) {
-    applyActivityPhase(codeBinding.activityId, "INACTIVE");
-    hideActivityTimer(codeBinding.activityId);
-    hidePeerSolutions(codeBinding.activityId);
-    hidePinnedSubmission(codeBinding.activityId);
-  }
-}
-
-function attachConnectionBadge() {
-  if (document.getElementById("qi-student-connection-badge")) {
-    return;
-  }
-
-  const badgeElement = document.createElement("div");
-  badgeElement.id = "qi-student-connection-badge";
-  badgeElement.className = "qi-connection-badge qi-connection-badge-pending";
-  badgeElement.textContent = "Student runtime loading...";
-
-  document.body.appendChild(badgeElement);
-}
-
-function updateConnectionBadge(
-  message: string,
-  variant: "pending" | "connected" | "error",
-) {
-  const badgeElement = document.getElementById("qi-student-connection-badge");
-  if (!badgeElement) {
-    console.warn("Connection badge element not found.");
-    return;
-  }
-
-  badgeElement.textContent = message;
-  badgeElement.className = `qi-connection-badge qi-connection-badge-${variant}`;
+function renderTeacherSlideAggregateSummaries(
+  quizActivities: QuizActivityStateSummary[],
+  pollActivities: PollActivityStateSummary[],
+): void {
+  quizActivities.forEach(renderTeacherSlideQuizSummary);
+  pollActivities.forEach(renderTeacherSlidePollSummary);
 }
 
 function tryParseServerMessage(
@@ -394,13 +337,13 @@ function tryParseServerMessage(
     const parsed = JSON.parse(rawMessage);
     return parsed as StudentServerMessage;
   } catch (error) {
-    console.error("Failed to parse server message:", error);
+    console.error(messages.log.parseFailed, error);
     return null;
   }
 }
 
 function getOrCreateStudentDisplayName(): string {
-  const storageKey = "qi_student_display_name";
+  const storageKey = messages.displayName.storageKey;
   const existingDisplayName = window.localStorage.getItem(storageKey);
 
   if (existingDisplayName && existingDisplayName.trim()) {
@@ -408,7 +351,7 @@ function getOrCreateStudentDisplayName(): string {
   }
 
   const promptedDisplayName = window.prompt(
-    "Chosse a display name for Pair phase. This can be a pseudonym like LionKing or JustinBieber.",
+    messages.displayName.prompt,
     "",
   );
 
@@ -429,7 +372,9 @@ function normalizeDisplayName(rawValue: string | null): string {
 }
 
 function createFallbackDisplayName(): string {
-  return `student-${Math.random().toString(36).slice(2, 6)}`;
+  return `${messages.displayName.fallbackPrefix}${Math.random()
+    .toString(36)
+    .slice(2, 6)}`;
 }
 
 function isTeacherSlideMode(): boolean {

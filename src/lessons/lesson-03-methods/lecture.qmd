@@ -1,0 +1,131 @@
+---
+title: "Lesson 3 · Methods and Parameters"
+format: revealjs
+---
+
+## Lesson goals
+
+- Explain what a method is in Java.
+- Distinguish between parameters, arguments, and return values.
+- Read and write small methods with clear inputs and outputs.
+
+## Why methods matter
+
+- Methods help us split a problem into smaller steps.
+- A method can be reused many times with different inputs.
+- Good method names make code easier to read.
+
+## Quick check: method basics
+
+::: {.qi-quiz #quiz_method_basics title="Slide 3 · Method basics quiz" correct="B" slide-label="EP 1 · Quiz + Peer Instruction"}
+What is the main purpose of a method in Java?
+
+- To automatically fix syntax errors in the program.
+- To group instructions into a reusable unit that can be called when needed.
+- To store many values in one variable like an array.
+- To replace all variables with constants.
+:::
+
+## Anatomy of a method
+
+```java
+public static int add(int a, int b) {
+  return a + b;
+}
+```
+
+- `int` before the name is the return type.
+- `a` and `b` are parameters.
+- `return` sends a value back to the caller.
+
+## Parameters and arguments
+
+- Parameters are variables in the method definition.
+- Arguments are the concrete values we pass when we call the method.
+- The order of arguments matters.
+
+## Quiz: parameters vs arguments
+
+::: {.qi-quiz #quiz_parameters_arguments title="Slide 6 · Parameters vs arguments" correct="C" slide-label="EP 2 · Quiz + Peer Instruction"}
+Which statement correctly describes parameters and arguments?
+
+- Parameters are the values in the method call, while arguments only exist in the method definition.
+- Parameters and arguments are different words for exactly the same thing in every context.
+- Parameters appear in the method definition, and arguments are the concrete values passed in a method call.
+- Arguments can only be used in methods that return void.
+:::
+
+## Worked example
+
+```java
+int result = add(4, 6);
+System.out.println(result);
+```
+
+- The call `add(4, 6)` uses two arguments.
+- The returned value is stored in `result`.
+
+## Code exercise: max of two
+
+::: {.qi-code-author src="activities/code/max-of-two/activity.json"}
+:::
+
+## Return values
+
+- A method with a non-`void` return type should return a value.
+- The returned value should match the declared return type.
+- Returning early can make code simpler.
+
+## Quiz: return values
+
+::: {.qi-quiz #quiz_return_values title="Slide 10 · Return values quiz" correct="A" slide-label="EP 4 · Quiz + Peer Instruction"}
+What must be true for a method declared as `public static int total()`?
+
+- It should return an int value when it finishes.
+- It can only print a value, not return one.
+- It must always accept exactly one parameter.
+- It can only be called once in a program.
+:::
+
+## Method design tips
+
+- Keep one method focused on one task.
+- Choose descriptive names like `isEven` or `findMax`.
+- Prefer simple inputs and outputs before adding complexity.
+
+## Code exercise: is even
+
+::: {.qi-code-author src="activities/code/is-even/activity.json"}
+:::
+
+## Reading a method call
+
+```java
+boolean answer = isEven(8);
+```
+
+- The method name describes the question.
+- The input is `8`.
+- The result is stored in `answer`.
+
+## Quiz: tracing method calls
+
+::: {.qi-quiz #quiz_tracing_calls title="Slide 14 · Tracing method calls" correct="D" slide-label="EP 6 · Quiz + Peer Instruction"}
+If `isEven(8)` returns `true`, what is stored in `boolean answer = isEven(8);`?
+
+- The method name `isEven`.
+- The number `8`.
+- A printed message only, with no stored value.
+- The boolean value `true`.
+:::
+
+## Exit poll
+
+::: {.qi-poll #poll_confidence_methods title="Slide 15 · Methods confidence poll" slide-label="EP 7 · Confidence poll"}
+How confident do you feel about reading and writing small Java methods right now?
+
+- I am still very unsure.
+- I understand the idea, but I still need a lot of support.
+- I can solve small tasks if I have a bit of time.
+- I feel confident and could explain the basics to someone else.
+:::

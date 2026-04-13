@@ -1,0 +1,28 @@
+{
+  "emptyState": "Select an activity to inspect live metrics.",
+  "common": {
+    "connected": "Connected",
+    "submitted": "Submitted",
+    "studentsLive": "students live",
+    "topAnswer": "Top answer",
+    "answerChoices": "Answer choices",
+    "noAnswersYet": "no answers yet",
+    "studentsCount": "{count} students",
+    "dash": "—"
+  },
+  "code": {
+    "submittedMeta": "code submissions",
+    "passAllTests": "Pass all tests",
+    "passingMeta": "latest passing solutions",
+    "fail": "Fail",
+    "failingMeta": "compile or test failures"
+  },
+  "quiz": {
+    "submittedMeta": "quiz submissions",
+    "answerChoicesMeta": "options with responses"
+  },
+  "poll": {
+    "submittedMeta": "poll responses",
+    "answerChoicesMeta": "response groups"
+  }
+}

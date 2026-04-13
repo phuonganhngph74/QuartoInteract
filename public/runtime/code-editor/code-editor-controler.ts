@@ -1,4 +1,6 @@
 import { CodeResultMessage } from "../../../src/shared/ws/code-editor.js";
+import messages from "../messages/code-editor-runtime.json";
+import { escapeHtml } from "../utils/escape-html.js";
 import {
   CodeEditorBinding,
   findCodeEditorBindings,
@@ -33,32 +35,33 @@ export function handleCodeResultMessage(message: CodeResultMessage) {
   }
 
   if (!message.payload.compiled) {
-    updateCodeEditorStatus(matchingBinding, "Compilation failed");
+    updateCodeEditorStatus(matchingBinding, messages.status.compilationFailed);
     updateCodeEditorOutput(
       matchingBinding,
-      message.payload.compilationError ?? "Unknown compilation error",
+      message.payload.compilationError ??
+        messages.status.unknownCompilationError,
     );
     return;
   }
 
   if (message.payload.timeout) {
-    updateCodeEditorStatus(matchingBinding, "Execution timed out");
+    updateCodeEditorStatus(matchingBinding, messages.status.executionTimedOut);
     updateCodeEditorOutput(
       matchingBinding,
-      "The execution exceeded the time limit",
+      messages.status.executionExceededLimit,
     );
     return;
   }
 
   if (message.payload.runtimeError) {
-    updateCodeEditorStatus(matchingBinding, "Runtime error");
+    updateCodeEditorStatus(matchingBinding, messages.status.runtimeError);
     updateCodeEditorOutput(matchingBinding, message.payload.runtimeError);
     return;
   }
 
   const renderedTestOutput =
     message.payload.tests.length === 0
-      ? '<div class="qi-code-test-empty">No test results available.</div>'
+      ? `<div class="qi-code-test-empty">${messages.tests.empty}</div>`
       : message.payload.tests
           .map(
             (testResult) =>
@@ -71,7 +74,7 @@ export function handleCodeResultMessage(message: CodeResultMessage) {
           )
           .join("");
 
-  updateCodeEditorStatus(matchingBinding, "Execution finished.");
+  updateCodeEditorStatus(matchingBinding, messages.status.executionFinished);
   updateCodeEditorOutputHtml(matchingBinding, renderedTestOutput);
 }
 
@@ -84,7 +87,9 @@ function renderCodeTestResult(testResult: {
   const statusClassName = testResult.passed
     ? "qi-code-test-result-pass"
     : "qi-code-test-result-fail";
-  const statusLabel = testResult.passed ? "PASS" : "FAIL";
+  const statusLabel = testResult.passed
+    ? messages.tests.pass
+    : messages.tests.fail;
 
   return (
     `<div class="qi-code-test-result ${statusClassName}">` +
@@ -93,20 +98,12 @@ function renderCodeTestResult(testResult: {
     `<span class="qi-code-test-result-name">${escapeHtml(testResult.name)}</span>` +
     `</div>` +
     `<div class="qi-code-test-result-grid">` +
-    `<div><span>Expected</span><code>${escapeHtml(testResult.expected)}</code></div>` +
-    `<div><span>Actual</span><code>${escapeHtml(testResult.actual)}</code></div>` +
+    `<div><span>${messages.tests.expected}</span><code>${escapeHtml(testResult.expected)}</code></div>` +
+    `<div><span>${messages.tests.actual}</span><code>${escapeHtml(testResult.actual)}</code></div>` +
     `</div>` +
     `</div>`
   );
 }
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
 function registerSingleCodeEditorBinding(
   binding: CodeEditorBinding,
   dependencies: CodeEditorControllerDependencies,
@@ -119,12 +116,12 @@ function registerSingleCodeEditorBinding(
   binding.runButtonElement.addEventListener("click", () => {
     const socket = dependencies.getSocket();
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      updateCodeEditorStatus(binding, "WebSocket connection is not open.");
+      updateCodeEditorStatus(binding, messages.status.socketNotOpen);
       return;
     }
 
-    updateCodeEditorStatus(binding, "Running code...");
-    updateCodeEditorOutput(binding, "Waiting for results...");
+    updateCodeEditorStatus(binding, messages.status.runningCode);
+    updateCodeEditorOutput(binding, messages.status.waitingForResults);
 
     socket.send(
       JSON.stringify({
@@ -140,11 +137,11 @@ function registerSingleCodeEditorBinding(
   binding.submitButtonElement.addEventListener("click", () => {
     const socket = dependencies.getSocket();
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      updateCodeEditorStatus(binding, "WebSocket connection is not open.");
+      updateCodeEditorStatus(binding, messages.status.socketNotOpen);
       return;
     }
 
-    updateCodeEditorStatus(binding, "Submitting code...");
+    updateCodeEditorStatus(binding, messages.status.submittingCode);
 
     socket.send(
       JSON.stringify({

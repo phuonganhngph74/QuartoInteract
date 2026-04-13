@@ -1,0 +1,21 @@
+{
+  "status": {
+    "compilationFailed": "Compilation failed",
+    "unknownCompilationError": "Unknown compilation error",
+    "executionTimedOut": "Execution timed out",
+    "executionExceededLimit": "The execution exceeded the time limit",
+    "runtimeError": "Runtime error",
+    "executionFinished": "Execution finished.",
+    "socketNotOpen": "WebSocket connection is not open.",
+    "runningCode": "Running code...",
+    "waitingForResults": "Waiting for results...",
+    "submittingCode": "Submitting code..."
+  },
+  "tests": {
+    "empty": "No test results available.",
+    "pass": "PASS",
+    "fail": "FAIL",
+    "expected": "Expected",
+    "actual": "Actual"
+  }
+}

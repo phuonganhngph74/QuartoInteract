@@ -1,6 +1,12 @@
 ## Conceptual Quiz
 
-::: {.qi-quiz-author src="activities/quiz/scope-variable.json"}
+::: {.qi-quiz #quiz_scope_01 title="Slide 8 · Scope quiz" correct="A" slide-label="EP 1 · Quiz + Peer Instruction"}
+Which statement about Java variable scope is correct?
+
+- A local variable declared inside a block is only visible inside that block.
+- A local variable declared inside a method is automatically visible in all classes.
+- A method parameter can only be accessed after the method returns.
+- A local variable stays visible in the next slide once declared.
 :::
 
 ## Java Code Exercise
@@ -10,5 +16,11 @@
 
 ## Confidence Poll
 
-::: {.qi-poll-author src="activities/poll/confidence.json"}
+::: {.qi-poll #poll_confidence_01 title="Slide 22 · Confidence poll" slide-label="EP 3 · Confidence poll"}
+How confident do you feel about the swap exercise right now?
+
+- I am still very unsure.
+- I understand parts of it, but I am not confident yet.
+- I could solve it with a little support.
+- I am confident and could explain it to someone else.
 :::

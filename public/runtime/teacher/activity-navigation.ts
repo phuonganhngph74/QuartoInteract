@@ -2,6 +2,8 @@ import type { DeclarativeActivityType as ActivityType } from "../../../src/share
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
 import type { ActivityPhase } from "../../../src/shared/ws/tps.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-activity-navigation.json";
 
 interface ActivityDisplayMetadata {
   activityId: string;
@@ -31,7 +33,6 @@ interface UtilityInputElements {
   timerActivityIdInputElement: HTMLInputElement;
   timerActivityTypeSelectElement: HTMLSelectElement;
   shareActivityIdInputElement: HTMLInputElement;
-  codeFilterActivityIdInputElement: HTMLInputElement;
 }
 
 export interface ActivityNavigationController {
@@ -271,7 +272,10 @@ export function createActivityNavigationController(
     for (const activity of activities) {
       const nextOptionElement = document.createElement("option");
       nextOptionElement.value = activity.activityId;
-      nextOptionElement.textContent = `${activity.title} (${activity.type})`;
+      nextOptionElement.textContent = formatMessage(messages.selectOption, {
+        title: activity.title,
+        type: activity.type,
+      });
       navigationSelectElement.appendChild(nextOptionElement);
     }
 
@@ -286,13 +290,12 @@ export function createActivityNavigationController(
       null;
 
     if (!selectedActivity) {
-      selectedTitleElement.textContent = "No activity selected";
-      selectedMetaElement.textContent =
-        "Connect the teacher dashboard to load live activity state.";
-      selectedPhaseBadgeElement.textContent = "No phase";
+      selectedTitleElement.textContent = messages.empty.title;
+      selectedMetaElement.textContent = messages.empty.meta;
+      selectedPhaseBadgeElement.textContent = messages.empty.phaseBadge;
       selectedPhaseBadgeElement.className =
         "dashboard-chip dashboard-chip-phase dashboard-chip-phase-inactive";
-      selectedTimerBadgeElement.textContent = "No timer";
+      selectedTimerBadgeElement.textContent = messages.empty.timerBadge;
       syncUtilityInputs(null);
       notifyListeners();
       return;
@@ -328,19 +331,6 @@ export function createActivityNavigationController(
     utilityInputElements.timerActivityTypeSelectElement.value = nextActivityType;
     utilityInputElements.shareActivityIdInputElement.value =
       activity?.type === "code" ? nextActivityId : "";
-
-    const nextCodeFilterValue = activity?.type === "code" ? nextActivityId : "";
-    const previousCodeFilterValue =
-      utilityInputElements.codeFilterActivityIdInputElement.value;
-
-    utilityInputElements.codeFilterActivityIdInputElement.value =
-      nextCodeFilterValue;
-
-    if (previousCodeFilterValue !== nextCodeFilterValue) {
-      utilityInputElements.codeFilterActivityIdInputElement.dispatchEvent(
-        new Event("input", { bubbles: true }),
-      );
-    }
   }
 
   function notifyListeners(): void {
@@ -410,7 +400,7 @@ function getActivityDisplayMetadata(
 
   return {
     activityId,
-    title: `Activity · ${activityId}`,
+    title: formatMessage(messages.fallback.title, { activityId }),
     subtitle: type.toUpperCase(),
     order: 999,
     activityType: type,
@@ -434,23 +424,7 @@ export function replaceGlobalManifestMetadata(
 }
 
 function renderPhaseBadgeLabel(phase: ActivityPhase): string {
-  if (phase === "THINK") {
-    return "Think phase";
-  }
-
-  if (phase === "PAIR") {
-    return "Pair phase";
-  }
-
-  if (phase === "SHARE") {
-    return "Share phase";
-  }
-
-  if (phase === "DONE") {
-    return "Done";
-  }
-
-  return "Inactive";
+  return messages.phaseBadge[phase] ?? messages.phaseBadge.INACTIVE;
 }
 
 function renderTimerBadgeLabel(
@@ -461,18 +435,18 @@ function renderTimerBadgeLabel(
     timer.remainingMs === null &&
     timer.endsAt === null
   ) {
-    return "No timer";
+    return messages.timerBadge.none;
   }
 
   if (timer.running && timer.endsAt) {
-    return `Timer · ${formatRemainingTime(
-      Math.max(0, timer.endsAt - Date.now()),
-    )}`;
+    return formatMessage(messages.timerBadge.active, {
+      remaining: formatRemainingTime(Math.max(0, timer.endsAt - Date.now())),
+    });
   }
 
-  return `Timer · ${formatRemainingTime(
-    timer.remainingMs ?? timer.durationMs ?? 0,
-  )}`;
+  return formatMessage(messages.timerBadge.active, {
+    remaining: formatRemainingTime(timer.remainingMs ?? timer.durationMs ?? 0),
+  });
 }
 
 function formatRemainingTime(remainingMs: number): string {

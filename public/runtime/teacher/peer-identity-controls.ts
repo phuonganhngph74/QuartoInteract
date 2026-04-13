@@ -2,6 +2,8 @@ import type {
   PeerIdentityMode,
   PeerIdentityModeStateMessage,
 } from "../../../src/shared/ws/peer.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-controls.json";
 
 export interface PeerIdentityControlsDependencies {
   getSocket(): WebSocket | null;
@@ -20,14 +22,14 @@ export function registerPeerIdentityControls(
     const socket = getSocket();
 
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      outputElement.textContent = "WebSocket is not connected.";
+      outputElement.textContent = messages.peerIdentity.socketNotConnected;
       return;
     }
 
     const selectedMode = modeSelectElement.value;
 
     if (selectedMode !== "anonymous" && selectedMode !== "pseudonym") {
-      outputElement.textContent = "Invalid peer identity mode selected.";
+      outputElement.textContent = messages.peerIdentity.invalidMode;
       return;
     }
 
@@ -39,7 +41,10 @@ export function registerPeerIdentityControls(
         },
       }),
     );
-    outputElement.textContent = `Sending peer identity mode update: ${selectedMode}`;
+    outputElement.textContent = formatMessage(
+      messages.peerIdentity.sendingUpdate,
+      { mode: selectedMode },
+    );
   });
 }
 
@@ -47,14 +52,21 @@ export function renderPeerIdentityModeFromStateSync(
   targetElement: HTMLElement,
   mode: PeerIdentityMode,
 ) {
-  targetElement.textContent = `Current Peer Identity Mode: ${mode}`;
+  targetElement.textContent = formatMessage(
+    messages.peerIdentity.currentMode,
+    { mode },
+  );
 }
 
 export function renderPeerIdentityModeState(
   targetElement: HTMLElement,
   message: PeerIdentityModeStateMessage,
 ) {
-  targetElement.textContent =
-    `Current peer identity mode: ${message.payload.mode}\n` +
-    `Updated at: ${new Date(message.payload.updatedAt).toLocaleTimeString()}`;
+  targetElement.textContent = formatMessage(
+    messages.peerIdentity.currentModeDetailed,
+    {
+      mode: message.payload.mode,
+      updatedAt: new Date(message.payload.updatedAt).toLocaleTimeString(),
+    },
+  );
 }

@@ -1,4 +1,6 @@
 import type { SharedSubmissionPreview } from "../../../src/shared/ws/share.js";
+import { renderHighlightedJavaCode } from "./highlight-code.js";
+import messages from "../messages/code-editor-collaboration.json";
 
 export function applyPinnedSubmissionState(
   activityId: string,
@@ -17,7 +19,7 @@ export function applyPinnedSubmissionState(
 
   if (!pinnedSubmission) {
     panelElement.hidden = true;
-    outputElement.textContent = "No shared submission is pinned.";
+    outputElement.textContent = messages.sharedSubmission.empty;
     return;
   }
 
@@ -25,11 +27,11 @@ export function applyPinnedSubmissionState(
   outputElement.innerHTML =
     `<article class="qi-code-collaboration-card qi-code-collaboration-card-share">` +
     `<div class="qi-code-collaboration-card-header">` +
-    `<span class="qi-code-collaboration-badge">Pinned</span>` +
-    `<strong>Shared submission</strong>` +
+    `<span class="qi-code-collaboration-badge">${messages.sharedSubmission.badge}</span>` +
+    `<strong>${messages.sharedSubmission.title}</strong>` +
     `<span>${new Date(pinnedSubmission.submittedAt).toLocaleTimeString()}</span>` +
     `</div>` +
-    `<code>${escapeHtml(pinnedSubmission.codePreview)}</code>` +
+    renderHighlightedJavaCode(pinnedSubmission.codePreview) +
     `</article>`;
 }
 
@@ -46,12 +48,5 @@ export function hidePinnedSubmission(activityId: string) {
   }
 
   panelElement.hidden = true;
-  outputElement.textContent = "No shared submission is pinned.";
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  outputElement.textContent = messages.sharedSubmission.empty;
 }

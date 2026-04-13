@@ -1,0 +1,11 @@
+{
+  "activityId": "code_is_even",
+  "title": "Slide 12 · Is even exercise",
+  "slideLabel": "EP 5 · Code + TPS",
+  "prompt": "Implement a method that returns true when an integer is even and false otherwise.",
+  "language": "java",
+  "starterFile": "Starter.java",
+  "harnessFile": "Harness.java",
+  "timeoutMs": 4000,
+  "peerPreviewLimit": 2
+}

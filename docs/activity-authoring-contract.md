@@ -97,17 +97,36 @@ The future Lua filter must generate markup and metadata that conform exactly to 
 
 ## Lua filter authoring layer
 
-After Batch 18, authors no longer need to write the full runtime HTML structure manually for each activity.
-Instead, they may use short authoring blocks such as:
+Authors no longer need to write full runtime HTML for each activity.
+They now use:
+
+- markdown-authored `quiz`
+- markdown-authored `poll`
+- file-based `code`
+
+Examples:
 
 ```md
-::: {.qi-quiz-author src="activities/quiz/scope-variable.json"}
+::: {.qi-quiz #quiz_scope title="Scope quiz" correct="A" slide-label="EP 1 · Quiz + Peer Instruction"}
+Which statement about Java variable scope is correct?
+
+- A local variable declared inside a block is only visible inside that block.
+- A local variable declared inside a method is automatically visible in all classes.
+- A method parameter can only be accessed after the method returns.
+- A local variable stays visible in the next slide once declared.
 :::
+
 ::: {.qi-code-author src="activities/code/swap/activity.json"}
 :::
-::: {.qi-poll-author src="activities/poll/confidence.json"}
+
+::: {.qi-poll #poll_confidence title="Confidence poll" slide-label="EP 3 · Confidence poll"}
+How confident do you feel right now?
+
+- I am still very unsure.
+- I understand some parts.
+- I could solve it with a little support.
+- I am confident and could explain it to someone else.
 :::
 ```
 
-The Lua filter expands these author blocks into the stable runtime markup defined by this contract.
-Therefore, the contract remains unchanged; the authoring ergonomics improve.
+The Lua filter expands these author blocks into the stable runtime markup defined by this contract, then writes the lesson manifest consumed by the server and runtime.

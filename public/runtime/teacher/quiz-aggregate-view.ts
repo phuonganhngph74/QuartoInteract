@@ -1,5 +1,7 @@
 import { QuizActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { QuizAggregateMessage } from "../../../src/shared/ws/quiz.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-panels.json";
 
 export function renderLatestQuizAggregate(
   targetElement: HTMLElement,
@@ -20,7 +22,7 @@ export function renderQuizAggregatesSummaryList(
   summaries: QuizActivityStateSummary[],
 ) {
   if (summaries.length === 0) {
-    targetElement.textContent = "No quiz aggregates available.";
+    targetElement.textContent = messages.quizAggregates.empty;
     return;
   }
 
@@ -31,17 +33,22 @@ export function renderQuizAggregatesSummaryList(
 
     const distributionText =
       sortedDistributionEntries.length === 0
-        ? "No submissions yet."
+        ? messages.quizAggregates.noSubmissions
         : sortedDistributionEntries
-            .map(([answer, count]) => `${answer}: ${count}`)
+            .map(([answer, count]) =>
+              formatMessage(messages.quizAggregates.distributionEntry, {
+                answer,
+                count,
+              }),
+            )
             .join("\n");
 
-    return (
-      `Activity: ${summary.activityId}\n` +
-      `Total submissions: ${summary.totalSubmissions}\n` +
-      `Updated at: ${new Date(summary.updatedAt).toLocaleTimeString()}\n\n` +
-      `${distributionText}`
-    );
+    return formatMessage(messages.quizAggregates.summary, {
+      activityId: summary.activityId,
+      totalSubmissions: summary.totalSubmissions,
+      updatedAt: new Date(summary.updatedAt).toLocaleTimeString(),
+      distributionText,
+    });
   });
 
   targetElement.textContent = blocks.join("\n\n---\n\n");

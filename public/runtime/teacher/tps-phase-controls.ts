@@ -1,5 +1,7 @@
 import type { ActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import type { PhaseChangeMessage } from "../../../src/shared/ws/tps.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-controls.json";
 
 export interface TpsPhaseControlsDependencies {
   getSocket(): WebSocket | null;
@@ -101,17 +103,19 @@ export function renderActivityPhaseSummaryList(
   summaries: ActivityStateSummary[],
 ): void {
   if (summaries.length === 0) {
-    targetElement.textContent = "No activity phase updates received yet.";
+    targetElement.textContent = messages.phase.noUpdates;
     return;
   }
 
   const blocks = summaries.map((summary) => {
-    return (
-      `Activity: ${summary.activityId}\n` +
-      `Type: ${summary.type}\n` +
-      `Phase: ${summary.phase}\n` +
-      `Phase Updated At: ${summary.phaseUpdatedAt ? new Date(summary.phaseUpdatedAt).toLocaleTimeString() : "Not updated yet"}\n`
-    );
+    return formatMessage(messages.phase.summary, {
+      activityId: summary.activityId,
+      activityType: summary.type,
+      phase: summary.phase,
+      updatedAt: summary.phaseUpdatedAt
+        ? new Date(summary.phaseUpdatedAt).toLocaleTimeString()
+        : messages.phase.notUpdatedYet,
+    });
   });
   targetElement.textContent = blocks.join("\n\n---\n\n");
 }
@@ -126,7 +130,7 @@ function sendPhaseUpdate(
   const socket = getSocket();
 
   if (!activityId) {
-    targetElement.textContent = "Please enter a valid activity ID.";
+    targetElement.textContent = messages.phase.missingActivityId;
     return;
   }
 
@@ -135,12 +139,12 @@ function sendPhaseUpdate(
     activityType !== "poll" &&
     activityType !== "code"
   ) {
-    targetElement.textContent = "Please select a valid activity type.";
+    targetElement.textContent = messages.phase.invalidActivityType;
     return;
   }
 
   if (!socket || socket.readyState !== WebSocket.OPEN) {
-    targetElement.textContent = "Teacher Websocket connection is not open.";
+    targetElement.textContent = messages.phase.socketNotConnected;
     return;
   }
 
@@ -154,9 +158,9 @@ function sendPhaseUpdate(
       },
     }),
   );
-  targetElement.textContent =
-    `Sending phase update...\n` +
-    `Activity ID: ${activityId}\n` +
-    `Activity Type: ${activityType}\n` +
-    `Phase: ${phase}`;
+  targetElement.textContent = formatMessage(messages.phase.sendingUpdate, {
+    activityId,
+    activityType,
+    phase,
+  });
 }

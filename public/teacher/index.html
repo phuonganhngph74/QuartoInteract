@@ -89,6 +89,16 @@
               ></select>
             </section>
 
+            <section
+              id="dashboard-live-overview-section"
+              class="dashboard-card dashboard-section-card"
+            >
+              <h2>Live overview</h2>
+              <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
+                <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
+              </div>
+            </section>
+
             <section class="dashboard-card dashboard-status-card">
               <h2>Connection log</h2>
               <pre id="connection-log">Waiting for WebSocket activity...</pre>
@@ -105,105 +115,116 @@
 
           <section class="dashboard-main">
             <div class="dashboard-stack">
-              <section class="dashboard-card dashboard-section-card">
-                <h2>Live overview</h2>
-                <div id="dashboard-metrics-grid" class="dashboard-metrics-grid">
-                  <div class="dashboard-empty-state">Connect the dashboard to load live metrics.</div>
-                </div>
-              </section>
-
-              <div class="dashboard-two-column">
-                <section class="dashboard-card dashboard-section-card">
-                  <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
-                  <p
-                    id="dashboard-activity-chart-subtitle"
-                    class="dashboard-helper-text"
-                  >
-                    Choose an activity from the navigation.
-                  </p>
-                  <div
-                    id="dashboard-activity-chart"
-                    class="dashboard-panel-body"
-                  >
-                    <div class="dashboard-empty-state">No live activity selected.</div>
+              <section class="dashboard-card dashboard-control-hub">
+                <div class="dashboard-control-hub-header">
+                  <div>
+                    <p class="dashboard-section-kicker">Activity command deck</p>
+                    <h2>TPS, timer, and reveal controls</h2>
+                    <p class="dashboard-helper-text">
+                      Keep the selected activity moving from one place. Phase control stays front and center, the timer sits beside it, and quiz reveal stays ready when needed.
+                    </p>
                   </div>
-                </section>
+                </div>
 
-                <section class="dashboard-card dashboard-section-card">
-                  <h2>Recent code submissions</h2>
-                  <div
-                    id="dashboard-recent-submissions"
-                    class="dashboard-panel-body"
+                <div class="dashboard-control-grid">
+                  <section
+                    class="dashboard-control-panel dashboard-control-panel-phase"
                   >
-                    <div class="dashboard-empty-state">
-                      Select a code activity to inspect recent submissions.
+                    <h3>TPS phases</h3>
+                    <p class="dashboard-helper-text">
+                      These controls always apply to the selected activity.
+                    </p>
+
+                    <div class="visually-hidden">
+                      <label for="tps-activity-id">Activity ID</label>
+                      <input id="tps-activity-id" type="text" />
+                      <label for="tps-activity-type">Activity Type</label>
+                      <select id="tps-activity-type">
+                        <option value="quiz">quiz</option>
+                        <option value="poll">poll</option>
+                        <option value="code">code</option>
+                      </select>
                     </div>
-                  </div>
-                </section>
-              </div>
 
-              <section
-                id="dashboard-code-filter-section"
-                class="dashboard-card dashboard-section-card"
-              >
-                <h2>Code submission filters</h2>
-                <p class="dashboard-helper-text">
-                  The selected activity is synced automatically. Sorting and filtering stay active for code activities.
-                </p>
+                    <div class="dashboard-button-row dashboard-phase-button-row">
+                      <button id="tps-think-button" type="button">Think</button>
+                      <button id="tps-pair-button" type="button">Pair</button>
+                      <button id="tps-share-button" type="button">Share</button>
+                      <button id="tps-done-button" type="button">Done</button>
+                    </div>
 
-                <div class="visually-hidden">
-                  <label for="code-filter-activity-id">Activity ID</label>
-                  <input id="code-filter-activity-id" type="text" />
-                </div>
+                    <pre id="tps-phase-output">No activity phases received yet.</pre>
+                  </section>
 
-                <div class="dashboard-two-column">
-                  <div class="field">
-                    <label for="code-filter-status">Status filter</label>
-                    <select id="code-filter-status">
-                      <option value="all">all</option>
-                      <option value="passing">passing</option>
-                      <option value="failing">failing</option>
-                    </select>
-                  </div>
+                  <section
+                    id="dashboard-timer-section"
+                    class="dashboard-control-panel dashboard-control-panel-timer"
+                  >
+                    <h3>Timer</h3>
+                    <p class="dashboard-helper-text">
+                      The timer always follows the selected activity.
+                    </p>
 
-                  <div class="field">
-                    <label for="code-sort-mode">Sort mode</label>
-                    <select id="code-sort-mode">
-                      <option value="latest">latest first</option>
-                      <option value="correctness">passing first</option>
-                    </select>
-                  </div>
+                    <div class="visually-hidden">
+                      <label for="timer-activity-id">Activity ID</label>
+                      <input id="timer-activity-id" type="text" />
+                      <label for="timer-activity-type">Activity Type</label>
+                      <select id="timer-activity-type">
+                        <option value="quiz">quiz</option>
+                        <option value="poll">poll</option>
+                        <option value="code">code</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="timer-duration-seconds">Duration (seconds)</label>
+                      <input
+                        id="timer-duration-seconds"
+                        type="number"
+                        min="1"
+                        value="90"
+                      />
+                    </div>
+
+                    <div class="dashboard-button-row">
+                      <button id="timer-start-button" type="button">Start</button>
+                      <button id="timer-stop-button" type="button">Stop</button>
+                      <button id="timer-clear-button" type="button">Clear</button>
+                    </div>
+
+                    <pre id="timer-output">No activity timers received yet.</pre>
+                  </section>
+
+                  <section
+                    id="dashboard-reveal-section"
+                    class="dashboard-control-panel dashboard-control-panel-reveal"
+                    hidden
+                  >
+                    <h3>Quiz reveal</h3>
+                    <p class="dashboard-helper-text">
+                      Reveal controls are relevant when the selected activity is a quiz.
+                    </p>
+
+                    <div class="visually-hidden">
+                      <label for="quiz-reveal-activity-id">Activity ID</label>
+                      <input id="quiz-reveal-activity-id" type="text" />
+                    </div>
+
+                    <div class="dashboard-button-row">
+                      <button id="quiz-reveal-button" type="button">
+                        Reveal results
+                      </button>
+                      <button id="quiz-hide-button" type="button">
+                        Hide results
+                      </button>
+                    </div>
+
+                    <pre id="quiz-reveal-state-output">No quiz reveal state received yet.</pre>
+                  </section>
                 </div>
               </section>
 
               <div class="dashboard-two-column">
-                <section class="dashboard-card dashboard-section-card">
-                  <h2>Phase controls</h2>
-                  <p class="dashboard-helper-text">
-                    These controls always apply to the selected activity.
-                  </p>
-
-                  <div class="visually-hidden">
-                    <label for="tps-activity-id">Activity ID</label>
-                    <input id="tps-activity-id" type="text" />
-                    <label for="tps-activity-type">Activity Type</label>
-                    <select id="tps-activity-type">
-                      <option value="quiz">quiz</option>
-                      <option value="poll">poll</option>
-                      <option value="code">code</option>
-                    </select>
-                  </div>
-
-                  <div class="dashboard-button-row">
-                    <button id="tps-think-button" type="button">Think</button>
-                    <button id="tps-pair-button" type="button">Pair</button>
-                    <button id="tps-share-button" type="button">Share</button>
-                    <button id="tps-done-button" type="button">Done</button>
-                  </div>
-
-                  <pre id="tps-phase-output">No activity phases received yet.</pre>
-                </section>
-
                 <section
                   id="dashboard-peer-identity-controls-section"
                   class="dashboard-card dashboard-section-card"
@@ -223,73 +244,6 @@
                       Update peer identity mode
                     </button>
                   </div>
-                </section>
-              </div>
-
-              <div class="dashboard-two-column">
-                <section
-                  id="dashboard-timer-section"
-                  class="dashboard-card dashboard-section-card"
-                >
-                  <h2>Timer controls</h2>
-                  <p class="dashboard-helper-text">
-                    The timer always follows the selected activity.
-                  </p>
-
-                  <div class="visually-hidden">
-                    <label for="timer-activity-id">Activity ID</label>
-                    <input id="timer-activity-id" type="text" />
-                    <label for="timer-activity-type">Activity Type</label>
-                    <select id="timer-activity-type">
-                      <option value="quiz">quiz</option>
-                      <option value="poll">poll</option>
-                      <option value="code">code</option>
-                    </select>
-                  </div>
-
-                  <div class="field">
-                    <label for="timer-duration-seconds">Duration (seconds)</label>
-                    <input
-                      id="timer-duration-seconds"
-                      type="number"
-                      min="1"
-                      value="90"
-                    />
-                  </div>
-
-                  <div class="dashboard-button-row">
-                    <button id="timer-start-button" type="button">Start</button>
-                    <button id="timer-stop-button" type="button">Stop</button>
-                    <button id="timer-clear-button" type="button">Clear</button>
-                  </div>
-
-                  <pre id="timer-output">No activity timers received yet.</pre>
-                </section>
-
-                <section
-                  id="dashboard-reveal-section"
-                  class="dashboard-card dashboard-section-card"
-                >
-                  <h2>Reveal controls</h2>
-                  <p class="dashboard-helper-text">
-                    Reveal controls are relevant when the selected activity is a quiz.
-                  </p>
-
-                  <div class="visually-hidden">
-                    <label for="quiz-reveal-activity-id">Activity ID</label>
-                    <input id="quiz-reveal-activity-id" type="text" />
-                  </div>
-
-                  <div class="dashboard-button-row">
-                    <button id="quiz-reveal-button" type="button">
-                      Reveal results
-                    </button>
-                    <button id="quiz-hide-button" type="button">
-                      Hide results
-                    </button>
-                  </div>
-
-                  <pre id="quiz-reveal-state-output">No quiz reveal state received yet.</pre>
                 </section>
               </div>
 
@@ -313,6 +267,28 @@
                 </div>
 
                 <div class="dashboard-code-review-section">
+                  <div
+                    id="dashboard-code-filter-section"
+                    class="dashboard-review-filter-bar"
+                  >
+                    <div class="field">
+                      <label for="code-filter-status">Status filter</label>
+                      <select id="code-filter-status">
+                        <option value="all">all</option>
+                        <option value="passing">passing</option>
+                        <option value="failing">failing</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="code-sort-mode">Sort mode</label>
+                      <select id="code-sort-mode">
+                        <option value="latest">latest first</option>
+                        <option value="correctness">passing first</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div id="dashboard-submission-rail" class="dashboard-submission-rail">
                     <div class="dashboard-empty-state">No code submissions are available yet.</div>
                   </div>
@@ -343,9 +319,12 @@
                     <div id="dashboard-review-preview-tests" class="dashboard-review-preview-tests">
                       No test summary available.
                     </div>
-                    <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
+                    <div class="dashboard-review-preview-code-block">
+                      <div class="dashboard-review-preview-code-label">Code preview</div>
+                      <pre id="dashboard-review-preview-code" class="dashboard-code-preview">
 No code preview available.
-                    </pre>
+                      </pre>
+                    </div>
                   </section>
 
                   <pre id="dashboard-code-review-status">Select a code activity to review submissions.</pre>
@@ -353,11 +332,22 @@ No code preview available.
               </section>
 
               <section
-                id="dashboard-detailed-code-section"
+                id="dashboard-activity-chart-section"
                 class="dashboard-card dashboard-section-card"
               >
-                <h2>Detailed code submissions</h2>
-                <pre id="code-submission-output">No code submission update received yet.</pre>
+                <h2 id="dashboard-activity-chart-title">Selected activity overview</h2>
+                <p
+                  id="dashboard-activity-chart-subtitle"
+                  class="dashboard-helper-text"
+                >
+                  Choose an activity from the navigation.
+                </p>
+                <div
+                  id="dashboard-activity-chart"
+                  class="dashboard-panel-body"
+                >
+                  <div class="dashboard-empty-state">No live activity selected.</div>
+                </div>
               </section>
 
               <div class="visually-hidden">

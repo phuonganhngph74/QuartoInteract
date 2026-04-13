@@ -87,6 +87,14 @@ local function escape_html(value)
   return escaped
 end
 
+local function trim(value)
+  if value == nil then
+    return ""
+  end
+
+  return tostring(value):gsub("^%s+", ""):gsub("%s+$", "")
+end
+
 local function load_json_file(file_path)
   local raw_content = read_file(file_path)
 
@@ -101,6 +109,11 @@ local input_file_path = PANDOC_STATE.input_files[1] or ""
 local lesson_dir = dirname(input_file_path)
 local lesson_config_path = resolve_existing_path(lesson_dir, "lesson.json")
 local lesson_config = load_json_file(lesson_config_path) or { lessonId = "lesson-01" }
+local filter_messages_path = "docs/filters/quartointeract-activities.messages.json"
+local filter_messages = load_json_file(filter_messages_path) or {}
+local quiz_messages = filter_messages.quiz or {}
+local poll_messages = filter_messages.poll or {}
+local code_messages = filter_messages.code or {}
 
 local function register_resolved_activity(activity_definition)
   if seen_activity_ids[activity_definition.activityId] then
@@ -122,7 +135,9 @@ local function render_choice_options(activity_id, activity_type, options)
 
   for _, option_definition in ipairs(options or {}) do
     local option_value = escape_html(option_definition.value)
-    local option_label = escape_html(option_definition.label)
+    local option_html = option_definition.html
+      and option_definition.html
+      or string.format("<p>%s</p>", escape_html(option_definition.label))
     local answer_attribute =
       activity_type == "quiz" and "data-quiz-answer" or "data-poll-answer"
 
@@ -131,18 +146,60 @@ local function render_choice_options(activity_id, activity_type, options)
       string.format(
         '<label class="qi-choice-option">' ..
           '<input type="radio" name="%s" value="%s" %s />' ..
-          '<span><strong>%s.</strong> %s</span>' ..
+          '<div class="qi-choice-option-copy">' ..
+            '<strong class="qi-choice-option-letter">%s.</strong>' ..
+            '<div class="qi-choice-option-content">%s</div>' ..
+          '</div>' ..
         '</label>',
         escape_html(activity_id),
         option_value,
         answer_attribute,
         option_value,
-        option_label
+        option_html
       )
     )
   end
 
   return table.concat(html_fragments, "\n")
+end
+
+local function render_activity_prompt(activity_definition, label_text)
+  if activity_definition.promptHtml and activity_definition.promptHtml ~= "" then
+    return string.format(
+      [[
+  <div class="qi-activity-prompt">
+    <p class="qi-activity-prompt-label"><strong>%s</strong></p>
+    %s
+  </div>]],
+      escape_html(label_text),
+      activity_definition.promptHtml
+    )
+  end
+
+  return string.format(
+    [[
+  <p><strong>%s</strong> %s</p>]],
+    escape_html(label_text),
+    escape_html(activity_definition.prompt)
+  )
+end
+
+local function render_context_code(activity_definition)
+  if not activity_definition.contextCode or activity_definition.contextCode == "" then
+    return ""
+  end
+
+  return string.format(
+    [[
+  <div
+    class="qi-activity-context-code"
+    data-qi-context-code-host
+    data-qi-context-language="%s"
+    data-qi-context-code="%s"
+  ></div>]],
+    escape_html(activity_definition.contextCodeLanguage or "java"),
+    escape_html(activity_definition.contextCode)
+  )
 end
 
 local function render_quiz(activity_definition)
@@ -155,26 +212,52 @@ local function render_quiz(activity_definition)
   data-qi-activity-type="quiz"
   data-correct-answer="%s"
 >
-  <p><strong>Question:</strong> %s</p>
+%s
+%s
 
   <div class="qi-choice-list">
 %s
   </div>
 
   <div class="qi-quiz-actions">
-    <button type="button" data-quiz-submit>Submit answer</button>
+    <button type="button" data-quiz-submit>%s</button>
   </div>
 
-  <p data-quiz-status>No quiz answer submitted yet.</p>
+  <p data-quiz-status>%s</p>
   <div data-quiz-results hidden>
-    Quiz results are hidden until the teacher reveals them.
+    %s
   </div>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.correctAnswer),
-    escape_html(activity_definition.prompt),
-    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options)
+    render_activity_prompt(activity_definition, quiz_messages.questionLabel or "Question:"),
+    render_context_code(activity_definition),
+    render_choice_options(activity_definition.activityId, "quiz", activity_definition.options),
+    escape_html(quiz_messages.submit or "Submit answer"),
+    escape_html(quiz_messages.status or "No quiz answer submitted yet."),
+    escape_html(
+      quiz_messages.resultsHidden or "Quiz results are hidden until the teacher reveals them."
+    )
+  )
+end
+
+local function render_teacher_quiz_slide(activity_definition)
+  return string.format(
+    [[
+<div
+  class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
+  data-teacher-slide-kind="quiz-chart"
+  data-qi-activity-id="%s"
+>
+  <div data-teacher-quiz-chart>
+    %s
+  </div>
+</div>]],
+    escape_html(activity_definition.title .. " · Quiz chart"),
+    escape_html(activity_definition.activityId),
+    escape_html(quiz_messages.resultsHidden or "Quiz results are hidden until the teacher reveals them.")
   )
 end
 
@@ -187,22 +270,26 @@ local function render_poll(activity_definition)
   data-qi-activity-id="%s"
   data-qi-activity-type="poll"
 >
-  <p><strong>Poll:</strong> %s</p>
+%s
+%s
 
   <div class="qi-choice-list">
 %s
   </div>
 
   <div class="qi-poll-actions">
-    <button type="button" data-poll-submit>Submit response</button>
+    <button type="button" data-poll-submit>%s</button>
   </div>
 
-  <p data-poll-status>No poll response submitted yet.</p>
+  <p data-poll-status>%s</p>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
-    escape_html(activity_definition.prompt),
-    render_choice_options(activity_definition.activityId, "poll", activity_definition.options)
+    render_activity_prompt(activity_definition, poll_messages.promptLabel or "Poll:"),
+    render_context_code(activity_definition),
+    render_choice_options(activity_definition.activityId, "poll", activity_definition.options),
+    escape_html(poll_messages.submit or "Submit response"),
+    escape_html(poll_messages.status or "No poll response submitted yet.")
   )
 end
 
@@ -211,21 +298,23 @@ local function render_teacher_poll_slide(activity_definition)
     [[
 <div
   class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
   data-teacher-slide-kind="poll-chart"
   data-qi-activity-id="%s"
 >
-  <h2>%s · Poll chart</h2>
   <div data-teacher-poll-chart>
-    Waiting for live poll data...
+    %s
   </div>
 </div>]],
+    escape_html(activity_definition.title .. " · Poll chart"),
     escape_html(activity_definition.activityId),
-    escape_html(activity_definition.title)
+    escape_html(poll_messages.teacherWaiting or "Waiting for live poll data...")
   )
 end
 
 local function render_code(activity_definition)
   local starter_template = read_file(activity_definition.starterFile)
+    or code_messages.starterLoadFailed
     or "// Starter file could not be loaded."
 
   return string.format(
@@ -237,34 +326,43 @@ local function render_code(activity_definition)
   data-qi-activity-id="%s"
   data-qi-activity-type="code"
 >
-  <p><strong>Task:</strong> %s</p>
+  <p><strong>%s</strong> %s</p>
 
   <pre data-code-starter-template hidden>%s</pre>
 
   <div data-code-editor-host></div>
 
   <div class="qi-code-editor-actions">
-    <button type="button" data-code-run>Run</button>
-    <button type="button" data-code-submit>Submit</button>
+    <button type="button" data-code-run>%s</button>
+    <button type="button" data-code-submit>%s</button>
   </div>
 
-  <p data-code-status>No code action triggered yet.</p>
-  <pre data-code-output>Execution output will appear here.</pre>
+  <p data-code-status>%s</p>
+  <pre data-code-output>%s</pre>
 
   <div data-peer-solutions hidden>
-    <p><strong>Peer solutions during Pair phase</strong></p>
-    <pre data-peer-solutions-output>No peer submissions are available yet.</pre>
+    <p><strong>%s</strong></p>
+    <pre data-peer-solutions-output>%s</pre>
   </div>
 
   <div data-shared-submission hidden>
-    <p><strong>Shared submission during Share phase</strong></p>
-    <pre data-shared-submission-output>No shared submission is pinned.</pre>
+    <p><strong>%s</strong></p>
+    <pre data-shared-submission-output>%s</pre>
   </div>
 </div>]],
     escape_html(activity_definition.activityId),
     escape_html(activity_definition.activityId),
+    escape_html(code_messages.taskLabel or "Task:"),
     escape_html(activity_definition.prompt),
-    escape_html(starter_template)
+    escape_html(starter_template),
+    escape_html(code_messages.run or "Run"),
+    escape_html(code_messages.submit or "Submit"),
+    escape_html(code_messages.status or "No code action triggered yet."),
+    escape_html(code_messages.outputPlaceholder or "Execution output will appear here."),
+    escape_html(code_messages.peerSolutionsTitle or "Peer solutions during Pair phase"),
+    escape_html(code_messages.peerSolutionsEmpty or "No peer submissions are available yet."),
+    escape_html(code_messages.sharedSubmissionTitle or "Shared submission during Share phase"),
+    escape_html(code_messages.sharedSubmissionEmpty or "No shared submission is pinned.")
   )
 end
 
@@ -273,14 +371,15 @@ local function render_teacher_code_slide(activity_definition)
     [[
 <div
   class="qi-teacher-only-slide"
+  data-teacher-slide-title="%s"
   data-teacher-slide-kind="pinned-code"
   data-qi-activity-id="%s"
 >
-  <h2>%s · Share slide</h2>
-  <pre data-teacher-pinned-code-output>No pinned submission yet.</pre>
+  <pre data-teacher-pinned-code-output>%s</pre>
 </div>]],
+    escape_html(activity_definition.title .. " · Share slide"),
     escape_html(activity_definition.activityId),
-    escape_html(activity_definition.title)
+    escape_html(code_messages.teacherPinnedEmpty or "No pinned submission yet.")
   )
 end
 
@@ -313,6 +412,8 @@ local function resolve_file_based_definition(div, expected_type)
       title = source_payload.title,
       slideLabel = source_payload.slideLabel or source_payload.title,
       prompt = source_payload.prompt,
+      contextCode = source_payload.contextCode,
+      contextCodeLanguage = source_payload.contextCodeLanguage or "java",
       language = source_payload.language or "java",
       starterFile = join_paths(source_dir, source_payload.starterFile),
       harnessFile = join_paths(source_dir, source_payload.harnessFile),
@@ -328,6 +429,8 @@ local function resolve_file_based_definition(div, expected_type)
       title = source_payload.title,
       slideLabel = source_payload.slideLabel or source_payload.title,
       prompt = source_payload.prompt,
+      contextCode = source_payload.contextCode,
+      contextCodeLanguage = source_payload.contextCodeLanguage or "java",
       revealMode = source_payload.revealMode or "teacher_controlled",
       correctAnswer = source_payload.correctAnswer,
       options = source_payload.options or {}
@@ -340,24 +443,172 @@ local function resolve_file_based_definition(div, expected_type)
     title = source_payload.title,
     slideLabel = source_payload.slideLabel or source_payload.title,
     prompt = source_payload.prompt,
+    contextCode = source_payload.contextCode,
+    contextCodeLanguage = source_payload.contextCodeLanguage or "java",
     options = source_payload.options or {}
   }
 end
 
-function Div(div)
-  local requested_type = nil
+local function stringify_blocks(blocks)
+  local fragments = {}
 
-  if has_class(div, "qi-quiz-author") then
-    requested_type = "quiz"
-  elseif has_class(div, "qi-poll-author") then
-    requested_type = "poll"
-  elseif has_class(div, "qi-code-author") then
-    requested_type = "code"
-  else
+  for _, block in ipairs(blocks or {}) do
+    local block_text = trim(pandoc.utils.stringify(block))
+
+    if block_text ~= "" then
+      table.insert(fragments, block_text)
+    end
+  end
+
+  return table.concat(fragments, " ")
+end
+
+local function render_blocks_to_html(blocks)
+  if not blocks or #blocks == 0 then
+    return ""
+  end
+
+  local rendered = pandoc.write(pandoc.Pandoc(blocks), "html")
+  return trim(rendered)
+end
+
+local function option_letter_for_index(index)
+  return string.char(string.byte("A") + index - 1)
+end
+
+local function strip_choice_prefix(text, index)
+  local expected_letter = option_letter_for_index(index)
+  local normalized = trim(text)
+
+  normalized = normalized:gsub("^" .. expected_letter .. "[%.%)%:]%s*", "")
+  normalized = normalized:gsub("^" .. expected_letter .. "%s+", "")
+
+  return trim(normalized)
+end
+
+local function extract_option_html_and_label(item_blocks, index)
+  local option_html = render_blocks_to_html(item_blocks)
+  local option_label = strip_choice_prefix(stringify_blocks(item_blocks), index)
+
+  if option_label == "" then
+    option_label = option_letter_for_index(index)
+  end
+
+  return option_html, option_label
+end
+
+local function resolve_markdown_authored_definition(div, expected_type)
+  local activity_id = div.identifier or div.attributes["id"]
+  local title = div.attributes["title"]
+
+  if not activity_id or activity_id == "" then
+    io.stderr:write("[QuartoInteract] Markdown-authored activity is missing an id.\n")
     return nil
   end
 
-  local resolved_definition = resolve_file_based_definition(div, requested_type)
+  if not title or title == "" then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" is missing a title attribute.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  if #div.content == 0 then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" has no content.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  local options_block = div.content[#div.content]
+
+  if not options_block or options_block.t ~= "BulletList" then
+    io.stderr:write(
+      string.format(
+        '[QuartoInteract] Markdown-authored activity "%s" must end with a bullet list of options.\n',
+        activity_id
+      )
+    )
+    return nil
+  end
+
+  local prompt_blocks = {}
+
+  for index = 1, #div.content - 1 do
+    table.insert(prompt_blocks, div.content[index])
+  end
+
+  local options = {}
+
+  for index, item_blocks in ipairs(options_block.content) do
+    local option_value = option_letter_for_index(index)
+    local option_html, option_label = extract_option_html_and_label(item_blocks, index)
+
+    table.insert(options, {
+      value = option_value,
+      label = option_label,
+      html = option_html
+    })
+  end
+
+  local shared_definition = {
+    activityId = activity_id,
+    activityType = expected_type,
+    title = title,
+    slideLabel = div.attributes["slide-label"] or title,
+    prompt = stringify_blocks(prompt_blocks),
+    promptHtml = render_blocks_to_html(prompt_blocks),
+    options = options
+  }
+
+  if expected_type == "quiz" then
+    local correct_answer = div.attributes["correct"]
+
+    if not correct_answer or correct_answer == "" then
+      io.stderr:write(
+        string.format(
+          '[QuartoInteract] Markdown-authored quiz "%s" is missing a correct attribute.\n',
+          activity_id
+        )
+      )
+      return nil
+    end
+
+    shared_definition.revealMode = "teacher_controlled"
+    shared_definition.correctAnswer = correct_answer
+  end
+
+  return shared_definition
+end
+
+function Div(div)
+  local requested_type = nil
+  local resolved_definition = nil
+
+  if has_class(div, "qi-quiz-author") then
+    requested_type = "quiz"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  elseif has_class(div, "qi-quiz") then
+    requested_type = "quiz"
+    resolved_definition = resolve_markdown_authored_definition(div, requested_type)
+  elseif has_class(div, "qi-poll-author") then
+    requested_type = "poll"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  elseif has_class(div, "qi-poll") then
+    requested_type = "poll"
+    resolved_definition = resolve_markdown_authored_definition(div, requested_type)
+  elseif has_class(div, "qi-code-author") then
+    requested_type = "code"
+    resolved_definition = resolve_file_based_definition(div, requested_type)
+  else
+    return nil
+  end
 
   if not resolved_definition then
     return div
@@ -366,7 +617,10 @@ function Div(div)
   register_resolved_activity(resolved_definition)
 
   if requested_type == "quiz" then
-    return pandoc.RawBlock("html", render_quiz(resolved_definition))
+    return {
+      pandoc.RawBlock("html", render_quiz(resolved_definition)),
+      pandoc.RawBlock("html", render_teacher_quiz_slide(resolved_definition))
+    }
   end
 
   if requested_type == "poll" then
@@ -383,6 +637,23 @@ function Div(div)
 end
 
 function Pandoc(doc)
+  local rebuilt_blocks = {}
+
+  for _, block in ipairs(doc.blocks) do
+    if block.t == "RawBlock" and block.format == "html" then
+      local teacher_slide_title =
+        block.text:match('data%-teacher%-slide%-title="([^"]+)"')
+
+      if teacher_slide_title then
+        table.insert(rebuilt_blocks, pandoc.Header(2, teacher_slide_title))
+      end
+    end
+
+    table.insert(rebuilt_blocks, block)
+  end
+
+  doc.blocks = rebuilt_blocks
+
   os.execute("mkdir -p generated")
   os.execute(string.format("mkdir -p generated/lessons/%s", lesson_config.lessonId))
   os.execute(string.format("mkdir -p ../../generated/lessons/%s", lesson_config.lessonId))

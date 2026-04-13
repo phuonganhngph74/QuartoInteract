@@ -1,0 +1,50 @@
+{
+  "peerIdentity": {
+    "socketNotConnected": "WebSocket is not connected.",
+    "invalidMode": "Invalid peer identity mode selected.",
+    "sendingUpdate": "Sending peer identity mode update: {mode}",
+    "currentMode": "Current Peer Identity Mode: {mode}",
+    "currentModeDetailed": "Current peer identity mode: {mode}\nUpdated at: {updatedAt}"
+  },
+  "share": {
+    "missingActivityAndSubmission": "Please enter both Activity ID and Submitted ID.",
+    "missingActivity": "Please enter the Activity ID.",
+    "socketNotConnected": "WebSocket connection is not established.",
+    "pinRequestSent": "Pin request sent.\nActivity: {activityId}\nSubmitted ID: {submittedId}",
+    "clearRequestSent": "Clear pin request sent for Activity: {activityId}",
+    "noPinnedSubmissionForActivity": "Activity {activityId} has no pinned submission.",
+    "pinnedSubmissionDetail": "Activity: {activityId}\nPinned Submission ID: {submittedId}\nSubmitted at: {submittedAt}\n\n{codePreview}",
+    "noPinnedSubmissionState": "No pinned submission state received yet",
+    "noPinnedSubmissionSummary": "{activityId}: No pinned submission",
+    "pinnedSubmissionSummary": "Activity: {activityId}\nPinned submitter: {submittedId}\nSubmitted at: {submittedAt}\n\n{codePreview}"
+  },
+  "phase": {
+    "noUpdates": "No activity phase updates received yet.",
+    "summary": "Activity: {activityId}\nType: {activityType}\nPhase: {phase}\nPhase Updated At: {updatedAt}\n",
+    "missingActivityId": "Please enter a valid activity ID.",
+    "invalidActivityType": "Please select a valid activity type.",
+    "socketNotConnected": "Teacher WebSocket connection is not open.",
+    "sendingUpdate": "Sending phase update...\nActivity ID: {activityId}\nActivity Type: {activityType}\nPhase: {phase}",
+    "notUpdatedYet": "Not updated yet"
+  },
+  "timer": {
+    "noUpdates": "No activity timers received yet.",
+    "summary": "Activity: {activityId}\nType: {activityType}\nRunning: {running}\nDuration: {duration}\nRemaining: {remaining}\nUpdated at: {updatedAt}\n",
+    "missingActivityId": "Please enter an activity ID.",
+    "invalidActivityType": "Please select a valid activity type.",
+    "socketNotConnected": "WebSocket connection is not open.",
+    "sendingUpdate": "Sending timer update...\nActivity: {activityId}\nType: {activityType}\nAction: {action}{durationSuffix}",
+    "durationSuffix": "\nDuration: {duration}",
+    "runningYes": "Yes",
+    "runningNo": "No",
+    "notSet": "Not set"
+  },
+  "reveal": {
+    "missingActivityId": "Please enter an activity ID.",
+    "socketNotConnected": "Teacher WS connection is not open.",
+    "state": "Activity: {activityId}\nRevealed: {revealed}\nUpdated at: {updatedAt}",
+    "sendingUpdate": "Sending reveal update...\nActivity: {activityId}\nRevealed: {revealed}",
+    "revealedYes": "yes",
+    "revealedNo": "no"
+  }
+}

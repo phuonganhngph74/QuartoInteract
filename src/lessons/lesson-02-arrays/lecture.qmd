@@ -1,0 +1,30 @@
+---
+title: "Lesson 2 · Arrays"
+format: revealjs
+---
+
+## Arrays quiz
+
+::: {.qi-quiz #quiz_arrays_basics title="Arrays quiz" correct="A" slide-label="EP 1 · Arrays quiz"}
+Which statement about Java arrays is correct?
+
+- Arrays have fixed length after creation.
+- Arrays in Java grow automatically like Python lists.
+- Every array stores elements of mixed primitive types.
+:::
+
+## Sum array code exercise
+
+::: {.qi-code-author src="activities/code/sum-array/activity.json"}
+:::
+
+## Arrays confidence poll
+
+::: {.qi-poll #poll_arrays_confidence title="Arrays confidence poll" slide-label="EP 2 · Confidence"}
+How confident are you with arrays so far?
+
+- Very unsure
+- Somewhat unsure
+- Mostly confident
+- Very confident
+:::

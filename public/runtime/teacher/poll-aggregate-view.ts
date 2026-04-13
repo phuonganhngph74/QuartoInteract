@@ -1,5 +1,7 @@
 import { PollActivityStateSummary } from "../../../src/shared/ws/connect.js";
 import { PollAggregateMessage } from "../../../src/shared/ws/poll.js";
+import { formatMessage } from "../i18n/format-message.js";
+import messages from "../messages/teacher-panels.json";
 
 export function renderLatestPollAggregate(
   targetElement: HTMLElement,
@@ -20,7 +22,7 @@ export function renderPollAggregateSummaryList(
   summaries: PollActivityStateSummary[],
 ) {
   if (summaries.length === 0) {
-    targetElement.textContent = "No poll aggregate received yet.";
+    targetElement.textContent = messages.pollAggregates.empty;
     return;
   }
 
@@ -31,17 +33,22 @@ export function renderPollAggregateSummaryList(
 
     const distributionText =
       sortedDistributedEntries.length === 0
-        ? "No submissions yet"
+        ? messages.pollAggregates.noSubmissions
         : sortedDistributedEntries
-            .map(([answer, count]) => `${answer}: ${count}`)
+            .map(([answer, count]) =>
+              formatMessage(messages.pollAggregates.distributionEntry, {
+                answer,
+                count,
+              }),
+            )
             .join("\n");
 
-    return (
-      `Activity: ${summary.activityId}\n` +
-      `Total submissions: ${summary.totalSubmissions}\n` +
-      `Updated at: ${new Date(summary.updatedAt).toLocaleTimeString()}\n\n` +
-      `${distributionText}`
-    );
+    return formatMessage(messages.pollAggregates.summary, {
+      activityId: summary.activityId,
+      totalSubmissions: summary.totalSubmissions,
+      updatedAt: new Date(summary.updatedAt).toLocaleTimeString(),
+      distributionText,
+    });
   });
 
   targetElement.textContent = blocks.join("\n\n---\n\n");

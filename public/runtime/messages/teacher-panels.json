@@ -1,0 +1,28 @@
+{
+  "activityPanels": {
+    "emptyTitle": "Selected activity overview",
+    "emptySubtitle": "Choose an activity from the dashboard navigation.",
+    "emptyState": "No live activity selected.",
+    "quizTitle": "Quiz answer distribution",
+    "quizSubtitle": "Live answer counts for the selected quiz activity.",
+    "pollTitle": "Poll distribution",
+    "pollSubtitle": "Live response groups for the selected poll activity.",
+    "codeTitle": "Selected activity overview",
+    "codeSubtitle": "Code activities are reviewed in the workspace above.",
+    "codeEmptyState": "Code activity distribution is hidden while the review workspace is active.",
+    "noSubmissions": "No submissions for this activity yet.",
+    "distributionValue": "{count} · {percentage}%"
+  },
+  "quizAggregates": {
+    "empty": "No quiz aggregates available.",
+    "noSubmissions": "No submissions yet.",
+    "summary": "Activity: {activityId}\nTotal submissions: {totalSubmissions}\nUpdated at: {updatedAt}\n\n{distributionText}",
+    "distributionEntry": "{answer}: {count}"
+  },
+  "pollAggregates": {
+    "empty": "No poll aggregate received yet.",
+    "noSubmissions": "No submissions yet",
+    "summary": "Activity: {activityId}\nTotal submissions: {totalSubmissions}\nUpdated at: {updatedAt}\n\n{distributionText}",
+    "distributionEntry": "{answer}: {count}"
+  }
+}

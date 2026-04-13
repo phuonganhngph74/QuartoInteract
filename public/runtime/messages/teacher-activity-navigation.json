@@ -1,0 +1,23 @@
+{
+  "empty": {
+    "title": "No activity selected",
+    "meta": "Connect the teacher dashboard to load live activity state.",
+    "phaseBadge": "No phase",
+    "timerBadge": "No timer"
+  },
+  "fallback": {
+    "title": "Activity · {activityId}"
+  },
+  "phaseBadge": {
+    "THINK": "Think phase",
+    "PAIR": "Pair phase",
+    "SHARE": "Share phase",
+    "DONE": "Done",
+    "INACTIVE": "Inactive"
+  },
+  "timerBadge": {
+    "none": "No timer",
+    "active": "Timer · {remaining}"
+  },
+  "selectOption": "{title} ({type})"
+}
