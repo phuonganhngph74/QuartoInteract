@@ -4,6 +4,8 @@ export interface CodeEditorBinding {
   editorHostElement: HTMLElement;
   runButtonElement: HTMLButtonElement;
   submitButtonElement: HTMLButtonElement;
+  submitLabel: string;
+  resubmitLabel: string;
   statusElement: HTMLElement | null;
   outputElement: HTMLElement | null;
   starterCode: string;
@@ -35,6 +37,9 @@ export function findCodeEditorBindings(): CodeEditorBinding[] {
       );
     const starterCode =
       starterTemplateElement?.textContent?.replace(/\n$/, "") ?? "";
+    const submitLabel = submitButtonElement?.textContent?.trim() ?? "Submit";
+    const resubmitLabel =
+      submitButtonElement?.dataset.codeResubmitLabel?.trim() || "Resubmit";
 
     if (
       !activityId ||
@@ -51,6 +56,8 @@ export function findCodeEditorBindings(): CodeEditorBinding[] {
       editorHostElement,
       runButtonElement,
       submitButtonElement,
+      submitLabel,
+      resubmitLabel,
       statusElement,
       outputElement,
       starterCode,
@@ -87,4 +94,13 @@ export function updateCodeEditorOutputHtml(
     return;
   }
   binding.outputElement.innerHTML = html;
+}
+
+export function updateCodeEditorSubmitLabel(
+  binding: CodeEditorBinding,
+  submitted: boolean,
+) {
+  binding.submitButtonElement.textContent = submitted
+    ? binding.resubmitLabel
+    : binding.submitLabel;
 }

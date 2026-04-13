@@ -30,6 +30,7 @@ import {
 import { highlightContextCodeBlocks } from "./code-editor/highlight-code.js";
 import {
   findCodeEditorBindings,
+  updateCodeEditorSubmitLabel,
   updateCodeEditorStatus,
 } from "./code-editor/code-editor-dom.js";
 import { CodeMirrorEditorAdapterFactory } from "./code-editor/codemirror-adapter.js";
@@ -260,6 +261,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
         matchingCodeBinding,
         messages.submission.codeSubmitted,
       );
+      updateCodeEditorSubmitLabel(matchingCodeBinding, true);
     }
     return;
   }

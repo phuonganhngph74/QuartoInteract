@@ -334,7 +334,7 @@ local function render_code(activity_definition)
 
   <div class="qi-code-editor-actions">
     <button type="button" data-code-run>%s</button>
-    <button type="button" data-code-submit>%s</button>
+    <button type="button" data-code-submit data-code-resubmit-label="%s">%s</button>
   </div>
 
   <p data-code-status>%s</p>
@@ -356,6 +356,7 @@ local function render_code(activity_definition)
     escape_html(activity_definition.prompt),
     escape_html(starter_template),
     escape_html(code_messages.run or "Run"),
+    escape_html(code_messages.resubmit or "Resubmit"),
     escape_html(code_messages.submit or "Submit"),
     escape_html(code_messages.status or "No code action triggered yet."),
     escape_html(code_messages.outputPlaceholder or "Execution output will appear here."),

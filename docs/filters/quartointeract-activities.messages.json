@@ -16,6 +16,7 @@
     "starterLoadFailed": "// Starter file could not be loaded.",
     "run": "Run",
     "submit": "Submit",
+    "resubmit": "Resubmit",
     "status": "No code action triggered yet.",
     "outputPlaceholder": "Execution output will appear here.",
     "peerSolutionsTitle": "Peer solutions during Pair phase",
