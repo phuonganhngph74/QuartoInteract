@@ -60,6 +60,7 @@ import {
   attachConnectionBadge,
   updateConnectionBadge,
 } from "./lecture/connection-badge.js";
+import { removeTeacherCompanionSlidesInStudentMode } from "./lecture/teacher-companion-slides.js";
 import { initializeTeacherSlideRuntime } from "./teacher-slide-runtime.js";
 
 type StudentServerMessage =
@@ -88,6 +89,8 @@ function initializeLectureRuntime(): void {
 
   if (isTeacherSlideMode()) {
     initializeTeacherSlideRuntime();
+  } else {
+    removeTeacherCompanionSlidesInStudentMode();
   }
 
   attachConnectionBadge(messages.badge.loading);

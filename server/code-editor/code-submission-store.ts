@@ -89,14 +89,15 @@ export class CodeSubmissionStore {
     excludeConnectionId: string,
     options: PeerPreviewOptions,
   ): PeerSolutionPreview[] {
-    const latestSubmissions = this.getLatestSubmissions(activityId)
-      .filter(
-        (submissionRecord) =>
-          submissionRecord.connectionId !== excludeConnectionId,
-      )
-      .slice(0, options.limit ?? 2);
+    const eligibleSubmissions = this.getLatestSubmissions(activityId).filter(
+      (submissionRecord) => submissionRecord.connectionId !== excludeConnectionId,
+    );
+    const selectedSubmissions = pickRandomItems(
+      eligibleSubmissions,
+      options.limit ?? 2,
+    );
 
-    return latestSubmissions.map((submissionRecord, index) => ({
+    return selectedSubmissions.map((submissionRecord, index) => ({
       label:
         options.mode === "anonymous"
           ? `Peer ${index + 1}`
@@ -167,4 +168,22 @@ export class CodeSubmissionStore {
       ? `${firstLines.slice(0, maxLength)}...`
       : firstLines;
   }
+}
+
+function pickRandomItems<T>(items: T[], limit: number): T[] {
+  if (items.length <= limit) {
+    return items;
+  }
+
+  const shuffledItems = [...items];
+
+  for (let currentIndex = shuffledItems.length - 1; currentIndex > 0; currentIndex -= 1) {
+    const randomIndex = Math.floor(Math.random() * (currentIndex + 1));
+    const currentItem = shuffledItems[currentIndex]!;
+    const randomItem = shuffledItems[randomIndex]!;
+    shuffledItems[currentIndex] = randomItem;
+    shuffledItems[randomIndex] = currentItem;
+  }
+
+  return shuffledItems.slice(0, limit);
 }

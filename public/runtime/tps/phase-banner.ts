@@ -40,11 +40,11 @@ function applyInteractionLocking(activityRootElement: HTMLElement, phase: Activi
 
   const quizOptionInputs =
     activityRootElement.querySelectorAll<HTMLInputElement>(
-      '.qi-quiz-option input[type="radio"]',
+      '.qi-choice-option input[type="radio"]',
     );
   const pollOptionInputs =
     activityRootElement.querySelectorAll<HTMLInputElement>(
-      '.qi-poll-option input[type="radio"]',
+      '.qi-choice-option input[type="radio"]',
     );
   const quizSubmitButton =
     activityRootElement.querySelector<HTMLButtonElement>("[data-quiz-submit]");
