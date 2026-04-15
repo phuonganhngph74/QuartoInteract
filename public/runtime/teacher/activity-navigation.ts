@@ -81,6 +81,7 @@ export function createActivityNavigationController(
   let activities: ActivityViewModel[] = [];
   let selectedActivityId: string | null = null;
   const listeners: Array<() => void> = [];
+  let selectedTimerBadgeIntervalId: number | null = null;
 
   navigationSelectElement.addEventListener("change", () => {
     setSelectedActivity(navigationSelectElement.value);
@@ -290,6 +291,7 @@ export function createActivityNavigationController(
       null;
 
     if (!selectedActivity) {
+      stopSelectedTimerBadgeInterval();
       selectedTitleElement.textContent = messages.empty.title;
       selectedMetaElement.textContent = messages.empty.meta;
       selectedPhaseBadgeElement.textContent = messages.empty.phaseBadge;
@@ -311,9 +313,7 @@ export function createActivityNavigationController(
     selectedPhaseBadgeElement.className =
       `dashboard-chip dashboard-chip-phase dashboard-chip-phase-${selectedActivity.phase.toLowerCase()}`;
 
-    selectedTimerBadgeElement.textContent = renderTimerBadgeLabel(
-      selectedActivity.timer,
-    );
+    renderSelectedTimerBadge(selectedActivity);
 
     syncUtilityInputs(selectedActivity);
     notifyListeners();
@@ -337,6 +337,47 @@ export function createActivityNavigationController(
     for (const listener of listeners) {
       listener();
     }
+  }
+
+  function renderSelectedTimerBadge(activity: ActivityViewModel): void {
+    stopSelectedTimerBadgeInterval();
+
+    selectedTimerBadgeElement.textContent = renderTimerBadgeLabel(activity.timer);
+
+    if (!activity.timer.running || !activity.timer.endsAt) {
+      return;
+    }
+
+    selectedTimerBadgeIntervalId = window.setInterval(() => {
+      const latestSelectedActivity =
+        activities.find(
+          (candidateActivity) =>
+            candidateActivity.activityId === selectedActivityId,
+        ) ?? null;
+
+      if (!latestSelectedActivity) {
+        stopSelectedTimerBadgeInterval();
+        selectedTimerBadgeElement.textContent = messages.empty.timerBadge;
+        return;
+      }
+
+      selectedTimerBadgeElement.textContent = renderTimerBadgeLabel(
+        latestSelectedActivity.timer,
+      );
+
+      if (!latestSelectedActivity.timer.running || !latestSelectedActivity.timer.endsAt) {
+        stopSelectedTimerBadgeInterval();
+      }
+    }, 250);
+  }
+
+  function stopSelectedTimerBadgeInterval(): void {
+    if (selectedTimerBadgeIntervalId === null) {
+      return;
+    }
+
+    window.clearInterval(selectedTimerBadgeIntervalId);
+    selectedTimerBadgeIntervalId = null;
   }
 
   return {

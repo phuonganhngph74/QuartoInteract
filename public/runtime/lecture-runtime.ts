@@ -44,6 +44,7 @@ import { registerQuizController } from "./quiz/quiz-controller.js";
 import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
+import { reapplyCachedTimerState } from "./tps/timer-display.js";
 import {
   applyPinnedSubmissionState,
   hidePinnedSubmission,
@@ -295,6 +296,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
 
   if (message.type === "phase_change") {
     applyActivityPhase(message.payload.activityId, message.payload.phase);
+    reapplyCachedTimerState(message.payload.activityId);
 
     if (message.payload.activityType === "code") {
       applyCodePhaseSideEffects(

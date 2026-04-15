@@ -661,6 +661,7 @@ function handleTimerUpdateMessage(
   };
 
   broadcastToAll(connectionContext.lessonId, connectionContexts, timerStateMesage);
+  broadcastStateSync(connectionContext.lessonId, connectionContexts);
 }
 
 async function handleCodeSubmitMessage(
