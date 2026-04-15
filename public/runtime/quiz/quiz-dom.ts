@@ -3,6 +3,8 @@ export interface QuizElementBinding {
   rootElement: HTMLElement;
   submitButtonElement: HTMLButtonElement;
   statusElement: HTMLElement;
+  submitLabel: string;
+  resubmitLabel: string;
   defaultStatus: string;
 }
 
@@ -16,6 +18,11 @@ export function findQuizBindings(): QuizElementBinding[] {
       quizRootElement.querySelector<HTMLButtonElement>("[data-quiz-submit]");
     const statusElement =
       quizRootElement.querySelector<HTMLElement>("[data-quiz-status]");
+    const submitLabel =
+      submitButtonElement?.textContent?.trim() ?? "Submit answer";
+    const resubmitLabel =
+      submitButtonElement?.dataset.quizResubmitLabel?.trim() ||
+      "Resubmit answer";
 
     if (!activityId || !submitButtonElement || !statusElement) {
       continue;
@@ -26,6 +33,8 @@ export function findQuizBindings(): QuizElementBinding[] {
       rootElement: quizRootElement,
       submitButtonElement,
       statusElement,
+      submitLabel,
+      resubmitLabel,
       defaultStatus: statusElement.textContent?.trim() ?? "",
     });
   }
@@ -46,6 +55,15 @@ export function updateQuizStatus(binding: QuizElementBinding, message: string) {
   binding.statusElement.textContent = message;
 }
 
+export function updateQuizSubmitLabel(
+  binding: QuizElementBinding,
+  submitted: boolean,
+) {
+  binding.submitButtonElement.textContent = submitted
+    ? binding.resubmitLabel
+    : binding.submitLabel;
+}
+
 export function resetQuizUi(binding: QuizElementBinding) {
   const selectedInputElement = binding.rootElement.querySelector<HTMLInputElement>(
     'input[type="radio"]:checked',
@@ -56,4 +74,5 @@ export function resetQuizUi(binding: QuizElementBinding) {
   }
 
   binding.statusElement.textContent = binding.defaultStatus;
+  updateQuizSubmitLabel(binding, false);
 }

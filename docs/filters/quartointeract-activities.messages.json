@@ -2,12 +2,14 @@
   "quiz": {
     "questionLabel": "Question:",
     "submit": "Submit answer",
+    "resubmit": "Resubmit answer",
     "status": "No quiz answer submitted yet.",
     "resultsHidden": "Quiz results are hidden until the teacher reveals them."
   },
   "poll": {
     "promptLabel": "Poll:",
     "submit": "Submit response",
+    "resubmit": "Resubmit response",
     "status": "No poll response submitted yet.",
     "teacherWaiting": "Waiting for live poll data..."
   },

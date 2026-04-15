@@ -3,6 +3,8 @@ export interface PollElementBinding {
   rootElement: HTMLElement;
   submitButtonElement: HTMLButtonElement;
   statusElement: HTMLElement | null;
+  submitLabel: string;
+  resubmitLabel: string;
   defaultStatus: string;
 }
 
@@ -16,6 +18,11 @@ export function findPollBindings(): PollElementBinding[] {
       pollRootElement.querySelector<HTMLButtonElement>("[data-poll-submit]");
     const statusElement =
       pollRootElement.querySelector<HTMLElement>("[data-poll-status]");
+    const submitLabel =
+      submitButtonElement?.textContent?.trim() ?? "Submit response";
+    const resubmitLabel =
+      submitButtonElement?.dataset.pollResubmitLabel?.trim() ||
+      "Resubmit response";
 
     if (!activityId || !submitButtonElement) {
       continue;
@@ -26,6 +33,8 @@ export function findPollBindings(): PollElementBinding[] {
       rootElement: pollRootElement,
       submitButtonElement,
       statusElement,
+      submitLabel,
+      resubmitLabel,
       defaultStatus: statusElement?.textContent?.trim() ?? "",
     });
   }
@@ -49,6 +58,15 @@ export function updatePollStatus(binding: PollElementBinding, message: string) {
   binding.statusElement.textContent = message;
 }
 
+export function updatePollSubmitLabel(
+  binding: PollElementBinding,
+  submitted: boolean,
+) {
+  binding.submitButtonElement.textContent = submitted
+    ? binding.resubmitLabel
+    : binding.submitLabel;
+}
+
 export function resetPollUi(binding: PollElementBinding) {
   const selectedInputElement = binding.rootElement.querySelector<HTMLInputElement>(
     'input[type="radio"]:checked',
@@ -61,4 +79,6 @@ export function resetPollUi(binding: PollElementBinding) {
   if (binding.statusElement) {
     binding.statusElement.textContent = binding.defaultStatus;
   }
+
+  updatePollSubmitLabel(binding, false);
 }
