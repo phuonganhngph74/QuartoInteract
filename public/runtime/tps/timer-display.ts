@@ -1,11 +1,16 @@
 import type { ActivityTimerStatePayload } from "../../../src/shared/ws/timer.js";
 
 const timerIntervalsByActivityId = new Map<string, number>();
+const latestTimerStateByActivityId = new Map<string, ActivityTimerStatePayload>();
+let timerReapplyHooksRegistered = false;
 
 export function applyActivityTimerState(
   activityId: string,
   timer: ActivityTimerStatePayload,
 ): void {
+  latestTimerStateByActivityId.set(activityId, timer);
+  ensureTimerReapplyHooks();
+
   const escapedActivityId = CSS.escape(activityId);
   const activityRootElements = document.querySelectorAll<HTMLElement>(
     `.qi-quiz[data-activity-id="${escapedActivityId}"], ` +
@@ -14,6 +19,10 @@ export function applyActivityTimerState(
   );
 
   stopTimerInterval(activityId);
+
+  if (activityRootElements.length === 0) {
+    return;
+  }
 
   for (const activityRootElement of activityRootElements) {
     if (!(activityRootElement instanceof HTMLElement)) {
@@ -44,6 +53,8 @@ export function applyActivityTimerState(
       updateTimerText(timerElement, timer.remainingMs ?? timer.durationMs ?? 0);
     }
   }
+
+  requestRevealLayout();
 }
 
 export function hideActivityTimer(activityId: string) {
@@ -59,6 +70,87 @@ export function hideActivityTimer(activityId: string) {
     timerElement.hidden = true;
     timerElement.textContent = "";
   }
+
+  requestRevealLayout();
+}
+
+export function reapplyCachedTimerState(activityId: string): void {
+  const cachedTimerState = latestTimerStateByActivityId.get(activityId);
+
+  if (!cachedTimerState) {
+    return;
+  }
+
+  applyActivityTimerState(activityId, cachedTimerState);
+}
+
+function ensureTimerReapplyHooks(): void {
+  if (timerReapplyHooksRegistered) {
+    return;
+  }
+
+  timerReapplyHooksRegistered = true;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    reapplyCachedTimerStates();
+  });
+
+  window.setTimeout(() => {
+    reapplyCachedTimerStates();
+    registerRevealTimerHooks();
+  }, 0);
+}
+
+function registerRevealTimerHooks(): void {
+  const revealInstance = (
+    window as Window & {
+      Reveal?: {
+        on?: (eventName: string, listener: () => void) => void;
+        isReady?: () => boolean;
+      };
+    }
+  ).Reveal;
+
+  if (!revealInstance?.on) {
+    return;
+  }
+
+  revealInstance.on("ready", reapplyCachedTimerStates);
+  revealInstance.on("slidechanged", reapplyCachedTimerStates);
+
+  if (revealInstance.isReady?.()) {
+    reapplyCachedTimerStates();
+  }
+}
+
+function reapplyCachedTimerStates(): void {
+  for (const [activityId, timer] of latestTimerStateByActivityId.entries()) {
+    const escapedActivityId = CSS.escape(activityId);
+    const activityRootExists = document.querySelector(
+      `.qi-quiz[data-activity-id="${escapedActivityId}"], ` +
+        `.qi-poll[data-activity-id="${escapedActivityId}"], ` +
+        `.qi-code-editor[data-activity-id="${escapedActivityId}"]`,
+    );
+
+    if (!activityRootExists) {
+      continue;
+    }
+
+    applyActivityTimerState(activityId, timer);
+  }
+}
+
+function requestRevealLayout(): void {
+  window.requestAnimationFrame(() => {
+    const revealInstance = (
+      window as Window & {
+        Reveal?: { layout?: () => void; sync?: () => void };
+      }
+    ).Reveal;
+
+    revealInstance?.layout?.();
+    revealInstance?.sync?.();
+  });
 }
 
 function isClearedTimerState(timer: ActivityTimerStatePayload): boolean {
