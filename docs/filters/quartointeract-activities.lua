@@ -220,7 +220,7 @@ local function render_quiz(activity_definition)
   </div>
 
   <div class="qi-quiz-actions">
-    <button type="button" data-quiz-submit>%s</button>
+    <button type="button" data-quiz-submit data-quiz-resubmit-label="%s">%s</button>
   </div>
 
   <p data-quiz-status>%s</p>
@@ -234,6 +234,7 @@ local function render_quiz(activity_definition)
     render_activity_prompt(activity_definition, quiz_messages.questionLabel or "Question:"),
     render_context_code(activity_definition),
     render_choice_options(activity_definition.activityId, "quiz", activity_definition.options),
+    escape_html(quiz_messages.resubmit or "Resubmit answer"),
     escape_html(quiz_messages.submit or "Submit answer"),
     escape_html(quiz_messages.status or "No quiz answer submitted yet."),
     escape_html(
@@ -278,7 +279,7 @@ local function render_poll(activity_definition)
   </div>
 
   <div class="qi-poll-actions">
-    <button type="button" data-poll-submit>%s</button>
+    <button type="button" data-poll-submit data-poll-resubmit-label="%s">%s</button>
   </div>
 
   <p data-poll-status>%s</p>
@@ -288,6 +289,7 @@ local function render_poll(activity_definition)
     render_activity_prompt(activity_definition, poll_messages.promptLabel or "Poll:"),
     render_context_code(activity_definition),
     render_choice_options(activity_definition.activityId, "poll", activity_definition.options),
+    escape_html(poll_messages.resubmit or "Resubmit response"),
     escape_html(poll_messages.submit or "Submit response"),
     escape_html(poll_messages.status or "No poll response submitted yet.")
   )

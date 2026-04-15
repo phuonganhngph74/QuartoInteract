@@ -39,9 +39,17 @@ import {
   renderPeerSolutions,
 } from "./code-editor/peer-solutions-view.js";
 import { registerPollControler } from "./poll/poll-controller.js";
-import { findPollBindings, updatePollStatus } from "./poll/poll-dom.js";
+import {
+  findPollBindings,
+  updatePollStatus,
+  updatePollSubmitLabel,
+} from "./poll/poll-dom.js";
 import { registerQuizController } from "./quiz/quiz-controller.js";
-import { findQuizBindings, updateQuizStatus } from "./quiz/quiz-dom.js";
+import {
+  findQuizBindings,
+  updateQuizStatus,
+  updateQuizSubmitLabel,
+} from "./quiz/quiz-dom.js";
 import { applyQuizRevealState } from "./quiz/quiz-reveal-view.js";
 import { applyActivityPhase } from "./tps/phase-banner.js";
 import { reapplyCachedTimerState } from "./tps/timer-display.js";
@@ -217,6 +225,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
           answer: message.payload.answer,
         }),
       );
+      updateQuizSubmitLabel(matchingQuizBinding, true);
     }
     return;
   }
@@ -233,6 +242,7 @@ function handleStudentServerMessage(message: StudentServerMessage) {
           answer: message.payload.answer,
         }),
       );
+      updatePollSubmitLabel(matchingPollBinding, true);
     }
     return;
   }
