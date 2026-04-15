@@ -340,16 +340,16 @@ local function render_code(activity_definition)
   </div>
 
   <p data-code-status>%s</p>
-  <pre data-code-output>%s</pre>
+  <div data-code-output>%s</div>
 
   <div data-peer-solutions hidden>
     <p><strong>%s</strong></p>
-    <pre data-peer-solutions-output>%s</pre>
+    <div data-peer-solutions-output>%s</div>
   </div>
 
   <div data-shared-submission hidden>
     <p><strong>%s</strong></p>
-    <pre data-shared-submission-output>%s</pre>
+    <div data-shared-submission-output>%s</div>
   </div>
 </div>]],
     escape_html(activity_definition.activityId),

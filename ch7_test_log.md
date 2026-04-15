@@ -60,7 +60,7 @@ npm run start
   `ch7-evidence/logs/baseline-root-route.txt`,
   `ch7-evidence/logs/baseline-student-route.txt`,
   `ch7-evidence/logs/baseline-teacher-route.txt`
-- Screenshot of lesson picker: Not captured in this terminal-driven baseline step
+- Screenshot of lesson picker: `ch7-evidence/screenshots/baseline-lesson-picker.png`
 - Screenshot of server startup log: Not captured as an image; preserved as `ch7-evidence/logs/baseline-start.log`
 
 ### 2.5 Interpretation
@@ -158,8 +158,8 @@ The automated suite provides a clean verification baseline before manual and loa
 
 #### Evidence
 
-- Student screenshot:
-- Teacher dashboard screenshot:
+- Student screenshot: `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s.png`, `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s-submitted.png`, `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s-revealed-done.png`
+- Teacher dashboard screenshot: `ch7-evidence/screenshots/teacher-dashboard-submitted-answers.png`, `ch7-evidence/screenshots/teacher-dashboard-quiz-done-revealed.png`
 - Relevant console/log output:
 
 #### Interpretation
@@ -198,9 +198,9 @@ Explain whether the implementation supports teacher-controlled reveal timing and
 
 #### Evidence
 
-- Student Pair screenshot:
-- Student Share screenshot:
-- Teacher dashboard screenshot (code review mode):
+- Student Pair screenshot: `ch7-evidence/screenshots/student-lecture-peer-solution.png`
+- Student Share screenshot: `ch7-evidence/screenshots/student-lecture-code-activity-submit-think-phase-done.png`
+- Teacher dashboard screenshot (code review mode): `ch7-evidence/screenshots/teacher-dashboard-pair-90s.png`, `ch7-evidence/screenshots/teacher-dashboard-share-pinned.png`
 - Notes on phase transitions:
 
 #### Interpretation
@@ -231,8 +231,8 @@ Explain whether the full code-oriented TPS workflow is concretely supported by t
 
 #### Evidence
 
-- Dashboard screenshot:
-- Student screenshot if needed:
+- Dashboard screenshot: `ch7-evidence/screenshots/teacher-dashboard-poll.png`
+- Student screenshot if needed: `ch7-evidence/screenshots/student-lecture-poll-submitted-answ.png`
 
 #### Interpretation
 
