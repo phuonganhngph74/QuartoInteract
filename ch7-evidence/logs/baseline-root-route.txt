@@ -1,0 +1,45 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Accept-Ranges: bytes
+Cache-Control: public, max-age=0
+Last-Modified: Tue, 07 Apr 2026 08:54:58 GMT
+ETag: W/"435-19d6726eed0"
+Content-Type: text/html; charset=UTF-8
+Content-Length: 1077
+Date: Sat, 18 Apr 2026 13:21:47 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>QuartoInteract · Lesson Picker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/public/home/home.css" />
+  </head>
+  <body>
+    <main class="lesson-picker-page">
+      <section class="lesson-picker-hero">
+        <div class="lesson-picker-hero-copy">
+          <p class="lesson-picker-kicker">QuartoInteract</p>
+          <h1>Select a lesson</h1>
+          <p class="lesson-picker-subtitle">
+            Open the student lecture, teacher slide, or teacher dashboard for
+            the lesson you want to teach.
+          </p>
+        </div>
+      </section>
+
+      <section class="lesson-picker-section">
+        <div id="lesson-picker-status" class="lesson-picker-status">
+          Loading lesson catalog...
+        </div>
+
+        <div id="lesson-picker-grid" class="lesson-picker-grid" hidden></div>
+      </section>
+    </main>
+
+    <script type="module" src="/runtime/home-lesson-picker.js"></script>
+  </body>
+</html>

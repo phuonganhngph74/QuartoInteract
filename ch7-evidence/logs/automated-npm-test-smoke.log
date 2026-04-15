@@ -1,0 +1,24 @@
+
+> quartointeract@0.1.0 test:smoke
+> vitest run --reporter=verbose server/**/*.smoke.test.ts
+
+
+ RUN  v2.1.9 /Users/ppa.nguyen0704/Documents/Uni/Fulda/BA/BA-Schreiben/QuartoInteract
+
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > stores running timer state in the session snapshot
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > stores stopped timer state with remaining time
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > clears timer state completely
+ ✓ server/tps/tps-flow.smoke.test.ts > TPS flow smoke > supports a typical code activity phase progression
+ ✓ server/tps/tps-flow.smoke.test.ts > TPS flow smoke > applies the same submission rule shape to quiz and poll
+ ✓ server/state/reconnect-sync.smoke.test.ts > reconnect sync smoke > captures enough state in the session snapshot to reconstruct the classroom state
+ ✓ server/state/reconnect-sync.smoke.test.ts > reconnect sync smoke > normalizes stale state before exposing it to reconnecting clients
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > returns peer previews without including the requester
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > supports pseudonym-based peer labels
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > returns a pinned submission preview only when requested explicitly
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > clears the pinned submission when leaving share phase
+
+ Test Files  4 passed (4)
+      Tests  11 passed (11)
+   Start at  15:21:54
+   Duration  547ms (transform 124ms, setup 0ms, collect 398ms, tests 14ms, environment 0ms, prepare 360ms)
+

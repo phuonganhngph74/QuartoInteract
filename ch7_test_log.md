@@ -4,22 +4,22 @@
 
 **Project:** QuartoInteract  
 **Purpose:** Chapter 7 evaluation evidence collection  
-**Date(s):**  
-**Tester:**  
-**Repository branch:**  
-**Commit hash:**  
-**Machine:**  
-**OS:**  
-**CPU:**  
-**RAM:**  
-**Node.js version:**  
-**npm version:**  
-**Docker version:**  
-**Quarto version:**  
-**Browser(s) used for manual runtime checks:**  
-**Local host / port:**  
-**Reference lesson for protocol/load tests:**  
-**Notes on environment stability:**  
+**Date(s):** 2026-04-18  
+**Tester:** Codex with user-directed evaluation workflow  
+**Repository branch:** `ch7-test-evidence-init`  
+**Commit hash:** `12f133151ae438d7f5afed8ca98ceb63cfd8e57b`  
+**Machine:** MacBook Pro (Model Identifier `MacBookPro18,1`)  
+**OS:** macOS 15.5 / Darwin 24.5.0 (`arm64`)  
+**CPU:** Apple M1 Pro, 10 cores (8 performance + 2 efficiency)  
+**RAM:** 32 GB  
+**Node.js version:** `v22.13.0`  
+**npm version:** `11.0.0`  
+**Docker version:** `27.3.1`  
+**Quarto version:** `1.8.26`  
+**Browser(s) used for manual runtime checks:** Not yet recorded in this session; baseline route verification in this step used local HTTP requests rather than an interactive browser session  
+**Local host / port:** `http://localhost:3000`  
+**Reference lesson for protocol/load tests:** `lesson-01`  
+**Notes on environment stability:** `npm run render` and `npm run start` were blocked by sandbox restrictions in the terminal environment and were rerun outside the sandbox. Render and startup both succeeded once the restriction was removed.  
 
 ---
 
@@ -44,20 +44,28 @@ npm run start
 
 ### 2.3 Actual result
 
-- `npm install`:
-- `npm run render`:
-- `npm run build`:
-- `npm run start`:
+- `npm install`: Completed successfully. Existing dependencies were already up to date.
+- `npm run render`: Initial sandboxed run failed with `quarto script failed: unrecognized architecture` after a blocked `sysctl` call. Rerunning outside the sandbox completed successfully and rendered all three lesson decks.
+- `npm run build`: Completed successfully. TypeScript compilation and runtime bundle generation both succeeded.
+- `npm run start`: Initial sandboxed run failed with `listen EPERM` on `0.0.0.0:3000`. Rerunning outside the sandbox started the server successfully and exposed the expected lecture, teacher, and WebSocket endpoints.
 
 ### 2.4 Evidence
 
-- Terminal log file:
-- Screenshot of lesson picker:
-- Screenshot of server startup log:
+- Terminal log files:
+  `ch7-evidence/logs/baseline-npm-install.log`,
+  `ch7-evidence/logs/baseline-render.log`,
+  `ch7-evidence/logs/baseline-build.log`,
+  `ch7-evidence/logs/baseline-start.log`
+- Route verification output:
+  `ch7-evidence/logs/baseline-root-route.txt`,
+  `ch7-evidence/logs/baseline-student-route.txt`,
+  `ch7-evidence/logs/baseline-teacher-route.txt`
+- Screenshot of lesson picker: Not captured in this terminal-driven baseline step
+- Screenshot of server startup log: Not captured as an image; preserved as `ch7-evidence/logs/baseline-start.log`
 
 ### 2.5 Interpretation
 
-Brief note on whether the system was in a stable baseline state before formal testing.
+The baseline indicates that the project was in a stable runnable state once environment-related sandbox restrictions were removed. Rendering, build, server startup, and HTTP route verification all succeeded against `lesson-01`, which supports using this setup as the controlled environment for the remaining Chapter 7 tests.
 
 ---
 
@@ -80,44 +88,46 @@ npm run test:smoke
 
 #### `npm test`
 
-- Files:
-- Tests:
-- Passed:
-- Failed:
-- Duration:
+- Files: 13
+- Tests: 49
+- Passed: 49
+- Failed: 0
+- Duration: 710 ms
 
 #### `npm run test:smoke`
 
-- Files:
-- Tests:
-- Passed:
-- Failed:
-- Duration:
+- Files: 4
+- Tests: 11
+- Passed: 11
+- Failed: 0
+- Duration: 547 ms
 
 ### A.4 Evidence
 
 - Full output saved to:
-- Screenshot(s):
+  `ch7-evidence/logs/automated-npm-test.log`,
+  `ch7-evidence/logs/automated-npm-test-smoke.log`
+- Screenshot(s): Not captured in this terminal-driven session
 
 ### A.5 Notes by test group
 
 | Group | Target                | Result | Notes |
 | ----- | --------------------- | ------ | ----- |
-| Unit  | quiz store/service    |        |       |
-| Unit  | code submission store |        |       |
-| Unit  | activity registry     |        |       |
-| Unit  | session-state manager |        |       |
-| Unit  | peer identity manager |        |       |
-| Unit  | phase rules           |        |       |
-| Unit  | manifest loader       |        |       |
-| Smoke | TPS flow              |        |       |
-| Smoke | peer/share            |        |       |
-| Smoke | timer sync            |        |       |
-| Smoke | reconnect sync        |        |       |
+| Unit  | quiz store/service    | Pass   | `quiz-store.test.ts` and `quiz-service.test.ts` both passed |
+| Unit  | code submission store | Pass   | 11 storage, pairing, and peer-selection assertions passed |
+| Unit  | activity registry     | Pass   | phase, timer, reset, and ordering behaviors passed |
+| Unit  | session-state manager | Pass   | snapshot, reset, and aggregate clearing behaviors passed |
+| Unit  | peer identity manager | Pass   | default mode and mode update behaviors passed |
+| Unit  | phase rules           | Pass   | submission, peer visibility, and share pinning rules passed |
+| Unit  | manifest loader       | Pass   | valid and invalid manifest schema cases passed |
+| Smoke | TPS flow              | Pass   | typical code activity phase progression passed |
+| Smoke | peer/share            | Pass   | peer previews, pseudonym labels, and pin handling passed |
+| Smoke | timer sync            | Pass   | running, stopped, and cleared timer snapshots passed |
+| Smoke | reconnect sync        | Pass   | reconnect state reconstruction and stale-state normalization passed |
 
 ### A.6 Interpretation
 
-State whether the automated suite supports the claim that core state logic and selected integration behaviors are already verified prior to manual and load testing.
+The automated suite provides a clean verification baseline before manual and load-oriented evaluation. With 13 of 13 test files and 49 of 49 tests passing in the full suite, plus 11 of 11 smoke tests passing in the targeted integration subset, the current implementation already exercises core lesson-state coordination, reconnect behavior, timer synchronization, TPS phase flow, and selected code-sharing behaviors systematically before the later Chapter 7 test streams.
 
 ---
 

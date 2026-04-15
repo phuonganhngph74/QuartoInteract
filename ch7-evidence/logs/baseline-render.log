@@ -1,0 +1,10 @@
+
+> quartointeract@0.1.0 render
+> quarto render
+
+[1/3] src/lessons/lesson-01/lecture.qmd
+[2/3] src/lessons/lesson-02-arrays/lecture.qmd
+[3/3] src/lessons/lesson-03-methods/lecture.qmd
+
+Output created: _output/src/lessons/lesson-03-methods/lecture.html
+
