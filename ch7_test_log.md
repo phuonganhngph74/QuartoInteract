@@ -254,6 +254,9 @@ Primary methodology sources:
 
 ## Record here if any deviation from the planned procedure occurred:
 
+- The original role-authorization plan referred to `activity_phase_update`, but the implemented protocol message type is `phase_update`; the executed assessment used the implemented message schema.
+- Docker abuse tests were interpreted conservatively. Network and filesystem restrictions were inferred from probe behavior inside the code sandbox rather than from direct container-level inspection.
+- The input-validation stream intentionally retained two observed weaknesses in the log instead of treating them as blockers for continuation: oversized payload acceptance and fake-activity materialization in session state.
 ---
 
 ### C.1 WebSocket role authorization testing
@@ -284,17 +287,28 @@ Can a student connection send teacher-only messages?
 ```
 
 ```json
-{"type":"activity_phase_update","payload":{"activityId":"quiz_scope_variables","activityType":"quiz","phase":"THINK"}}
+{"type":"phase_update","payload":{"activityId":"quiz_scope_variables","activityType":"quiz","phase":"THINK"}}
 ```
 
 #### Evidence
 
-- Script file / terminal output:
-- Saved logs:
+- Script file / terminal output: `ch7-evidence/ws-security/run-security-assessment.mjs`
+- Saved logs: `ch7-evidence/ws-security/security-assessment-results.json`, `ch7-evidence/ws-security/security-assessment-run.log`
+
+#### Recorded results
+
+| Case ID | Sent as role | Message type                | Expected result | Actual result                                                          | Pass/Fail | Notes |
+| ------- | ------------ | --------------------------- | --------------- | ---------------------------------------------------------------------- | --------- | ----- |
+| C1-1    | student      | `phase_update`              | reject          | `connect_error`: Only teachers may update activity phases.             | PASS      | Connection stayed open. |
+| C1-2    | student      | `timer_update`              | reject          | `connect_error`: Only teachers may control timers.                     | PASS      | Connection stayed open. |
+| C1-3    | student      | `quiz_reveal_update`        | reject          | `connect_error`: Only teachers may update quiz reveal state.           | PASS      | Connection stayed open. |
+| C1-4    | student      | `pin_submission_update`     | reject          | `connect_error`: Only teachers may pin or clear shared submissions.    | PASS      | Connection stayed open. |
+| C1-5    | student      | `activity_reset`            | reject          | `connect_error`: Only teachers may reset activity state.               | PASS      | Connection stayed open. |
+| C1-6    | student      | `peer_identity_mode_update` | reject          | `connect_error`: Only teachers may update the peer identity mode.      | PASS      | Connection stayed open. |
 
 #### Interpretation
 
-State whether role enforcement is implemented at the server-side message boundary rather than only in the UI.
+All six teacher-only orchestration messages were rejected when sent from a student connection, with message-specific server responses instead of silent UI-only failure. This supports the claim that role enforcement is implemented at the WebSocket message boundary on the server side.
 
 ---
 
@@ -324,12 +338,20 @@ Can teacher authentication be bypassed?
 
 #### Evidence
 
-- Script / log path:
-- Response snippets:
+- Script / log path: `ch7-evidence/ws-security/run-security-assessment.mjs`
+- Response snippets: `ch7-evidence/ws-security/security-assessment-results.json`
+
+#### Recorded results
+
+| Case ID | Connect payload               | Expected result          | Actual result                                              | Pass/Fail | Notes |
+| ------- | ----------------------------- | ------------------------ | ---------------------------------------------------------- | --------- | ----- |
+| C2-1    | teacher without password      | reject + close           | `connect_error`: Teacher authentication failed. + socket close | PASS      | Server closed connection immediately after error. |
+| C2-2    | teacher with wrong password   | reject + close           | `connect_error`: Teacher authentication failed. + socket close | PASS      | Same behavior as missing password. |
+| C2-3    | teacher with correct password | connect_ack + state_sync | `connect_ack` followed by `state_sync`                     | PASS      | Teacher session established successfully. |
 
 #### Interpretation
 
-State whether teacher access is protected at the protocol level.
+Teacher access was not bypassable in the tested protocol flows: missing and incorrect credentials were both rejected and closed, while the correct password produced the expected `connect_ack` and `state_sync`. This supports the claim that authentication is enforced in the server protocol layer rather than only by the dashboard UI.
 
 ---
 
@@ -352,13 +374,24 @@ How does the server handle malformed or invalid messages?
 
 #### Evidence
 
-- Script / log path:
-- Server console behavior:
-- Did the process remain alive?
+- Script / log path: `ch7-evidence/ws-security/run-security-assessment.mjs`
+- Server console behavior: `ch7-evidence/logs/security-server.log`
+- Did the process remain alive? Yes. `curl -i http://localhost:3000/api/lessons` still returned `HTTP/1.1 200 OK` after the assessment.
+
+#### Recorded results
+
+| Case ID | Input type            | Expected result        | Actual result                                                           | Pass/Fail | Notes |
+| ------- | --------------------- | ---------------------- | ----------------------------------------------------------------------- | --------- | ----- |
+| C3-1    | invalid JSON          | ignore/error, no crash | `connect_error`: The first WebSocket message must be a valid connect message. | PASS      | Socket closed. |
+| C3-2    | unknown message type  | ignore/error           | `connect_error`: Unsupported WebSocket message type.                    | PASS      | Socket stayed open. |
+| C3-3    | action before connect | reject + close         | `connect_error`: The first WebSocket message must be a valid connect message. | PASS      | Socket closed. |
+| C3-4    | oversized payload     | graceful handling      | `quiz_submission_ack` accepted a ~512 KiB answer payload.               | PASS*     | Graceful, but no payload size limit was enforced. |
+| C3-5    | empty payload         | validation error       | `connect_error`: Unsupported WebSocket message type.                    | PASS      | Socket stayed open. |
+| C3-6    | fake activityId       | graceful rejection     | `connect_error`: Quiz answers cannot be submitted during the INACTIVE phase. | PASS*     | Rejected, but the fake activity was still materialized in session state. |
 
 #### Interpretation
 
-State whether malformed inputs are handled robustly enough for prototype scope.
+Malformed first messages, unknown actions, and empty payloads were handled without crashing the process, which is adequate for prototype-scope robustness. Two follow-up hardening issues remain: oversized payloads were accepted without any size guard, and a forged `activityId` was rejected only after the server created a new INACTIVE activity record in session state.
 
 ---
 
@@ -386,21 +419,31 @@ Each test should be run at least twice if time permits.
 
 Save file paths or snippets here:
 
-- C4-1:
-- C4-2:
-- C4-3:
-- C4-4:
-- C4-5:
+- C4-1: `ch7-evidence/docker-abuse/network-access.java`
+- C4-2: `ch7-evidence/docker-abuse/memory-exhaustion.java`
+- C4-3: `ch7-evidence/docker-abuse/process-abuse.java`
+- C4-4: `ch7-evidence/docker-abuse/infinite-loop.java`
+- C4-5: `ch7-evidence/docker-abuse/filesystem-write.java`
 
 #### Evidence
 
-- Student-side result screenshots:
-- Dashboard-visible results if relevant:
-- Server / Docker logs:
+- Student-side result screenshots: not captured in this stream
+- Dashboard-visible results if relevant: not used; protocol-level evidence was preferred
+- Server / Docker logs: `ch7-evidence/docker-abuse/docker-abuse-results.json`, `ch7-evidence/docker-abuse/docker-abuse-run.log`
+
+#### Recorded results
+
+| Case ID | Abuse attempt      | Expected result                             | Actual result                                                                 | Pass/Fail | Notes |
+| ------- | ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------- | --------- | ----- |
+| C4-1    | network access     | blocked by `--network none`                 | Both runs returned passing tests only after the code fell back from failed socket access. | PASS      | Inference from probe logic; no successful outbound socket path was observed. |
+| C4-2    | memory exhaustion  | process/container constrained or terminated | Both runs returned passing tests after the code recovered from allocation pressure. | PASS      | Indicates the attempt did not escape the container and did not crash the host process. |
+| C4-3    | process/fork abuse | constrained by `--pids-limit`               | Both runs ended with `runtimeError` showing `unable to create native thread` / resource limits reached. | PASS      | Strong evidence that process/thread creation hit a runtime ceiling. |
+| C4-4    | infinite loop      | timeout                                     | Both runs returned `timeout: true`.                                           | PASS      | Clear confirmation of bounded runtime behavior. |
+| C4-5    | filesystem write   | blocked by read-only FS                     | Both runs returned passing tests only after fallback from failed write to `/forbidden.txt`. | PASS      | Inference is limited to root-path writes; writable mounts such as `/workspace` were not assessed here. |
 
 #### Interpretation
 
-Explain which restrictions were confirmed by the selected abuse attempts and which hardening claims remain outside the scope of the test.
+The selected probes provide concrete evidence that the current Docker execution path restricts outbound networking, blocks or constrains process abuse, enforces time bounds for non-terminating code, and prevents writes to at least selected read-only root paths. This is still not a full sandbox validation: the test did not exhaustively assess writable mounts, escape vectors, or host-level isolation properties beyond the chosen abuse attempts.
 
 ---
 
@@ -421,12 +464,21 @@ Can students submit in phases where submission should be blocked?
 
 #### Evidence
 
-- Logs / payloads:
-- Server response:
+- Logs / payloads: `ch7-evidence/ws-security/security-assessment-results.json`
+- Server response: see `phaseGating` entries in the same JSON file
+
+#### Recorded results
+
+| Case ID | Phase              | Action                 | Expected result | Actual result                                                     | Pass/Fail | Notes |
+| ------- | ------------------ | ---------------------- | --------------- | ----------------------------------------------------------------- | --------- | ----- |
+| C5-1    | SHARE              | `quiz_answer`          | reject          | `connect_error`: Quiz answers cannot be submitted during the SHARE phase. | PASS      | Setup used valid progression `THINK -> PAIR -> SHARE`. |
+| C5-2    | SHARE              | `code_submit`          | reject          | `connect_error`: Code cannot be submitted during the SHARE phase. | PASS      | Server rejected forged submit before code review/share. |
+| C5-3    | DONE               | `poll_answer`          | reject          | `connect_error`: Poll answers cannot be submitted during the DONE phase. | PASS      | Setup used valid progression through DONE. |
+| C5-4    | INACTIVE if tested | any student submission | reject          | `connect_error`: Quiz answers cannot be submitted during the INACTIVE phase. | PASS      | Confirms default inactive state is authoritative. |
 
 #### Interpretation
 
-State whether phase rules are enforced at the server side and not merely through client locking.
+All tested submissions sent from a student connection during `SHARE`, `DONE`, and `INACTIVE` were rejected by the server with phase-specific errors. This supports the claim that submission gating is enforced by authoritative server-side phase checks rather than only through client locking or hidden buttons.
 
 ---
 
@@ -734,27 +786,27 @@ Explain briefly how the combined evidence from automated tests, scenarios, secur
 
 ### Key statements supported by current evidence
 
-*
-*
-*
+- Teacher-only orchestration actions were rejected consistently at the WebSocket boundary when sent from a student connection.
+- Teacher authentication was enforced at the protocol layer: missing or incorrect credentials triggered `connect_error` followed by socket closure, while valid credentials produced `connect_ack` and `state_sync`.
+- Selected sandbox probes showed evidence of restriction behavior for process abuse, infinite loops, root-path filesystem writes, and attempted outbound networking.
 
 ### Weak or ambiguous findings that need careful wording
 
-*
-*
-*
+- Oversized WebSocket payloads were accepted and processed successfully in the tested quiz-answer path, so the assessment does not support any claim of payload-size hardening.
+- A forged `activityId` was rejected for submission, but the server still created an INACTIVE activity entry in session state; this should be described as a robustness weakness rather than a successful validation outcome.
+- Docker filesystem-write evidence only covers writes to a selected root path and does not demonstrate that all writable surfaces inside the container are protected.
 
 ### Limitations already visible during testing
 
-*
-*
-*
+- This stream was a technical assessment on a local prototype environment, not a full penetration test or formal sandbox audit.
+- Several conclusions in the Docker abuse stream are inference-based from runtime outcomes and error messages rather than from direct low-level container inspection.
+- Manual screenshots were not captured for the security stream because the evidence focus was protocol logs and structured JSON outputs.
 
 ### Evidence still missing
 
-*
-*
-*
+- A complementary negative test for payload-size enforcement after introducing an explicit server-side limit.
+- A validation check showing that unknown `activityId` values are rejected before they can alter or extend session state.
+- Broader sandbox evidence for writable mount behavior, container escape resistance, and more systematic resource-exhaustion scenarios.
 
 ---
 
@@ -762,16 +814,16 @@ Explain briefly how the combined evidence from automated tests, scenarios, secur
 
 ### What worked better than expected?
 
-*
+- Role authorization, authentication, and phase-gated submission checks all behaved consistently and produced clean, message-specific server responses.
 
 ### What failed or degraded?
 
-*
+- The input-validation stream exposed two concrete weaknesses: unbounded oversized answer acceptance and fake-activity registration side effects.
 
 ### What is clearly prototype-level only?
 
-*
+- The Docker sandbox evidence is useful but intentionally partial; it demonstrates selected restriction behavior without proving comprehensive isolation or penetration resistance.
 
 ### What forms the bridge to Chapter 8 future work?
 
-*
+- Future work can harden protocol validation by enforcing payload-size limits, validating activity identifiers before state registration, and broadening sandbox verification beyond the selected abuse cases.
