@@ -9,8 +9,8 @@ Source document:
 Text extraction command used for local analysis:
 
 ```bash
-mkdir -p ch7-evidence/predecessor
-gs -q -sDEVICE=txtwrite -o ch7-evidence/predecessor/codetrainer-thesis.txt /Users/ppa.nguyen0704/Documents/Uni/Fulda/BA/arbeit-AS-quarto-anonymized.pdf
+mkdir -p chapter-7/evidence/predecessor
+gs -q -sDEVICE=txtwrite -o chapter-7/evidence/predecessor/codetrainer-thesis.txt /Users/ppa.nguyen0704/Documents/Uni/Fulda/BA/arbeit-AS-quarto-anonymized.pdf
 ```
 
 ## Relevant CodeTrainer Findings Used In The Matrix

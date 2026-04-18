@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import WebSocket from "ws";
 
-const baseDir = path.resolve("ch7-evidence", "k6");
+const baseDir = path.resolve("chapter-7", "evidence", "k6");
 const outputJsonPath = path.join(baseDir, "broadcast-latency-results.json");
 const outputCsvPath = path.join(baseDir, "broadcast-latency-metrics.csv");
 const lessonId = process.env.LESSON_ID ?? "lesson-01";

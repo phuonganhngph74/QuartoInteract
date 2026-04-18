@@ -52,16 +52,16 @@ npm run start
 ### 2.4 Evidence
 
 - Terminal log files:
-  `ch7-evidence/logs/baseline-npm-install.log`,
-  `ch7-evidence/logs/baseline-render.log`,
-  `ch7-evidence/logs/baseline-build.log`,
-  `ch7-evidence/logs/baseline-start.log`
+  `chapter-7/evidence/logs/baseline-npm-install.log`,
+  `chapter-7/evidence/logs/baseline-render.log`,
+  `chapter-7/evidence/logs/baseline-build.log`,
+  `chapter-7/evidence/logs/baseline-start.log`
 - Route verification output:
-  `ch7-evidence/logs/baseline-root-route.txt`,
-  `ch7-evidence/logs/baseline-student-route.txt`,
-  `ch7-evidence/logs/baseline-teacher-route.txt`
-- Screenshot of lesson picker: `ch7-evidence/screenshots/baseline-lesson-picker.png`
-- Screenshot of server startup log: Not captured as an image; preserved as `ch7-evidence/logs/baseline-start.log`
+  `chapter-7/evidence/logs/baseline-root-route.txt`,
+  `chapter-7/evidence/logs/baseline-student-route.txt`,
+  `chapter-7/evidence/logs/baseline-teacher-route.txt`
+- Screenshot of lesson picker: `chapter-7/evidence/screenshots/baseline-lesson-picker.png`
+- Screenshot of server startup log: Not captured as an image; preserved as `chapter-7/evidence/logs/baseline-start.log`
 
 ### 2.5 Interpretation
 
@@ -105,8 +105,8 @@ npm run test:smoke
 ### A.4 Evidence
 
 - Full output saved to:
-  `ch7-evidence/logs/automated-npm-test.log`,
-  `ch7-evidence/logs/automated-npm-test-smoke.log`
+  `chapter-7/evidence/logs/automated-npm-test.log`,
+  `chapter-7/evidence/logs/automated-npm-test-smoke.log`
 - Screenshot(s): Not captured in this terminal-driven session
 
 ### A.5 Notes by test group
@@ -158,8 +158,8 @@ The automated suite provides a clean verification baseline before manual and loa
 
 #### Evidence
 
-- Student screenshot: `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s.png`, `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s-submitted.png`, `ch7-evidence/screenshots/student-lecture-quiz-think-timer90s-revealed-done.png`
-- Teacher dashboard screenshot: `ch7-evidence/screenshots/teacher-dashboard-submitted-answers.png`, `ch7-evidence/screenshots/teacher-dashboard-quiz-done-revealed.png`
+- Student screenshot: `chapter-7/evidence/screenshots/student-lecture-quiz-think-timer90s.png`, `chapter-7/evidence/screenshots/student-lecture-quiz-think-timer90s-submitted.png`, `chapter-7/evidence/screenshots/student-lecture-quiz-think-timer90s-revealed-done.png`
+- Teacher dashboard screenshot: `chapter-7/evidence/screenshots/teacher-dashboard-submitted-answers.png`, `chapter-7/evidence/screenshots/teacher-dashboard-quiz-done-revealed.png`
 - Relevant console/log output:
 
 #### Interpretation
@@ -198,9 +198,9 @@ Explain whether the implementation supports teacher-controlled reveal timing and
 
 #### Evidence
 
-- Student Pair screenshot: `ch7-evidence/screenshots/student-lecture-peer-solution.png`
-- Student Share screenshot: `ch7-evidence/screenshots/student-lecture-code-activity-submit-think-phase-done.png`
-- Teacher dashboard screenshot (code review mode): `ch7-evidence/screenshots/teacher-dashboard-pair-90s.png`, `ch7-evidence/screenshots/teacher-dashboard-share-pinned.png`
+- Student Pair screenshot: `chapter-7/evidence/screenshots/student-lecture-peer-solution.png`
+- Student Share screenshot: `chapter-7/evidence/screenshots/student-lecture-code-activity-submit-think-phase-done.png`
+- Teacher dashboard screenshot (code review mode): `chapter-7/evidence/screenshots/teacher-dashboard-pair-90s.png`, `chapter-7/evidence/screenshots/teacher-dashboard-share-pinned.png`
 - Notes on phase transitions:
 
 #### Interpretation
@@ -231,8 +231,8 @@ Explain whether the full code-oriented TPS workflow is concretely supported by t
 
 #### Evidence
 
-- Dashboard screenshot: `ch7-evidence/screenshots/teacher-dashboard-poll.png`
-- Student screenshot if needed: `ch7-evidence/screenshots/student-lecture-poll-submitted-answ.png`
+- Dashboard screenshot: `chapter-7/evidence/screenshots/teacher-dashboard-poll.png`
+- Student screenshot if needed: `chapter-7/evidence/screenshots/student-lecture-poll-submitted-answ.png`
 
 #### Interpretation
 
@@ -292,8 +292,8 @@ Can a student connection send teacher-only messages?
 
 #### Evidence
 
-- Script file / terminal output: `ch7-evidence/ws-security/run-security-assessment.mjs`
-- Saved logs: `ch7-evidence/ws-security/security-assessment-results.json`, `ch7-evidence/ws-security/security-assessment-run.log`
+- Script file / terminal output: `chapter-7/evidence/ws-security/run-security-assessment.mjs`
+- Saved logs: `chapter-7/evidence/ws-security/security-assessment-results.json`, `chapter-7/evidence/ws-security/security-assessment-run.log`
 
 #### Recorded results
 
@@ -338,8 +338,8 @@ Can teacher authentication be bypassed?
 
 #### Evidence
 
-- Script / log path: `ch7-evidence/ws-security/run-security-assessment.mjs`
-- Response snippets: `ch7-evidence/ws-security/security-assessment-results.json`
+- Script / log path: `chapter-7/evidence/ws-security/run-security-assessment.mjs`
+- Response snippets: `chapter-7/evidence/ws-security/security-assessment-results.json`
 
 #### Recorded results
 
@@ -374,8 +374,8 @@ How does the server handle malformed or invalid messages?
 
 #### Evidence
 
-- Script / log path: `ch7-evidence/ws-security/run-security-assessment.mjs`
-- Server console behavior: `ch7-evidence/logs/security-server.log`
+- Script / log path: `chapter-7/evidence/ws-security/run-security-assessment.mjs`
+- Server console behavior: `chapter-7/evidence/logs/security-server.log`
 - Did the process remain alive? Yes. `curl -i http://localhost:3000/api/lessons` still returned `HTTP/1.1 200 OK` after the assessment.
 
 #### Recorded results
@@ -419,17 +419,17 @@ Each test should be run at least twice if time permits.
 
 Save file paths or snippets here:
 
-- C4-1: `ch7-evidence/docker-abuse/network-access.java`
-- C4-2: `ch7-evidence/docker-abuse/memory-exhaustion.java`
-- C4-3: `ch7-evidence/docker-abuse/process-abuse.java`
-- C4-4: `ch7-evidence/docker-abuse/infinite-loop.java`
-- C4-5: `ch7-evidence/docker-abuse/filesystem-write.java`
+- C4-1: `chapter-7/evidence/docker-abuse/network-access.java`
+- C4-2: `chapter-7/evidence/docker-abuse/memory-exhaustion.java`
+- C4-3: `chapter-7/evidence/docker-abuse/process-abuse.java`
+- C4-4: `chapter-7/evidence/docker-abuse/infinite-loop.java`
+- C4-5: `chapter-7/evidence/docker-abuse/filesystem-write.java`
 
 #### Evidence
 
 - Student-side result screenshots: not captured in this stream
 - Dashboard-visible results if relevant: not used; protocol-level evidence was preferred
-- Server / Docker logs: `ch7-evidence/docker-abuse/docker-abuse-results.json`, `ch7-evidence/docker-abuse/docker-abuse-run.log`
+- Server / Docker logs: `chapter-7/evidence/docker-abuse/docker-abuse-results.json`, `chapter-7/evidence/docker-abuse/docker-abuse-run.log`
 
 #### Recorded results
 
@@ -464,7 +464,7 @@ Can students submit in phases where submission should be blocked?
 
 #### Evidence
 
-- Logs / payloads: `ch7-evidence/ws-security/security-assessment-results.json`
+- Logs / payloads: `chapter-7/evidence/ws-security/security-assessment-results.json`
 - Server response: see `phaseGating` entries in the same JSON file
 
 #### Recorded results
@@ -494,7 +494,7 @@ All tested submissions sent from a student connection during `SHARE`, `DONE`, an
 
 Preparation note: the graph-ready k6 scripts were prepared first, then executed after `k6` was installed locally. A short 2 VU / 20 s smoke run succeeded before the 30 VU average-load run.
 
-Detailed command log: `ch7-evidence/k6/load-test-command-log.md`
+Detailed command log: `chapter-7/evidence/k6/load-test-command-log.md`
 
 ---
 
@@ -569,7 +569,7 @@ Each VU simulates one student:
 9. submit poll answer
 10. disconnect
 
-Before execution, run `node ch7-evidence/k6/prepare-average-load.mjs` to reset the lesson session and set quiz, code, and poll activities to `THINK`.
+Before execution, run `node chapter-7/evidence/k6/prepare-average-load.mjs` to reset the lesson session and set quiz, code, and poll activities to `THINK`.
 
 #### Expected result
 
@@ -599,15 +599,15 @@ Executed with `30 VUs` for `3m`. The run completed `602` iterations with `0` int
 
 #### Evidence
 
-- k6 script path: `ch7-evidence/k6/average-load.k6.js`
-- Preparation script: `ch7-evidence/k6/prepare-average-load.mjs`
-- Run instructions: `ch7-evidence/k6/README.md`
-- Detailed command log: `ch7-evidence/k6/load-test-command-log.md`
-- Preparation output: `ch7-evidence/k6/average-load-prep-run.log`
-- Smoke output: `ch7-evidence/k6/average-load-smoke-run.log`
-- Full run output: `ch7-evidence/k6/average-load-run.log`
-- Summary output file: `ch7-evidence/k6/average-load-summary.json`
-- Graph CSV output: `ch7-evidence/k6/average-load-metrics.csv`
+- k6 script path: `chapter-7/evidence/k6/average-load.k6.js`
+- Preparation script: `chapter-7/evidence/k6/prepare-average-load.mjs`
+- Run instructions: `chapter-7/evidence/k6/README.md`
+- Detailed command log: `chapter-7/evidence/k6/load-test-command-log.md`
+- Preparation output: `chapter-7/evidence/k6/average-load-prep-run.log`
+- Smoke output: `chapter-7/evidence/k6/average-load-smoke-run.log`
+- Full run output: `chapter-7/evidence/k6/average-load-run.log`
+- Summary output file: `chapter-7/evidence/k6/average-load-summary.json`
+- Graph CSV output: `chapter-7/evidence/k6/average-load-metrics.csv`
 
 #### Interpretation
 
@@ -623,7 +623,7 @@ The average-load run provides graph-ready p50/p95/p99 data for HTTP latency, Web
 - VUs: `40`
 - Duration: `2m`
 - Client-side submit timeout guard: `MAX_SUBMIT_MS=15000`
-- Preparation: `node ch7-evidence/k6/prepare-average-load.mjs` was run before the stress scenario to set `code_swap_01` to `THINK`.
+- Preparation: `node chapter-7/evidence/k6/prepare-average-load.mjs` was run before the stress scenario to set `code_swap_01` to `THINK`.
 
 #### Scenario description
 
@@ -653,15 +653,15 @@ The stress run completed with exit code `0`, `4072` completed iterations, and `0
 
 #### Evidence
 
-- k6 script: `ch7-evidence/k6/code-submit-stress.k6.js`
-- Detailed command log: `ch7-evidence/k6/load-test-command-log.md`
-- Preparation log: `ch7-evidence/k6/code-submit-stress-prep-run.log`
-- Smoke run log: `ch7-evidence/k6/code-submit-stress-smoke-run.log`
-- Full run log: `ch7-evidence/k6/code-submit-stress-run.log`
-- Summary JSON: `ch7-evidence/k6/code-submit-stress-summary.json`
-- Graph metrics CSV: `ch7-evidence/k6/code-submit-stress-metrics.csv`
-- Derived metrics CSV: `ch7-evidence/k6/code-submit-stress-derived-metrics.csv`
-- Post-run health check: `ch7-evidence/k6/code-submit-stress-post-health.txt`
+- k6 script: `chapter-7/evidence/k6/code-submit-stress.k6.js`
+- Detailed command log: `chapter-7/evidence/k6/load-test-command-log.md`
+- Preparation log: `chapter-7/evidence/k6/code-submit-stress-prep-run.log`
+- Smoke run log: `chapter-7/evidence/k6/code-submit-stress-smoke-run.log`
+- Full run log: `chapter-7/evidence/k6/code-submit-stress-run.log`
+- Summary JSON: `chapter-7/evidence/k6/code-submit-stress-summary.json`
+- Graph metrics CSV: `chapter-7/evidence/k6/code-submit-stress-metrics.csv`
+- Derived metrics CSV: `chapter-7/evidence/k6/code-submit-stress-derived-metrics.csv`
+- Post-run health check: `chapter-7/evidence/k6/code-submit-stress-post-health.txt`
 
 #### Interpretation
 
@@ -677,7 +677,7 @@ The stress test confirms that Docker-backed execution becomes the dominant bottl
 - Stage duration: `30s` each
 - Stages: `10`, `20`, `30`, `40` VUs
 - Client-side submit timeout guard: `MAX_SUBMIT_MS=15000`
-- Preparation: `node ch7-evidence/k6/prepare-average-load.mjs` before each stage
+- Preparation: `node chapter-7/evidence/k6/prepare-average-load.mjs` before each stage
 
 #### Expected result
 
@@ -700,15 +700,15 @@ The prototype remained stable through `30 VUs` in this staged code-submission br
 
 #### Evidence
 
-- Breakpoint runner: `ch7-evidence/k6/run-breakpoint-series.mjs`
-- Aggregate output: `ch7-evidence/k6/breakpoint-summary.json`
-- Graph CSV: `ch7-evidence/k6/breakpoint-metrics.csv`
-- Run log: `ch7-evidence/k6/breakpoint-run.log`
+- Breakpoint runner: `chapter-7/evidence/k6/run-breakpoint-series.mjs`
+- Aggregate output: `chapter-7/evidence/k6/breakpoint-summary.json`
+- Graph CSV: `chapter-7/evidence/k6/breakpoint-metrics.csv`
+- Run log: `chapter-7/evidence/k6/breakpoint-run.log`
 - Per-stage evidence:
-- `ch7-evidence/k6/breakpoint-vus-10/`
-- `ch7-evidence/k6/breakpoint-vus-20/`
-- `ch7-evidence/k6/breakpoint-vus-30/`
-- `ch7-evidence/k6/breakpoint-vus-40/`
+- `chapter-7/evidence/k6/breakpoint-vus-10/`
+- `chapter-7/evidence/k6/breakpoint-vus-20/`
+- `chapter-7/evidence/k6/breakpoint-vus-30/`
+- `chapter-7/evidence/k6/breakpoint-vus-40/`
 - Notes on failure point: failure occurs between `30` and `40` VUs for concurrent Docker-backed code submissions.
 
 #### Interpretation
@@ -742,10 +742,10 @@ All `30` connected student clients received the teacher-triggered quiz reveal up
 
 #### Evidence
 
-- Script path: `ch7-evidence/k6/broadcast-latency.mjs`
-- Client logs: `ch7-evidence/k6/broadcast-latency-run.log`
-- Summary JSON: `ch7-evidence/k6/broadcast-latency-results.json`
-- Graph CSV: `ch7-evidence/k6/broadcast-latency-metrics.csv`
+- Script path: `chapter-7/evidence/k6/broadcast-latency.mjs`
+- Client logs: `chapter-7/evidence/k6/broadcast-latency-run.log`
+- Summary JSON: `chapter-7/evidence/k6/broadcast-latency-results.json`
+- Graph CSV: `chapter-7/evidence/k6/broadcast-latency-metrics.csv`
 
 #### Interpretation
 
@@ -779,7 +779,7 @@ Using `T = 500 ms`, both HTTP request latency and WebSocket connection setup ach
 
 ## 8. Comparative Successor Resolution (Predecessor vs QuartoInteract)
 
-Source note: predecessor statements are based on `arbeit-AS-quarto-anonymized.pdf` and the local extraction/notes in `ch7-evidence/predecessor/codetrainer-comparison-notes.md`.
+Source note: predecessor statements are based on `arbeit-AS-quarto-anonymized.pdf` and the local extraction/notes in `chapter-7/evidence/predecessor/codetrainer-comparison-notes.md`.
 
 ### 8.1 Predecessor limitation resolution matrix
 

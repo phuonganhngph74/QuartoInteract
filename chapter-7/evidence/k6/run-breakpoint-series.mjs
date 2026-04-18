@@ -5,7 +5,7 @@ import process from "node:process";
 import { spawn } from "node:child_process";
 
 const rootDir = process.cwd();
-const baseDir = path.resolve("ch7-evidence", "k6");
+const baseDir = path.resolve("chapter-7", "evidence", "k6");
 const scriptPath = path.join(baseDir, "code-submit-stress.k6.js");
 const preparePath = path.join(baseDir, "prepare-average-load.mjs");
 const summaryPath = path.join(baseDir, "breakpoint-summary.json");

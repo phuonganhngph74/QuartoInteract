@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import WebSocket from "ws";
 
-const baseDir = path.resolve("ch7-evidence", "docker-abuse");
+const baseDir = path.resolve("chapter-7", "evidence", "docker-abuse");
 const outputPath = path.join(baseDir, "docker-abuse-results.json");
 const lessonId = "lesson-01";
 const teacherPassword = "1234";

@@ -1,9 +1,24 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const summaryPath = path.resolve("ch7-evidence", "k6", "average-load-summary.json");
-const outputJsonPath = path.resolve("ch7-evidence", "k6", "apdex-results.json");
-const outputCsvPath = path.resolve("ch7-evidence", "k6", "apdex-results.csv");
+const summaryPath = path.resolve(
+  "chapter-7",
+  "evidence",
+  "k6",
+  "average-load-summary.json",
+);
+const outputJsonPath = path.resolve(
+  "chapter-7",
+  "evidence",
+  "k6",
+  "apdex-results.json",
+);
+const outputCsvPath = path.resolve(
+  "chapter-7",
+  "evidence",
+  "k6",
+  "apdex-results.csv",
+);
 const httpThresholdMs = Number(process.env.HTTP_APDEX_T ?? 500);
 const wsThresholdMs = Number(process.env.WS_APDEX_T ?? 500);
 

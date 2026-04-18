@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import WebSocket from "ws";
 
-const baseDir = path.resolve("ch7-evidence", "ws-security");
+const baseDir = path.resolve("chapter-7", "evidence", "ws-security");
 const outputPath = path.join(baseDir, "security-assessment-results.json");
 const lessonId = "lesson-01";
 const teacherPassword = "1234";

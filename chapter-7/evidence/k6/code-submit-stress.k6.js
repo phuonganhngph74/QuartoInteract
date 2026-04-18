@@ -140,7 +140,7 @@ function parseMaybeJson(value) {
 }
 
 export function handleSummary(data) {
-  const outDir = __ENV.OUT_DIR || "ch7-evidence/k6";
+  const outDir = __ENV.OUT_DIR || "chapter-7/evidence/k6";
   return {
     stdout: renderConsoleSummary(data),
     [`${outDir}/code-submit-stress-summary.json`]: JSON.stringify(data, null, 2),

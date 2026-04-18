@@ -17,13 +17,13 @@ The average-load test simulates a normal class-sized lesson session with HTTP pa
 Before running the k6 test, prepare the reference lesson so quiz, code, and poll activities are all in `THINK` phase:
 
 ```bash
-node ch7-evidence/k6/prepare-average-load.mjs
+node chapter-7/evidence/k6/prepare-average-load.mjs
 ```
 
 Then run the k6 scenario:
 
 ```bash
-VUS=30 DURATION=3m k6 run ch7-evidence/k6/average-load.k6.js
+VUS=30 DURATION=3m k6 run chapter-7/evidence/k6/average-load.k6.js
 ```
 
 Optional environment variables:
@@ -33,7 +33,7 @@ Optional environment variables:
 - `LESSON_ID`: defaults to `lesson-01`
 - `VUS`: defaults to `30`
 - `DURATION`: defaults to `3m`
-- `OUT_DIR`: defaults to `ch7-evidence/k6`
+- `OUT_DIR`: defaults to `chapter-7/evidence/k6`
 
 ## Graph-Ready Outputs
 
@@ -64,19 +64,19 @@ The code-submission stress test isolates the Docker-backed submission path. It r
 Prepare the lesson first:
 
 ```bash
-node ch7-evidence/k6/prepare-average-load.mjs
+node chapter-7/evidence/k6/prepare-average-load.mjs
 ```
 
 Run a short smoke check:
 
 ```bash
-VUS=2 DURATION=20s k6 run ch7-evidence/k6/code-submit-stress.k6.js
+VUS=2 DURATION=20s k6 run chapter-7/evidence/k6/code-submit-stress.k6.js
 ```
 
 Run the stress test:
 
 ```bash
-VUS=40 DURATION=2m MAX_SUBMIT_MS=15000 k6 run ch7-evidence/k6/code-submit-stress.k6.js
+VUS=40 DURATION=2m MAX_SUBMIT_MS=15000 k6 run chapter-7/evidence/k6/code-submit-stress.k6.js
 ```
 
 The script writes:

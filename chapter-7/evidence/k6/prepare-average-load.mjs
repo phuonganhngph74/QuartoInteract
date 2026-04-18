@@ -7,7 +7,8 @@ const lessonId = process.env.LESSON_ID ?? "lesson-01";
 const teacherPassword = process.env.TEACHER_PASSWORD ?? "1234";
 const wsUrl = process.env.QI_WS_URL ?? "ws://127.0.0.1:3000/ws";
 const outputPath = path.resolve(
-  "ch7-evidence",
+  "chapter-7",
+  "evidence",
   "k6",
   "average-load-prep.log",
 );
