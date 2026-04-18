@@ -1,0 +1,7 @@
+metric,p50,p95,p99,avg,min,max,rate,count
+ws_connecting,0.366625,1.3200130999999984,6.501461040000001,0.5641291135450914,0.097209,7.482625,,
+stress_code_submit_duration,0,0,0,0,0,0,,
+stress_ws_session_duration,4107,4107,4107,4106.55,4106,4107,,
+stress_code_submit_success,,,,,,,0,
+checks,,,,,,,0.014603870025556773,
+iterations,,,,,,,89.48854600519897,2739

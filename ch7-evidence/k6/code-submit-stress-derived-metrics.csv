@@ -1,0 +1,19 @@
+metric,value,notes
+vus,40,Configured concurrent virtual users
+duration_seconds,120,Configured steady-state stress-test duration
+iterations,4072,k6 completed iterations / WebSocket session attempts
+interrupted_iterations,0,k6 reported no interrupted iterations
+handshake_check_passes,727,Successful `websocket handshake succeeded` checks
+handshake_check_fails,3345,Failed `websocket handshake succeeded` checks
+handshake_check_rate,0.17853634577603145,Pass rate for k6 handshake check
+submit_success_passes,689,Observed successful `code_submission_ack` results
+submit_success_fails,38,Observed submit sessions without successful ack accounting
+submit_success_rate_measured,0.9477303988995873,Success rate among sessions that reached submit-result accounting
+end_to_end_ack_rate_all_iterations,0.16920432220039291,Successful ack count divided by all completed iterations
+client_no_ack_timeout_count,0,`stress_code_submit_timeout_count` was not present in k6 summary, interpreted as zero recorded client-side timeouts
+submit_duration_avg_ms,4641.708272859216,Average `stress_code_submit_duration`
+submit_duration_p50_ms,4614,p50 `stress_code_submit_duration`
+submit_duration_p95_ms,5225.8,p95 `stress_code_submit_duration`
+submit_duration_p99_ms,5848.12,p99 `stress_code_submit_duration`
+submit_duration_max_ms,5855,Maximum observed `stress_code_submit_duration`
+post_run_health_exit_code,7,Post-run `curl` health check could not connect to localhost:3000

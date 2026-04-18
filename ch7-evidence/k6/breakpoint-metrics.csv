@@ -1,0 +1,5 @@
+vus,duration,k6_exit_code,health_ok,iterations,handshake_check_rate,measured_submit_success_rate,end_to_end_ack_rate_all_iterations,submit_duration_avg_ms,submit_duration_p95_ms,submit_duration_max_ms,client_no_ack_timeout_count,evidence_directory
+10,30s,0,true,136,1,1,1,1918.5294117647059,3541.25,3652,0,ch7-evidence/k6/breakpoint-vus-10
+20,30s,0,true,208,1,1,1,2676.5865384615386,3431.5499999999997,3708,0,ch7-evidence/k6/breakpoint-vus-20
+30,30s,0,true,217,1,1,1,4100.124423963133,4933.999999999999,5140,0,ch7-evidence/k6/breakpoint-vus-30
+40,30s,99,false,2739,0.014603870025556773,0,0,0,0,0,0,ch7-evidence/k6/breakpoint-vus-40

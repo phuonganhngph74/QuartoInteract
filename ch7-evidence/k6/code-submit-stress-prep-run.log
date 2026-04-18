@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-04-18T17:09:42.161Z",
+  "lessonId": "lesson-01",
+  "wsUrl": "ws://127.0.0.1:3000/ws",
+  "targetPhase": "THINK",
+  "events": [
+    {
+      "sent": {
+        "type": "activity_reset",
+        "payload": {
+          "scope": "all"
+        }
+      },
+      "received": [
+        {
+          "type": "state_sync",
+          "payload": {
+            "activities": [
+              {
+                "activityId": "quiz_scope_variables",
+                "type": "quiz",
+                "createdAt": 1776526722782,
+                "phase": "INACTIVE",
+                "phaseUpdatedAt": null,
+                "timer": {
+                  "running": false,
+                  "durationMs": null,
+                  "remainingMs": null,
+                  "startedAt": null,
+                  "endsAt": null,
+                  "updatedAt": null
+                },
+                "pinnedSubmission": null,
+                "pinnedSubmissionUpdatedAt": null,
+                "revealState": {
+                  "revealed": false,
+                  "updatedAt": null
+                }
+              },
+              {
+                "activityId": "code_swap_01",
+                "type": "code",
+                "createdAt": 1776526950461,
+                "phase": "INACTIVE",
+                "phaseUpdatedAt": null,
+                "timer": {
+                  "running": false,
+                  "durationMs": null,
+                  "remainingMs": null,
+                  "startedAt": null,
+                  "endsAt": null,
+                  "updatedAt": null
+                },
+                "pinnedSubmission": null,
+                "pinnedSubmissionUpdatedAt": null,
+                "revealState": {
+                  "revealed": false,
+                  "updatedAt": null
+                }
+              },
+              {
+                "activityId": "poll_confidence_swap",
+                "type": "poll",
+                "createdAt": 1776528841412,
+                "phase": "INACTIVE",
+                "phaseUpdatedAt": null,
+                "timer": {
+                  "running": false,
+                  "durationMs": null,
+                  "remainingMs": null,
+                  "startedAt": null,
+                  "endsAt": null,
+                  "updatedAt": null
+                },
+                "pinnedSubmission": null,
+                "pinnedSubmissionUpdatedAt": null,
+                "revealState": {
+                  "revealed": false,
+                  "updatedAt": null
+                }
+              },
+              {
+                "activityId": "fake_activity_security_probe",
+                "type": "quiz",
+                "createdAt": 1776530188949,
+                "phase": "INACTIVE",
+                "phaseUpdatedAt": null,
+                "timer": {
+                  "running": false,
+                  "durationMs": null,
+                  "remainingMs": null,
+                  "startedAt": null,
+                  "endsAt": null,
+                  "updatedAt": null
+                },
+                "pinnedSubmission": null,
+                "pinnedSubmissionUpdatedAt": null,
+                "revealState": {
+                  "revealed": false,
+                  "updatedAt": null
+                }
+              }
+            ],
+            "quizActivities": [],
+            "pollActivities": [],
+            "codeActivities": [],
+            "serverTime": 1776532182047,
+            "peerIdentityMode": "pseudonym",
+            "sessionPresence": {
+              "studentCount": 6,
+              "teacherCount": 2,
+              "updatedAt": 1776532182047
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "quiz_scope_variables",
+          "activityType": "quiz",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "quiz_scope_variables",
+            "activityType": "quiz",
+            "phase": "THINK",
+            "changedAt": 1776532182081
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "code_swap_01",
+          "activityType": "code",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "code_swap_01",
+            "activityType": "code",
+            "phase": "THINK",
+            "changedAt": 1776532182108
+          }
+        },
+        {
+          "type": "pinned_submission_state",
+          "payload": {
+            "activityId": "code_swap_01",
+            "pinnedSubmission": null,
+            "updatedAt": 1776532182109
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "poll_confidence_swap",
+          "activityType": "poll",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "poll_confidence_swap",
+            "activityType": "poll",
+            "phase": "THINK",
+            "changedAt": 1776532182135
+          }
+        }
+      ]
+    }
+  ]
+}

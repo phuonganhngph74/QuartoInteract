@@ -1,0 +1,100 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: ch7-evidence/k6/average-load.k6.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 50s max duration (incl. graceful stop):
+              * average_lecture_load: 2 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   5% ] 2 VUs  01.0s/20s
+
+running (02.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [  10% ] 2 VUs  02.0s/20s
+
+running (03.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [  15% ] 2 VUs  03.0s/20s
+
+running (04.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [  20% ] 2 VUs  04.0s/20s
+
+running (05.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [  25% ] 2 VUs  05.0s/20s
+
+running (06.0s), 2/2 VUs, 1 complete and 0 interrupted iterations
+average_lecture_load   [  30% ] 2 VUs  06.0s/20s
+
+running (07.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [  35% ] 2 VUs  07.0s/20s
+
+running (08.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [  40% ] 2 VUs  08.0s/20s
+
+running (09.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [  45% ] 2 VUs  09.0s/20s
+
+running (10.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [  50% ] 2 VUs  10.0s/20s
+
+running (11.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [  55% ] 2 VUs  11.0s/20s
+
+running (12.0s), 2/2 VUs, 3 complete and 0 interrupted iterations
+average_lecture_load   [  60% ] 2 VUs  12.0s/20s
+
+running (13.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+average_lecture_load   [  65% ] 2 VUs  13.0s/20s
+
+running (14.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+average_lecture_load   [  70% ] 2 VUs  14.0s/20s
+
+running (15.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+average_lecture_load   [  75% ] 2 VUs  15.0s/20s
+
+running (16.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+average_lecture_load   [  80% ] 2 VUs  16.0s/20s
+
+running (17.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+average_lecture_load   [  85% ] 2 VUs  17.0s/20s
+
+running (18.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+average_lecture_load   [  90% ] 2 VUs  18.0s/20s
+
+running (19.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+average_lecture_load   [  95% ] 2 VUs  19.0s/20s
+
+running (20.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+average_lecture_load   [ 100% ] 2 VUs  20.0s/20s
+
+running (21.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 2 VUs  20s
+
+running (22.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 2 VUs  20s
+
+running (23.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 2 VUs  20s
+metric,p50,p95,p99,avg,rate/count
+http_req_duration,1.0015,2.306199999999999,3.11468,1.11325,
+ws_connecting,0.6092295000000001,0.7722443,0.79521606,0.6210417500000001,
+state_sync_wait_duration,0,1,1,0.375,
+code_run_duration,1492,3151.4,3161.48,1873.75,
+code_submit_duration,1449.5,1507.55,1509.51,1453.625,
+ws_session_duration,3101.5,4680.25034375,4680.29706875,3430.3941225,
+http_req_failed,,,,,0
+ws_session_success,,,,,1
+code_run_success,,,,,1
+code_submit_ack,,,,,1
+quiz_ack,,,,,1
+poll_ack,,,,,1
+
+running (23.0s), 0/2 VUs, 8 complete and 0 interrupted iterations
+average_lecture_load ✓ [ 100% ] 2 VUs  20s

@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-04-18T17:25:58.304Z",
+  "lessonId": "lesson-01",
+  "activityId": "quiz_scope_variables",
+  "event": "quiz_reveal_update true",
+  "studentCount": 30,
+  "deliveredCount": 30,
+  "deliveryCompleteness": 1,
+  "sendAt": 1776533158291,
+  "delays": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "p50Ms": 1,
+  "p95Ms": 2,
+  "p99Ms": 2,
+  "maxMs": 2,
+  "minMs": 1,
+  "received": [
+    {
+      "studentIndex": 1,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 2,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 3,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 4,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 5,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 6,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 7,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 8,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 9,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 10,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 11,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 12,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 13,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 14,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 15,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 16,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 17,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 18,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 19,
+      "delayMs": 1
+    },
+    {
+      "studentIndex": 20,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 21,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 22,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 23,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 24,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 25,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 26,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 27,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 28,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 29,
+      "delayMs": 2
+    },
+    {
+      "studentIndex": 30,
+      "delayMs": 2
+    }
+  ]
+}
