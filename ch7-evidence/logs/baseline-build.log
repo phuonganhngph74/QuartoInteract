@@ -1,0 +1,13 @@
+
+> quartointeract@0.1.0 build
+> tsc -p tsconfig.json && node scripts/build-runtime.mjs
+
+
+  dist/public/runtime/lecture-runtime.js         773.5kb
+  dist/public/runtime/teacher-dashboard.js       138.4kb
+  dist/public/runtime/home-lesson-picker.js        3.8kb
+  dist/public/runtime/lecture-runtime.js.map       1.7mb
+  dist/public/runtime/teacher-dashboard.js.map   265.7kb
+  dist/public/runtime/home-lesson-picker.js.map    6.4kb
+
+⚡ Done in 49ms

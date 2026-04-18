@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-04-18T17:22:05.478Z",
+  "lessonId": "lesson-01",
+  "wsUrl": "ws://127.0.0.1:3000/ws",
+  "targetPhase": "THINK",
+  "events": [
+    {
+      "sent": {
+        "type": "activity_reset",
+        "payload": {
+          "scope": "all"
+        }
+      },
+      "received": [
+        {
+          "type": "state_sync",
+          "payload": {
+            "activities": [],
+            "quizActivities": [],
+            "pollActivities": [],
+            "codeActivities": [],
+            "serverTime": 1776532925372,
+            "peerIdentityMode": "pseudonym",
+            "sessionPresence": {
+              "studentCount": 0,
+              "teacherCount": 1,
+              "updatedAt": 1776532925372
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "quiz_scope_variables",
+          "activityType": "quiz",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "quiz_scope_variables",
+            "activityType": "quiz",
+            "phase": "THINK",
+            "changedAt": 1776532925398
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "code_swap_01",
+          "activityType": "code",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "code_swap_01",
+            "activityType": "code",
+            "phase": "THINK",
+            "changedAt": 1776532925424
+          }
+        },
+        {
+          "type": "pinned_submission_state",
+          "payload": {
+            "activityId": "code_swap_01",
+            "pinnedSubmission": null,
+            "updatedAt": 1776532925425
+          }
+        }
+      ]
+    },
+    {
+      "sent": {
+        "type": "phase_update",
+        "payload": {
+          "activityId": "poll_confidence_swap",
+          "activityType": "poll",
+          "phase": "THINK"
+        }
+      },
+      "received": [
+        {
+          "type": "phase_change",
+          "payload": {
+            "activityId": "poll_confidence_swap",
+            "activityType": "poll",
+            "phase": "THINK",
+            "changedAt": 1776532925451
+          }
+        }
+      ]
+    }
+  ]
+}

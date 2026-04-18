@@ -1,0 +1,62 @@
+
+> quartointeract@0.1.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 /Users/ppa.nguyen0704/Documents/Uni/Fulda/BA/BA-Schreiben/QuartoInteract
+
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > stores submissions and returns teacher summaries with correctness metadata
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > returns anonymous peer labels when anonymous mode is active
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > returns pseudonym labels when pseudonym mode is active
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > returns a shared submission preview for a specific submitter
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > returns null when the requested shared submission does not exist
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > prefers non-passing peers for a student who passes all tests
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > prefers a passing peer for a hard-failing student
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > falls back to partial-fail peers before hard-fail peers when nobody passes
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > falls back to hard-fail peers before other partial peers for a partial solution when nobody passes
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > creates stable one-to-one pairings that are reciprocal when the class size is even
+ ✓ server/code-editor/code-submission-store.test.ts > CodeSubmissionStore > creates a single trio when the class size is odd so nobody is left without peers
+ ✓ server/quiz/test/quiz-store.test.ts > QuizStore > creates an aggregate for the first submission
+ ✓ server/quiz/test/quiz-store.test.ts > QuizStore > aggregates answers across multiple student connections
+ ✓ server/quiz/test/quiz-store.test.ts > QuizStore > overwrites the previous answer of the same student connection
+ ✓ server/quiz/test/quiz-store.test.ts > QuizStore > returns all aggregate snapshots across activities
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > creates a new activity snapshot with default phase and empty timer state
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > updates the phase of an existing activity
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > starts, stops, and clears the timer state
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > stores a pinned submission preview for share phase
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > resets reveal state when re-entering THINK phase
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > clears pinned submission and timer when moving to DONE
+ ✓ server/activities/activity-manifest-loader.test.ts > activity manifest schema > accepts a valid manifest document
+ ✓ server/activities/activity-manifest-loader.test.ts > activity manifest schema > rejects an invalid manifest document
+ ✓ server/state/reconnect-sync.smoke.test.ts > reconnect sync smoke > captures enough state in the session snapshot to reconstruct the classroom state
+ ✓ server/state/reconnect-sync.smoke.test.ts > reconnect sync smoke > normalizes stale state before exposing it to reconnecting clients
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > normalizes an expired running timer when reading a snapshot
+ ✓ server/state/test/activity-registry.test.ts > ActivityRegistry > returns all activity snapshots sorted by creation order
+ ✓ server/state/test/session-state-manager.test.ts > SessionStateManager > creates a session snapshot with activity state, quiz aggregates, poll aggregates, and code summaries
+ ✓ server/state/test/session-state-manager.test.ts > SessionStateManager > updates phase, timer, reveal state, and pinned submission through the session manager
+ ✓ server/state/test/session-state-manager.test.ts > SessionStateManager > resets a single activity and clears its aggregate state
+ ✓ server/state/test/session-state-manager.test.ts > SessionStateManager > resets all registered activities and clears all aggregate stores
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > stores running timer state in the session snapshot
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > stores stopped timer state with remaining time
+ ✓ server/tps/timer-sync.smoke.test.ts > timer synchronization smoke > clears timer state completely
+ ✓ server/tps/tps-flow.smoke.test.ts > TPS flow smoke > supports a typical code activity phase progression
+ ✓ server/tps/tps-flow.smoke.test.ts > TPS flow smoke > applies the same submission rule shape to quiz and poll
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > returns peer previews without including the requester
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > supports pseudonym-based peer labels
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > returns a pinned submission preview only when requested explicitly
+ ✓ server/code-editor/peer-share.smoke.test.ts > code peer/share smoke > clears the pinned submission when leaving share phase
+ ✓ server/tps/activity-phase-rules.test.ts > activity phase rules > allows student submissions only in THINK and PAIR
+ ✓ server/tps/activity-phase-rules.test.ts > activity phase rules > allows peer visibility only for code activities in PAIR
+ ✓ server/tps/activity-phase-rules.test.ts > activity phase rules > allows share pinning only for code activities in SHARE
+ ✓ server/quiz/test/quiz-service.test.ts > QuizService > returns both submission acknowledgement and aggregate message
+ ✓ server/quiz/test/quiz-service.test.ts > QuizService > returns updated aggregate data after multiple submissions
+ ✓ server/peer/peer-identity-manager.test.ts > PeerIdentityManager > defaults to pseudonym mode
+ ✓ server/peer/peer-identity-manager.test.ts > PeerIdentityManager > updates the peer identity mode
+ ✓ server/code-editor/code-execution-service.test.ts > CodeExecutionService > returns a compilation-style error when no code is provided
+ ✓ server/code-editor/code-execution-service.test.ts > CodeExecutionService > returns a configuration error when no declarative activity definition exists
+
+ Test Files  13 passed (13)
+      Tests  49 passed (49)
+   Start at  15:21:54
+   Duration  710ms (transform 291ms, setup 0ms, collect 772ms, tests 74ms, environment 2ms, prepare 944ms)
+

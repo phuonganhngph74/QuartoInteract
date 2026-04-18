@@ -1,0 +1,2215 @@
+          Abstract                               ii
+          Abstract
+          Thisresearchexplorestheideaofimplementingadidacticinteractionpattern, Think–Pair–Share,
+          in Quarto-based presentations, exclusively for novice students learning programming for the
+          first time. Firstly, it discusses some common challenges faced by programming educators,
+          including instructors, and then considers what didactical pattern changes can be beneficial.
+          This research is guided by two important questions: how can an interactive platform based
+          on Quarto be designed to support teaching programming by bringing real-time engagement,
+          and how can the Think–Pair–Share didactical pattern be effectively integrated into such a
+          platform?
+          To conduct this research, requirement gathering has been done using available literature
+          and related work. Based on these requirements and with inspiration from related systems
+          (Classcode and Jimbo), a system has been proposed. The proposal includes a system that
+          allows teachers and students to interact in real time using Quarto-based presentations. The
+          interaction could include real-time quizzes, code execution and sharing with teachers, creat-
+          ing a frictionless environment so students can focus solely on learning. A demo/prototype
+          has been created that fulfills most of the proposed solution ideas, such as real-time quiz
+          embedding, code execution, and sharing functionality, all from within Quarto slides.
+          Due to resource and time constraints, a full-scale user study was not possible; however, the
+          system has been evaluated using scenario-based demonstrations, which provide hints on
+          how the system can be beneficial. Technical evaluation has also been conducted through
+          functional integration and load testing to ensure the system’s reliability. The conclusion
+          drawn is that the system has potential, and it is established that Quarto-based presentations
+          canbeusedtoconnectinrealtimeusingWebSocketstoimplementaninteractivepedagogical
+          pattern like Think–Pair–Share. The paper concludes by answering the research questions
+          and providing directions for future work.
+                               
+                               
+                               
+                               
+                               
+                               
+                              Ahmed Shahid
+                                                                                                                                                                                            
+                              Vor- und Nachname                                                                                                                                
+                                            
+                               
+                              Studiengang 
+                               
+                                                          Versicherung gemäß § 25 Absatz 4 ABPO 
+                               
+                              Hiermit erkläre ich, dass ich die vorliegende Prüfungsleistung - bei einer Gruppenarbeit den 
+                              entsprechend gekennzeichneten Anteil der Arbeit - mit dem  
+                                      How can didactic interaction patterns be integrated into Quarto presentations to enhance interactivity in 
+                              Titel            
+                                      programming education?
+                              selbstständig verfasst und keine anderen als die angegebenen Quellen benutzt habe.  
+                              Des Weiteren hat die Arbeit in gleicher oder ähnlicher Form noch keiner anderen Hochschule oder 
+                              Prüfungsstelle vorgelegen. Ich versichere, dass alle eingereichten Versionen dieser Prüfungsleistung 
+                              einander entsprechen. 
+                              Mir ist bekannt, dass die                                                                                                                           Arbeit in 
+                              diesem Fall mit „nicht au
+                               
+                                02.11.2025
+                              ________________                        
+                              Datum                                               Unterschrift 
+                        Contents                                                                                            iv
+                        Contents
+                        Abstract                                                                                            ii
+                        1 Introduction                                                                                      1
+                            1.1   Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      1
+                            1.2   Background and Context . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          2
+                            1.3   Research Goal and Methodology . . . . . . . . . . . . . . . . . . . . . . . .             3
+                            1.4   Contributions of the Thesis . . . . . . . . . . . . . . . . . . . . . . . . . . .         4
+                            1.5   Structure of the Thesis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       5
+                        2 Foundation and Literature Review                                                                  7
+                            2.1   Foundation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        7
+                                  2.1.1   Didactic pedagogy . . . . . . . . . . . . . . . . . . . . . . . . . . . .         7
+                                  2.1.2   Think-Pair-Share (TPS) . . . . . . . . . . . . . . . . . . . . . . . . .          8
+                                  2.1.3   Technological tools . . . . . . . . . . . . . . . . . . . . . . . . . . . .       8
+                            2.2   Literature Review . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      10
+                                  2.2.1   ClassCode: A Web-Based Interactive Learning Environment . . . . .                11
+                                  2.2.2   Collaborative and Live Coding for Online Programming Courses using
+                                          Jimbo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      12
+                                  2.2.3   Interaction Patterns in Introductory Programming Courses . . . . .               13
+                        3 Requirements                                                                                     15
+                            3.1   User Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        15
+                            3.2   System Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        16
+                                  3.2.1   Functional requirements . . . . . . . . . . . . . . . . . . . . . . . . .        17
+                                  3.2.2   Non-Funcational Requirements . . . . . . . . . . . . . . . . . . . . .           18
+                        4 Concept/Proposed Solution                                                                        21
+                            4.1   Proposed Solution      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   21
+                                  4.1.1   User Journey . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       22
+                            4.2   Requirement Mapping . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          25
+                            4.3   Difference from Classcode: What is new? . . . . . . . . . . . . . . . . . . . .          27
+                            4.4   Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        28
+                        Contents                                                                                            v
+                        5 Implementation                                                                                   29
+                            5.1   System Overview and Architecture . . . . . . . . . . . . . . . . . . . . . . .           29
+                                  5.1.1   Features and Functionalities . . . . . . . . . . . . . . . . . . . . . . .       29
+                                  5.1.2   System Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . .        31
+                                  5.1.3   Technological Stack . . . . . . . . . . . . . . . . . . . . . . . . . . . .      33
+                            5.2   Frontend Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . .          33
+                                  5.2.1   Presentation Layer Development . . . . . . . . . . . . . . . . . . . .           33
+                                  5.2.2   WebSocket Connection and Role Management . . . . . . . . . . . . .               34
+                                  5.2.3   Interactive Code Editor Integration . . . . . . . . . . . . . . . . . . .        35
+                                  5.2.4   Quiz System Implementation . . . . . . . . . . . . . . . . . . . . . .           40
+                                  5.2.5   Special Teacher View - Solution Gallery . . . . . . . . . . . . . . . .          42
+                            5.3   Backend Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         43
+                                  5.3.1   WebSocket Server Implementation . . . . . . . . . . . . . . . . . . .            43
+                                  5.3.2   Client Management and Session Handling Architecture . . . . . . . .              45
+                                  5.3.3   Server-Side C++ Code Execution System . . . . . . . . . . . . . . .              46
+                            5.4   Testing Framework . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        48
+                            5.5   Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        50
+                        6 Evaluation and Results                                                                           52
+                            6.1   Evaluation Approach and Criteria . . . . . . . . . . . . . . . . . . . . . . . .         52
+                                  6.1.1   Functional Verification . . . . . . . . . . . . . . . . . . . . . . . . . .      53
+                            6.2   Scenario-Based Demonstration         . . . . . . . . . . . . . . . . . . . . . . . . .   54
+                                  6.2.1   Scenario 1: Think–Pair–Share Coding Activity . . . . . . . . . . . .             55
+                                  6.2.2   Scenario 2: Quiz Interaction . . . . . . . . . . . . . . . . . . . . . . .       55
+                            6.3   Technical Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       56
+                                  6.3.1   Functional Integration Testing       . . . . . . . . . . . . . . . . . . . . .   56
+                                  6.3.2   Performance and Load Testing . . . . . . . . . . . . . . . . . . . . .           59
+                            6.4   Comparative Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         62
+                            6.5   Discussion and Reflection . . . . . . . . . . . . . . . . . . . . . . . . . . . .        63
+                            6.6   Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      63
+                        7 Conclusion and Future Work                                                                       65
+                            7.1   Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     65
+                            7.2   Summary of the Research . . . . . . . . . . . . . . . . . . . . . . . . . . . .          65
+                            7.3   Achievement of Research Objectives . . . . . . . . . . . . . . . . . . . . . .           66
+                            7.4   Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      67
+                            7.5   Future Work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        69
+                                  7.5.1   Technical Enhancements . . . . . . . . . . . . . . . . . . . . . . . . .         69
+                                  7.5.2   Pedagogical Evaluation       . . . . . . . . . . . . . . . . . . . . . . . . .   69
+                                  7.5.3   Extending Research Scope . . . . . . . . . . . . . . . . . . . . . . . .         70
+                            7.6   Final Remarks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        70
+                        Bibliography                                                                                       71
+          Contents                              vi
+          List of Figures                       74
+          List of Tables                        75
+          List of Tools                         76
+          List of Listing                       77
+          Appendix                              78
+          1 Introduction                          1
+          1 Introduction
+          1.1 Motivation
+          Laxman (2011) suggests that the passive way of learning, where teachers lecture and
+          students only listen, is no longer adequate. Outdated teaching styles need readjustments, as
+          they do not help students thrive in today’s fast-changing world. Similarly, Kuhlthau et al.
+          (2015) emphasizes that to be lifelong learners, students must develop new skills, acquire
+          new knowledge, and adopt new ways of learning in order to survive, prosper, and contribute
+          in the digital age.
+          Teaching introductory programming effectively, however, remains a universal challenge in
+          computer science and related programs, which tend to have the highest failure and dropout
+          rates in the early stages Luxton-Reilly (2016), Robins et al. (2003). Novice students often
+          struggle with abstract programming concepts, such as understanding control statements
+          and creating algorithms to solve given problems (Gomes & Mendes (2007), Luxton-Reilly
+          (2016), Robins & Robins (2019)).
+          Research has shown that interactive ways of learning can lead to better critical thinking
+          (Kaddoura (2013)), which is indeed a very important skill needed for programming education
+          (Roberts & Ritsos (2020)). In particular, collaborative approaches such as pair programming
+          have been shown to help students produce better programs and complete courses with
+          higher scores McDowell et al. (2002). These findings highlight that both students and
+          teachers benefit when classrooms are structured around interaction rather than one-way
+          teaching.
+          The purpose of this research is to investigate how didactical interaction patterns—especially
+          Think–Pair–Share (TPS; see Section 2.1.2)—can be integrated into programming education
+          through Quarto presentations. By embedding such patterns directly into Quarto-based
+          teaching materials, this research aims to help programming teachers create an interactive
+          classroom environment that improves student engagement, supports formative assessment,
+          and fosters deeper understanding of programming concepts. In this way, the study addresses
+          both sides of the classroom teachers in designing more interactive lessons, and students in
+          developing the critical skills needed for learning programming.
+          1 Introduction                        2
+          1.2 Background and Context
+          Teaching programming is challenging, because instructors must deal with abstract concepts
+          and the need for continuous engagement. At the same time, learning programming is
+          challenging, especially to the students which are learning a programming language without
+          any prior experience. It is a complex subject, as it requires understanding syntax, semantics,
+          and problem-solving skills, which demand different approaches and continuous effort. Like
+          any language, a programming language also requires practice to become fluent, so one
+          must try, fail, and persist Jiau et al. (2009). Students require quick and early feedback,
+          and ideally an instructor would always be available during lectures to resolve questions
+          immediately and provide detailed explanations whenever needed. However, sometimes
+          this approach is not effective due to limited lecture time, large class sizes, and insufÏcient
+          teaching staff.
+          Usually, professors use static slides as lecture material, which helps them teach efÏciently
+          Zemuy et al. (2024). However, relying on static materials to explain dynamic programming
+          concepts is problematic Zhang et al. (2013). Many students struggle to understand the
+          dynamic nature of programming when only static representations are used Gomes & Mendes
+          (2007). To demonstrate code execution and clarify abstract concepts, teachers often need
+          to switch to a compiler and maintain a running environment during lectures, which creates
+          additional overhead. If the setup is not ready and a student raises a question that cannot
+          be clarified immediately, it is unlikely the student will revisit the problem independently
+          later, might be because due to lack of interest or time constraint. Schmolitzky (2007).
+          Beyond the lack of interactivity in the classroom, several other barriers further complicate
+          programmingeducation such as technical setup and configuration issues. A study shows that
+          the on top of all these barriers, interpretation of error messages in English are significant and
+          demotivating obstacles for nonnative English speakers novices, and this issue is recognized
+          as universal barriers in programming education Becker (2025). Writing a simple “Hello,
+          World!” program often requires students to manage environment setup, install dependencies,
+          and navigate differences across operating systems. These hurdles can be both discouraging
+          and distracting, taking attention away from learning core programming concepts.
+          To bridge this gap rethinking is need to understand how programming can be taught so it
+          can create opportunities for pairing, sharing, and collaboration with bare minimum setup,
+          while also ensuring psychological safety so students feel confident asking questions and
+          sharing answers.
+          One promising direction is the use of tools that reduce technical barriers and integrate
+          interactive features directly into teaching materials. Quarto (see Section 2.1.3 for details)
+          allows the creation of slides with executable code, enabling students to experiment, collabo-
+          1 Introduction                        3
+          rate with classmates, and share their answers with the instructor in real time all within the
+          same environment where lecture material is presented.
+          1.3 Research Goal and Methodology
+          This thesis will focus on increasing interactivity in a classrooms by designing and implement-
+          ing a teaching platform that integrates lecture material, live code execution and didactical
+          interaction patterns into a single environment. This research aim to lower technical barriers
+          for students, increase classroom interactivity and bring deeper engagement in programming
+          education. At the same time, it also aims to support teachers by making it easier to create
+          dynamic lecture material to increase interactivity.
+          Thefocus is on supporting didactical interaction pattern like Think-Pair-Share (TPS) within
+          the context of learning programming which has been shown to encourage collaboration,
+          peer learning, and critical thinking in educational contexts.
+          To achieve this goal, the research is guided by the following questions:
+           • RQ1: How can an interactive teaching platform based on Quarto be designed to
+            support real-time engagement in programming education?
+           • RQ2: How can didactic patterns, particularly Think–Pair–Share impact, be effectively
+            integrated into such a platform?
+          The methodology adopted in this thesis is primarily design-oriented, focusing on the
+          development and evaluation of a prototype. The approach consists of three main phases:
+           • System design and implementation: A prototype teaching platform is developed
+            using Quarto and Reveal.js (see section 2.1.3) as the Quarto extension (see section
+            2.1.3), which can be used to write a code with real-time interaction between teachers
+            and students using WebSocket-based (see section 2.1.3) backend to enable it.
+           • Integration of didactic patterns: The prototype helps implements support for
+            didactical patterns, Think–Pair–Share (TPS), allowing empirical exploration of their
+            effectiveness in classroom settings.
+           • Evaluation: The system will be evaluated through checking if concept being imple-
+            mented correctly and in running state. Functionality will be tested using unit test
+            and make sure most the features which have been develop are working as expected.
+          1 Introduction                        4
+          Focus Area and Prerequisites:
+          This thesis focuses exclusively on computer programming courses in higher education degree
+          programs, primarily referring to introductory courses such as Introductory Programming
+          Course. The target group consists of students with little to no prior knowledge of any
+          programming language. This research aims to focus on teaching the popular programming
+          language C++. The solution is designed and built specifically to support the teaching of
+          the Structured Programming paradigm.
+          It is an assumption for this research that instructors have enough knowledge to use Quarto
+          presentations in order to create lecture material slides using it. Instructors have hands-on
+          experience about how to implement Quarto extensions. The educational institute where it
+          will be implemented or tested must have no legal obligation on using open-source software
+          such as Quarto and relevant technologies which will be used in implementation.
+          It is also an assumption at this point that classrooms have access to support for presenting
+          multimedia, such as connecting a laptop to a projector for presentation, so the whole class
+          can see easily. Classrooms also have access to a stable internet connection, where everyone
+          can access it.
+          1.4 Contributions of the Thesis
+          This thesis makes number of contributions to the field of programming education, mainly
+          in encouraging interactivity and engagement in introductory programming courses.
+           • Design and Implementation of an Interactive Teaching Platform
+          AQuarto-based extension is developed that allows real-time quizzes, code execution and
+          code sharing directly within lecture slides, which gives leverage to the students to learn
+          from interactive quizzes, try code, pair with classmates and share answers with instructor
+          and other classmates in real time.
+           • Integration of Didactical Interaction Patterns
+          Theextensionexplicitlyhelpembedsdidacticalinteractionpatterns, particularlyThink–Pair–Share,
+          to encourage collaboration, peer learning, and active student engagement during program-
+          ming lectures. Instructors which have prior knowledge of using Quarto based presentations
+          can easily use it in there existing or new slides presentation, which will reduce burden from
+          teachers for rebuilding whole deck of slides again.
+          1 Introduction                        5
+           • Reduction of Technical Barriers for Novice Programmers
+          By combining lecture material, code execution, and answer sharing in a single environment,
+          the platform minimizes the technical setup and configuration challenges often faced by
+          beginners.
+           • Support for Formative Assessment and Feedback
+          The system provides mechanisms for instructors to monitor student progress in real time,
+          deliver timely feedback, and adapt teaching strategies based on student responses.
+           • System Verification and Testing
+          This thesis will primarily focus on verifying that the system works correctly and make sure
+          all the features are working as expected.
+          These contributions aim to bridge the gap between traditional lecture-based teaching with
+          static presentation class material and transform them into interactive, student-centered
+          programming education, providing both a practical tool for instructors and guidance for
+          future research in the domain. In particular, it will create possibilities for future work where
+          researchers and practitioners can explore real-time connections in Quarto presentations to
+          build interactive presentations with innovative ideas and take advantage of these real-time
+          capabilities.
+          1.5 Structure of the Thesis
+          This thesis is structured as follows:
+           • Chapter 1: Introduction Presents the motivation for the research, background and
+            context with discussing learner problems, research goals with focus area, methodology
+            and contribution of the thesis.
+           • Chapter2: FoundationandStateoftheArtThischapterprovidesthetheoretical
+            foundations of the topics, like didactical pedagogy, Think-Pair-Share (TPS), Quarto
+            and relevant technologies and tooling in detail and establish definition of what is
+            meant by programming education. It cover related work.
+           • Chapter 3: Requirements Identify learner problems from previous chapters and
+            literature, structure them into software functional requirements, than Non-funcational
+            requirements been discuss using ISO25000 standard framework.
+          1 Introduction                        6
+           • Chapter 4: Concept/Proposed Solution Transform software requirements from
+            previous chapter into proposed solution which inspire from related work. Discuss how
+            system should work and behave in order to implement didactical interaction pattern,
+            Think-Pair-Share.
+           • Chapter 5: Implementation Details the development of the Quarto-based inter-
+            active teaching platform, named Codetrainer, including key features and technical
+            decisions.
+           • Chapter 6: Evaluation and Results Presents the evaluation of the platform,
+            including scenario-based demonstration, integration and load testing, along with
+            lightweight comparison of Codetrainer
+           • Chapter 7: Conclusion and Future Work Summarizes the contributions of the
+            thesis, discusses limitations, answering research questions and outlines directions for
+            future research.
+          2 Foundation and Literature Review    7
+          2 Foundation and Literature Review
+          This chapter contain two parts, first part will create a foundation of the research by giving
+          insight about didactical pedagogy and its related terms and discussing other tools and
+          terminologies. Second part of the chapter will compare similar work been done and compare
+          it with this research goal.
+          2.1 Foundation
+          Asignificant amount of research has been conducted on the topic of teaching, including
+          didactical pedagogy and its related fields. First, we need to understand what didactical
+          pedagogy actually is.
+          2.1.1 Didactic pedagogy
+          Didactic pedagogy has been a prevalent form of teaching for centuries. In this model, a single
+          teacher, an authority figure and expert in the subject, transmits knowledge to students,
+          who are often novices in the field. This one-to-many format typically follows a structured
+          curriculum or textbook Cope & Kalantzis (2015), nowadays slides with lecture material.
+          Students usually sit quietly, with their silence occasionally broken by the teacher through a
+          traditional classroom discourse structure known as Initiation-Response-Evaluation Cazden
+          (2001)
+          In this structure, the teacher poses a question to the class, and students respond by raising
+          their hands or using handheld devices. The teacher then selects a student to answer and
+          evaluates the response, determining its correctness. This pattern emphasizes the teacher’s
+          authority, leaving little room for student interaction. As a result, students often find
+          themselves passively absorbing information with limited opportunities for discussion or
+          inquiry. Haidet et al. (2004)
+          A significant criticism of this approach is its failure to ignite curiosity among students.
+          Jean-Jacques Rousseau famously argued that
+          2 Foundation and Literature Review    8
+          “Put the problems before him and let him solve them himself. Let him know nothing because
+          you have told him, but because he has learnt it for himself. Let him not be taught science,
+                     let him discover it." - Rousseau (1979)
+          Thisperspective highlights the need for more interactive pedagogical methods that encourage
+          exploration and learning from mistakes.
+          After various proposals and attempts by different educators to improve this domain, several
+          solutions have been suggested, ranging from active learning and authentic pedagogy to
+          reflexive pedagogy Cope & Kalantzis (2015). There are many variations available that in
+          this thesis will not cover. Its focus will be on a variant of didactical pedagogy that enables
+          active learning: the Think-Pair-Share (TPS) method.
+          2.1.2 Think-Pair-Share (TPS)
+          Think-Pair-Share (TPS) was first proposed by Dr. Lyman (1981) and has since been
+          adopted by many researchers and educators, demonstrating proven results in various fields
+          by enabling greater student participation in the classroom Kaddoura (2013). The method
+          gets its name from the three steps that students follow. Marzano & Pickering (2005)
+          In the first step, the teacher presents a problem or question for students to think about
+          independently for a few minutes, allowing them to formulate their answers or think aloud.
+          Next, students pair up to collaborate or debate their thoughts on why a particular answer
+          may or may not be correct. In the last step, they share their responses with the teacher
+          and the rest of the class to foster engagement.
+          These are some theoretical and historical references of pedagogy that this thesis is focusing
+          on. As it is been mentioned that in didactic pedagogy usage of textbook is quite common
+          but in modern classrooms, the use of pre-made lecture slides has become very usual, with
+          teachers presenting slides created from textbooks or other curriculum sources. This practice
+          is prevalent in both developed and developing countries. Zemuy et al. (2024) In this research
+          we are also using a setup with slides presenting in classrooms.
+          2.1.3 Technological tools
+          Quarto
+          One of the tools which will use in this research to implement Think-Pair-Share(TPS), is
+          Quarto. According to their website, Quarto is a powerful, open-source (it is registered
+                      2 Foundation and Literature Review                                                         9
+                      under MIT License, which grand free of charge access to anyone for obtaining a copy of
+                      this software and associated documentation files) scientific and publishing system designed
+                      to create dynamic documents, reports, presentations, and websites. Quarto - Guide (n.d.)
+                      Unlike traditional slide tools, Quarto integrates code, text, and visualizations seamlessly,
+                      making it ideal for programming education. Supporting multiple programming languages,
+                      including R, Python, and Julia, it allows educators to embed live, executable code directly
+                      into their teaching materials, bridging the gap between theoretical learning and hands-on
+                      coding.
+                      One of Quarto’s standout features is its ability to create interactive slides that execute code,
+                      (only Python and R) within the presentation itself using Quarto Live. It is powered by
+                      webR and Pyodide WebAssembly Engines used to dynamically execute code in user’s web
+                      browser. R-Wasm-Team (2024) Similar concept is used in this research to enable interactive
+                      slides that execute C++ code but along with share in real-time functionality.
+                      Quarto Extensions
+                      Beauty of being an open-source, Quarto allows to create extensions to extend or modify
+                      its existing behavior. It is a powerful way to shape your outcomes and expectations. For
+                                            1
+                      example fontawesome is one of the many extensions. It support to add icons in HTML or
+                      PDFwith very minimal steps. Quarto Extension (2025)
+                      WebSocket
+                      WebSocket is industry standard and widely used computer communication protocol which
+                      enables two-way communications between clients and hosts in real time. The main purpose
+                      of this technology is to provide mechanism for browser-based applications (Web applications
+                      or Mobile applications) which requires two-way communications. Most common examples
+                      of usage of this technology is messaging applications and gaming applications. Fette &
+                      Melnikov (2011)
+                      ACE Editor
+                      ACEis a code editor built using JavaScript. Its main goal is to provide a browser-based
+                      editor that delivers the same performance and usability as native editors such as Vim,
+                      Eclipse, or TextMate. It can be easily embedded into any JavaScript application or web
+                       1https://github.com/quarto-ext/fontawesome
+                      2 Foundation and Literature Review                                                         10
+                      page. ACE is the primary editor used in AWS Cloud9 IDE and is the successor to the
+                      Mozilla Skywriter (Bespin) project. ajaxorg (2025)
+                      GCC Compiler
+                      The GNU Compiler Collection (GCC) is an open-source compiler system developed by the
+                      Free Software Foundation. It supports various programming languages, with C and C++
+                      being the most widely used. GCC is known for its reliability, performance, and portability,
+                      making it a standard tool for compiling and building software across different platforms.
+                      team (2019)
+                      Reveal.js
+                      According to Reveal.js website, it is an open-source HTML(Hypertext Markup Language)2
+                      based framework, which is designed to create presentations using HTML. Presentations
+                      which are made with Reveal.js are built on open web technologies. That mean anything
+                      can possibly done on web and can be done in presentations made with Reveal.js. Reveal.js
+                      (2025)
+                      Programming Education
+                      In the context of this thesis, Programming Education specifically refers to introductory
+                      programming courses. These courses are designed for beginners and focus on developing
+                      foundational skills in problem solving, understanding fundamental programming concepts,
+                      learning the syntax and semantics of a programming language, and applying that knowledge
+                      to create solutions. For clarity and alignment, this definition is adopted by Medeiros et al.
+                      (2019), which describes introductory programming courses as those aimed at equipping
+                      learners with the essential tools and knowledge to begin their programming journey.
+                      2.2 Literature Review
+                      Interactive and collaborative approaches in programming education have gained significant
+                      attention in recent years, as traditional lecture based methods often fail to address the
+                      diverse needs of students. Few notable works in this domain are the study by Suzuki
+                      et al. (2020), Ghorashi & Jensen (2017) and Lakshminarayanan & Rao (2021), all of which
+                       2https://en.wikipedia.org/wiki/HTML
+          2 Foundation and Literature Review    11
+          provide valuable insights into enhancing programming education through interaction and
+          technology.
+          Review Method
+          To gain a comprehensive understanding of the factors that make teaching and learning
+          computer programming difÏcult, the literature search followed rigorous steps to ensure
+          the quality and accuracy of the information collected. Scientific search service Google
+          Scholar is being used for reliable sources to find out existing research and tools available
+          for teaching programming in interactive pedagogy. Keywords like "interactive teaching for
+          programming" and "learning programming tools" is being used. To obtain more precise
+          and accurate information, combinations of keywords and search operators such as AND,
+          NOT, and OR were used to narrow down the search results.
+          Generative AI model GPT-4.0 also being used to summarize top results to speed-up the
+          process of review and narrow down search.
+          2.2.1 ClassCode: A Web-Based Interactive Learning Environment
+          Suzuki et al. (2020) introduced ClassCode, a web-based platform designed to improve
+          classroom-based programming education. The system integrates tutorials with interactive
+          coding exercises, allowing students to learn at their own pace while enabling instructors to
+          monitor progress through detailed visualizations. One of the standout features of ClassCode
+          is its solution gallery, which allows students to view and compare their solutions with peers,
+          fostering diverse perspectives and peer learning. Additionally, ClassCode eliminates the
+          need for complex environment setups, offering a seamless learning experience directly within
+          the web application.
+          ClassCode addresses several challenges in programming education, such as the lack of
+          personalized feedback and the difÏculty of adapting teaching materials to varying skill
+          levels. While it focuses on individual learning and instructor oversight, the platform also
+          incorporates elements of collaboration through its solution gallery. This system provides an
+          excellent foundation and inspiration for this research, as it demonstrates how technology can
+          streamline programming education and enhance student engagement. However, this thesis,
+          which has been read, work extends beyond ClassCode by integrating Think-Pair-Share
+          (TPS) methodology to promote structured peer collaboration and by leveraging Quarto to
+          create interactive teaching materials directly within the presentation slides.
+                      2 Foundation and Literature Review                                                        12
+                      2.2.2 Collaborative and Live Coding for Online Programming Courses using
+                             Jimbo
+                      Ghorashi & Jensen (2017) present Jimbo, a web-based collaborative IDE designed to
+                      support remote pair programming, live coding, and a tight code-to-artifact feedback
+                      loop for online programming courses. They argue that effective online programming
+                      instruction requires four elements: interaction mechanisms, pair programming, live coding,
+                      and immediate feedback between code and artifact. Jimbo integrates these within a
+                      zero-setup, browser-based environment to reduce tooling friction and enable synchronous
+                      collaboration, awareness of partner activity, and in-IDE communication channels.
+                      Theauthors motivate collaboration by noting that students working together complete tasks
+                      faster and produce code with fewer defects; pair programming in particular is associated
+                      with better code quality and exam performance compared to solo work. McDowell et al.
+                      (2002). However, doing pair programming online is challenging due to context switching
+                      across tools and the difÏculty of tracking progress at scale. Their design survey highlights
+                      requirements for online collaboration: synchronous editing with what you see is what
+                      I see (WYSIWIS) views, user awareness of code changes, integrated communication to
+                      avoid context switching, live preview tied to code changes, and zero-setup access via the
+                      browser.
+                      Jimbo’s interface combines multi user code editing, live preview, change notifications, and
+                      chat in one place, aiming to minimize setup and coordination costs. In two studies, the
+                      authors found that teams using Jimbo finished tasks faster and achieved higher quality
+                      outcomes than control groups working individually. In a colocated study, all pairs completed
+                                                       3
+                      an assignment to integtate d3.js within 40 minutes, while none of the solo students fully
+                      finished; participants cited zero setup, synchronous collaboration, and live preview as key
+                      enablers.
+                      In an online study, remote pairs supported by Jimbo significantly outperformed the control
+                      group on a web application assignment (median grades 92.5 vs. 81.75; Mann–Whitney
+                      Utest, p < 0.05). Participants emphasized the value of immediate instructor assistance
+                      within the IDE, zero setup, and real-time code editing; some requested options to throttle
+                      or pause live preview to reduce distraction.
+                      The authors conclude that synchronous communication, awareness, and integrated change
+                      management are essential for remote pair programming and live coding in online CS
+                      education.
+                       3The JavaScript library for bespoke data visualization for more details https://d3js.org/
+          2 Foundation and Literature Review    13
+          Relevance to this work
+          Jimbostrengthens the case for zero-setup, in-browser coding as a way to remove environment
+          barriers and support immediate practice goals.
+          Whereas Jimbo offers a standalone collaborative IDE for online courses, This thesis embeds
+          executable activities, sharing, and review directly into Quarto slides used in face-to-face or
+          blendedsessions. Bothapproachesreducesetupfrictionandfostersynchronouscollaboration;
+          This thesis contribution is to integrate these patterns into the didactic flow of slide-based
+          instruction with Think–Pair–Share rhythms and in-class instructor monitoring, rather than
+          moving learners into a separate IDE context.
+          2.2.3 Interaction Patterns in Introductory Programming Courses
+          Last two reviews contain bit similar approaches in a sense of having a stand-alone web-based
+          system getting used to increase interactivity. Both remove environment setup barriers
+          and emphasize in-class/real-time awareness and instructor support, on the other hand
+          Lakshminarayanan & Rao (2021) conducted an in-depth study on the types and timing of
+          interactions that are most effective in teaching introductory programming courses. Their
+          research highlights the importance of balancing student-instructor interactions with peer-
+          to-peer discussions. By analyzing classroom data, they identified that timely interventions
+          by instructors and structured peer discussions significantly reduce confusion and improve
+          problem solving skills. The study also emphasizes the role of active engagement in ensuring
+          students grasp fundamental programming concepts.
+          This work aligns closely with this research focus on fostering interaction in programming
+          education. While Lakshminarayanan & Rao (2021) emphasize the timing and types of
+          interaction, this thesis approach builds on this by embedding these interactions directly
+          into the learning process through TPS and interactive coding environments. Furthermore,
+          their findings underscore the need for psychological safety and collaborative learning, which
+          are central to this research methodology.
+          2 Foundation and Literature Review    14
+          Summary of Contributions to this Research
+          All these litertures Suzuki et al. (2020), Ghorashi & Jensen (2017) and the work by Lakshmi-
+          narayanan & Rao (2021) provide critical insights that inform this research. ClassCode and
+          Jimbo serves as a technical inspiration, demonstrating how interactive tools can simplify pro-
+          gramming education and enhance engagement. Meanwhile, the study by Lakshminarayanan
+          &Rao (2021) emphasizes the pedagogical importance of structured interactions, which
+          aligns with this thesis integration of TPS to encourage collaboration and active learning.
+          By combining these approaches and leveraging tools like Quarto, this research aims to
+          create a holistic solution that addresses both the technical and pedagogical challenges in
+          programming education.
+          3 Requirements                        15
+          3 Requirements
+          In the previous chapters, this thesis discussed several barriers faced by novice learners
+          in introductory programming courses. These challenges were examined from both the
+          teachers’ perspective and the students’ perspective. To address them systematically, the
+          challenges are reformulated into user requirements which later transform into functional
+          requirements.
+          3.1 User Requirements
+          Table 3.1 summarizes these requirements, grouped into two categories: teacher/instructor
+          requirements (TUR) and student requirements (SUR). Both requirements have specific
+          identifiers for referencing later. All requirements from teachers have TUR-ID and all
+          requirements from students have SUR-ID.
+          As shown in Table 3.1, both teachers and students have distinct but complementary needs
+          in the context of programming education.
+          From the teachers’ perspective (TUR), the main focus is on enabling interactivity and
+          visibility in the classroom. Teachers require mechanisms to apply interactive teaching
+          strategies Kaddoura (2013), Roberts & Ritsos (2020) and to keep students engaged during
+          lectures McDowell et al. (2002). They also need practical tools to collect, compare, and
+          evaluate student solutions efÏciently, which is often difÏcult in large classes Suzuki et al.
+          (2020). Furthermore, the ability to pose in-class questions and receive aggregated responses,
+          while still being able to drill down into individual student answers, Lakshminarayanan &
+          Rao (2021), provides a powerful way to balance formative assessment with scalability .
+          From the students’ perspective (SUR), the requirements center on reducing barriers and
+          enhancing the learning experience. Students want opportunities to collaborate with peers,
+          for instance through pair programming or group discussions McDowell et al. (2002), and
+          they need environments where they can experiment with different solutions before final
+          submission Jiau et al. (2009). Quick and constructive feedback is critical for maintaining
+          motivation and supporting learning progress Lakshminarayanan & Rao (2021). Equally
+          important is the removal of technical overhead—such as complex environment setup or error
+                      3 Requirements                                                                           16
+                                                          User Requirements
+                       TUR- Teachers/Instructor Requirements         SUR- Student Requirements
+                       ID.                                           ID.
+                              As a teacher, I want to:                      As a student, I want to:
+                       1      Apply interactive teaching strate-     1      have an interacted session of class-
+                              gies within the classroom.     Kad-           room
+                              doura (2013), Roberts & Ritsos
+                              (2020)
+                       2      Increase student engagement and in-    2      Collaborate with peers (e.g., pair
+                              teraction during class sessions. Mc-          programming or discussion). Mc-
+                              Dowell et al. (2002)                          Dowell et al. (2002)
+                       3      Collect and view student solutions     3      View other students’ solutions to
+                              quickly during activities.   Suzuki           broaden my understanding.Suzuki
+                              et al. (2020)                                 et al. (2020)
+                       4      Compare student solutions side by      4      Share my solutions with teachers
+                              side to highlight differences.                and peers.
+                       5      Create close learning loop by re-      5      Have minimal setup effort so I can
+                              moval barriers for students to prac-          focus on learning. Becker (2025)
+                              tice Becker (2025), Ghorashi &
+                              Jensen (2017)
+                       6      Pose questions inside class and in-    6      Experiment with different solution
+                              stantly see aggregated student re-            approaches before final submission.
+                              sponses                                       Jiau et al. (2009)
+                       7      Drill down to individual student an-   7      Receive quick feedback on my
+                              swers when needed. Suzuki et al.              submitted solutions.       Lakshmi-
+                              (2020)                                        narayanan & Rao (2021)
+                                                    Table 3.1: User Requirements
+                      prone configuration—which has been identified as a universal barrier for novice programmers
+                      Becker (2025).
+                      Taken together, these requirements underscore the importance of designing a solution that
+                      is both interactive and accessible. Teachers need effective ways to manage and facilitate
+                      interaction at scale, while students need a supportive environment that minimizes frustration
+                      and maximizes opportunities for practice and feedback.
+                      3.2 System Requirements
+                      User requirements which have been discussed are from two main stakeholders prescriptive,
+                      but they need to be transform into system requirements to get a better idea how this
+                      system will response and fulfill each requirement. Developer and designer of the system
+                      focus more about what are the systems requirements rather than user requirements as it
+                      gives them clear picture what needs to be design and development. Sommerville (2015)
+                       3 Requirements                                                                               17
+                       Each requirement can be transform into more detail in terms of what system should do but
+                       precise in terms of what logic should it contain and how it behave in certain scenarios.
+                       3.2.1 Functional requirements
+                       Keeping Classcode as technical inspiration for this research. Following functional require-
+                       ments can be derived. Based on both user groups’ needs, the system could have: Table
+                       3.2
+                                                         Functional Requirements
+                        FR-     Functional Requirements                                           Mapped User Re-
+                        ID.                                                                       quirement(s)
+                                The system shall:
+                        1       support interactive teaching strategies (e.g., Think-Pair-        TUR-1, SUR-1
+                                Share) within the classroom, allowing instructors to initiate
+                                and manage such activities.
+                        2       provide tools to facilitate and monitor student engagement        TUR-2, SUR-2
+                                and interaction during class sessions.
+                        3       allow instructors to collect and view student solutions in real   TUR-3, SUR-3
+                                time during activities.
+                        4       enable instructors to compare and display student solutions       TUR-4, SUR-4
+                                side by side, highlighting differences for discussion.
+                        5       provide mechanisms to reduce barriers for student participa-      TUR-5, SUR-5
+                                tion, including options for anonymous or low-effort solution
+                                submission.
+                        6       allow instructors to pose questions and exercises during class    TUR-6, SUR-6
+                                and instantly display aggregated student responses.
+                        7       enable instructors to drill down and review individual student    TUR-7, SUR-7
+                                answers when needed.
+                        8       allow students to add their own answers and participate in        TUR-1, SUR-1
+                                interactive activities initiated by the instructor.
+                        9       provide features for students to collaborate with peers, such     TUR-2, SUR-2
+                                as pair programming or discussion forums.
+                        10      allow students to view and compare other students’ solutions      TUR-3, SUR-3
+                                to broaden their understanding.
+                        11      enable students to share their solutions and feedback with        TUR-4, SUR-4
+                                teachers and peers.
+                        12      minimize the steps required for students to submit solutions,     TUR-5, SUR-5
+                                providing a streamlined and user-friendly interface.
+                        13      allow students to experiment with different solution ap-          TUR-6, SUR-6
+                                proaches before making a final submission.
+                        14      provide prompt and clear feedback to students on their sub-       TUR-7, SUR-7
+                                mitted solutions.
+                                                    Table 3.2: Functional Requirements
+                       Table 3.2 summarizes the functional requirements that emerge from the previously defined
+                       user requirements. Each functional requirement (FR) has been mapped to the corresponding
+          3 Requirements                        18
+          teacher (TUR) and student (SUR) needs, ensuring traceability from pedagogical challenges
+          to technical solutions. This systematic mapping is essential in requirements engineering, as
+          it validates that every feature of the proposed system directly addresses a real user concern
+          rather than being included arbitrarily.
+          The first cluster of requirements (FR-1 to FR-4) addresses the core pedagogical needs of
+          supporting interactive teaching strategies and enabling real-time engagement. For example,
+          FR-1 ensures that critical thinking approaches such as Think–Pair–Share Kaddoura (2013)
+          can be operationalised directly within the system, while FR-3 and FR-4 give teachers the
+          ability to collect, compare, and display student solutions during class. These features directly
+          respond to the limitations of static slides Zhang et al. (2013), ensuring that programming
+          instruction becomes more interactive and discussion oriented.
+          The second cluster of requirements (FR-5 to FR-7) emphasizes feedback and inclusivity.
+          Novice programmers often face barriers such as setup complexity and fear of failure Becker
+          (2025), and FR-5 explicitly lowers these barriers by allowing anonymous or low effort
+          participation. Meanwhile, FR-6 and FR-7 provide teachers with aggregated and individual-
+          level views of student responses, which not only support formative assessment but also help
+          identify struggling learners early Lakshminarayanan & Rao (2021).
+          The third cluster (FR-8 to FR-14) focuses on the student side of interaction. Requirements
+          suchasFR-9(peercollaboration), FR-10(viewingpeersolutions), andFR-13(experimenting
+          with different approaches) encourage active learning and foster psychological safety by
+          normalizing trial and error Jiau et al. (2009). FR-12 and FR-14 further emphasize usability
+          andquickfeedback, which are crucial for sustaining motivation in introductory programming
+          courses Gomes & Mendes (2007).
+          Altogether, these functional requirements outline a system that is both pedagogically
+          grounded and technically feasible, drawing inspiration from tools such as Classcode while
+          extending their scope to explicitly support classroom interactivity and feedback loops. This
+          mapping not only ensures alignment with user needs but also provides a clear foundation
+          for the subsequent system design and implementation.
+          3.2.2 Non-Funcational Requirements
+          In addition to the functional requirements, non-functional requirements can be consider to
+          ensure the overall quality and robustness of the system. For this purpose, the ISO25000
+          (2022) standard is adopted as a guiding framework, as it provides a comprehensive model
+          for software product quality. This standard categorizes non-functional aspects into key
+          characteristics such as functional suitability, performance efÏciency, usability, reliability,
+          security, maintainability, and portability. By aligning with ISO25000 (2022), the system
+          3 Requirements                        19
+          requirements not only address user needs but also guarantee long-term sustainability,
+          adaptability, and trustworthiness in real classroom environments.
+           1. Functional Suitability
+             • The system shall provide functions aligned with the needs of both teachers
+              and students, ensuring that all interactive teaching and learning scenarios (e.g.,
+              Think-Pair-Share, peer review) can be supported effectively.
+             • The system shall ensure completeness and correctness of functionalities, so that
+              no critical teaching or learning feature is missing or produces inaccurate results.
+           2. Performance EfÏciency
+             • The system shall respond to student submissions and instructor actions within
+              ten seconds under normal classroom conditions (more than 100 concurrent users).
+             • The system shall optimize resource usage to run smoothly in a standard web
+              browser without requiring heavy client installations.
+           3. Compatibility
+             • The system shall run seamlessly on all major browsers (Chrome, Firefox, Safari,
+              Edge) and operating systems (Windows, macOS, Linux).
+             • The system shall ensure interoperability with existing tools (e.g., LMS or code
+              execution backends) where required.
+           4. Usability
+             • The system shall provide a user-friendly and intuitive interface that requires
+              minimal onboarding for both teachers and students.
+             • The system shall ensure accessibility in line with WCAG 2.1 standards, support-
+              ing learners with disabilities.
+           5. Reliability
+             • Thesystemshallprovidehighavailabilityduringclassroomsessions, withrecovery
+              mechanisms for temporary failures.
+          3 Requirements                        20
+             • The system shall ensure fault tolerance so that a single student’s failure (e.g.,
+              network dropout) does not disrupt the entire activity.
+           6. Security
+             • The system shall protect student data through secure authentication, encrypted
+              communication (HTTPS/TLS), and safe storage practices.
+             • The system shall prevent unauthorized access, data leaks, and malicious inputs
+              (e.g., code injection attacks).
+           7. Maintainability
+             • The system shall adopt a modular and extensible architecture to allow easy
+              addition of new teaching activities or improvements.
+             • The system shall include clear documentation for future developers and main-
+              tainers.
+           8. Portability
+             • The system shall be deployable on different infrastructures (local servers, cloud
+              environments) without significant reconfiguration.
+             • The system shall allow scalability so that it can support small classroom settings
+              as well as large-scale deployments.
+          4 Concept/Proposed Solution           21
+          4 Concept/Proposed Solution
+          Based on requirements we derived in the last chapter. These challenges can give good
+          summary that what system must be resolve.
+           • Enable coding and execution without any installation, immediate feedback, to shorten
+            the learning loop and reduce context switching.
+           • Eliminate local environment setup for students; everything should run via a single
+            place on common devices/browsers.
+           • Make structured interaction the default: support a Think–Pair–Share (TPS) rhythm
+            and pair programming within normal class flow, not as a separate course track like
+            been done by Lakshminarayanan & Rao (2021)
+           • Letstudentssubmitsolutionsandcomparemultipleapproaches(optionallyanonymized)
+            to surface diverse perspectives and stimulate discussion.
+           • Give instructors live visibility into participation, attempts, and sticking points to
+            enable timely interventions during class.
+          4.1 Proposed Solution
+          The proposed solution transforms ordinary lecture slides into an interactive, web-based
+          environment designed to support active learning. Two type of interaction would be proposed
+          in this research. First type of interaction is enables to have short but quick quiz can be
+          conducted in a classroom with real-time feedback. Second type of interaction is to enable
+          students to execute and share coding practice during class in a real time manner. This is
+          how a propose solution can will work in typical classroom setup.
+          The system is deployed on a server either locally within the classroom or remotely in the
+          cloud so that both teachers and students can access it through their devices.
+          4 Concept/Proposed Solution           22
+          When the slides are opened, users are greeted with two options: Teacher View and Student
+         View. Students simply select their role, enter there name and join the lecture space, while
+          teachers enter a password to access their privileged dashboard. This separation ensures that
+          teachers retain full control of the lecture flow, the timing of activities, and the visibility of
+          student submissions, while students engage primarily with the interactive learning tasks.
+          Once inside, students encounter lecture slides that go beyond static text. For example,
+          during a lecture on C++ Data Types, the slides not only describe the available types
+          but also embed short multiple-choice quizzes. As students respond, they immediately see
+          whether their answer is correct, along with an explanation of the reasoning. This instant
+          feedback helps them reflect on their understanding, while teachers can monitor overall
+          responses in real time to gauge comprehension. Response will be share with teacher in
+          one of the slides and can be available to download or store in a safe location for grading
+          maybe.
+          The journey continues with interactive code snippets. Students see partially completed
+          programs directly within the slides. At the teacher’s command from there view, the slides
+          shift into exercise mode: a timer appears on screen, and the code snippets transform into
+          live editors. Each student can now experiment with filling in the missing parts of the
+          code and running their solution inside the same slide. This marks the Think phase of the
+          Think–Pair–Share strategy, where students first attempt the problem independently.
+          When the timer expires, students are prompted to move into the Pair phase. At this
+          point, they can discuss their solutions with classmates, comparing different approaches and
+          reasoning together. After a set period, the session transitions into the Share phase. Here, a
+          dedicated “solution gallery” slide appears, displaying submissions from the class. Students
+          can view one another’s work, upvote solutions they find elegant or insightful, and reflect
+          on alternative ways of solving the problem. The teacher, from their privileged view, can
+          highlight certain submissions for discussion, guiding the conversation toward best practices
+          or common pitfalls.
+          Through this journey, the lecture slides themselves become the stage for interaction,
+          collaboration, and reflection. Rather than being passive recipients of information, students
+          actively engage with concepts, test their knowledge, and learn from both the teacher and
+          their peers. Teachers, in turn, gain real-time insight into student learning and can adapt
+          their instruction accordingly.
+          4.1.1 User Journey
+          If proposed solution could be draw as a user journey, a typical user flow could look like
+          this: Figure 4.1
+                4 Concept/Proposed Solution                                       26
+                 FR-  How Addressed in Proposed Solution?
+                 ID.
+                 1    Teachers initiate and manage Think–Pair–Share phases (exercise mode, timer
+                      control, transition to Pair and Share) directly from Teacher View.
+                 2    Student engagement is facilitated through interactive quizzes, live coding
+                      exercises, and upvoting solutions, all visible in real time.
+                 3    Teacher View displays student submissions instantly in the solution gallery
+                      during the Share phase.
+                 4    The solution gallery allows instructors to present multiple student solutions
+                      side by side for class discussion.
+                 5    Students can submit solutions quickly and anonymously through the in-slide
+                      editor, lowering participation barriers.
+                 6    Aggregated quiz results and collective solution displays provide teachers with
+                      a real-time overview of class performance.
+                 7    Teachers can drill down into individual solutions in the solution gallery and
+                      highlight specific ones for discussion.
+                 8    Students actively contribute answers during quizzes and coding tasks embedded
+                      in the slides.
+                 9    ThePair phase explicitly supports peer-to-peer collaboration and discussion
+                      aligning with TPS pedagogy.
+                 10   Students can view peer solutions in the solution gallery and reflect on different
+                      approaches.
+                 11   Different class activities like code editor and quiz interfaces are embedded
+                      directly in slides
+                 12   The editor and quiz interfaces are embedded directly in slides, ensuring
+                      minimal effort to participate.
+                 13   During the Think phase, students can experiment in the code editor before
+                      final submission.
+                 14   Quizzes and coding activities provide immediate correctness feedback and
+                      explanations, reinforcing learning.
+                            Table 4.1: Functional Requirements mapping with solution
+                The first cluster of requirements (FR-1 to FR-4) is operationalised through the integration
+                of Think–Pair–Share activities within the interactive slides. Teachers, using the password-
+                protected Teacher View, can initiate exercises, set timers, and manage transitions between
+                the Think, Pair, and Share phases (FR-1). Student engagement is supported via embedded
+                quizzes, live coding snippets, and real-time submissions (FR-2). During the Share phase,
+                student solutions are collected and displayed in a gallery, giving the instructor the ability
+                to view and compare responses in real time (FR-3). The gallery further enables instructors
+                to highlight and review multiple solutions side by side, supporting discussion and reflection
+                (FR-4).
+                The second cluster (FR-5 to FR-7) is also well supported. Participation barriers are reduced
+                because students can submit responses directly within the slides, without additional
+                setup, and submissions can remain anonymous if required (FR-5) (it can be totally upon
+                teacher/instructor choice). Teachers can view aggregated results from multiple-choice
+                questions, gaining a quick overview of class comprehension (FR-6), while also retaining the
+          4 Concept/Proposed Solution           27
+          ability to inspect individual responses or code submissions when more detailed feedback is
+          needed (FR-7).
+          Finally, the student-focused requirements, third cluster (FR-8 to FR-14) are realised through
+          the interactive nature of the system. Students can contribute answers and participate in
+          the activities initiated by the teacher (FR-8). The Pair phase explicitly encourages peer
+          discussion and collaboration, echoing practices such as pair programming (FR-9). Once the
+          Share phase begins, students are able to view peer solutions in the gallery (FR-10) and
+          provide lightweight feedback by upvoting approaches they find effective (FR-11). Usability
+          is supported by the embedded editors and quizzes, which streamline participation and
+          reduce unnecessary steps (FR-12). The Think phase gives students the opportunity to
+          experiment with different coding approaches before committing to a submission (FR-13),
+          and both quizzes and coding tasks provide immediate correctness feedback along with
+          explanations, ensuring prompt guidance on their work (FR-14).
+          Through this mapping, it is clear that the proposed solution systematically satisfies the
+          functional requirements while aligning with the pedagogical goals of interactivity, inclusivity,
+          and reflective learning.
+          4.3 Difference from Classcode: What is new?
+          While the proposed solution draws technical inspiration from tools such as ClassCode
+          and other existing platforms, it distinguishes itself in several important ways. The most
+          significant difference lies in its foundation on Quarto, an open-source publishing system that
+          provides teachers with a high degree of flexibility and customisation. Unlike proprietary
+          platforms, Quarto is entirely free to use, without any paywalls or licensing restrictions.
+          This ensures that instructors retain full control over their teaching materials and are not
+          constrained by the limitations of closed-source systems.
+          The proposed system builds on this foundation by offering a boilerplate framework that
+          integrates role management, real-time interactivity between students and teachers via
+          WebSockets, and ready-to-use extensions for classroom activities. These include interactive
+          quizzes, a runtime environment for executing code directly within the slides, and dedicated
+          sharing features such as the solution gallery. Each of these elements can be tailored by the
+          instructor when designing the presentation, ensuring that the tool adapts to pedagogical
+          needs rather than the other way around.
+          Although platforms like ClassCode or Jambo may also provide certain customisation
+          options, the reliance on an open-source ecosystem represents a key advantage of the
+          proposed approach. Instructors are not limited to predefined templates but can extend,
+          modify, or even build entirely new functionalities “from scratch” by leveraging Quarto’s
+            4 Concept/Proposed Solution                      28
+            extensibility. This combination of openness, real time interactivity, and direct classroom
+            integration creates a solution that is not only comparable to existing tools but also uniquely
+            positioned to empower teachers with greater creative and instructional freedom.
+            4.4 Summary
+            Insummary,theproposedsolutionintegratespedagogicalstrategiessuchasThink–Pair–Share
+            with modern interactive technologies to create an extensible, open-source teaching platform.
+            Through role management, real time interactivity, and integrated feedback mechanisms,
+            the system transforms lecture slides into an active learning environment. This conceptual
+            framework sets the stage for the following chapter, which details the technical design and
+            implementation of the system.
+          5 Implementation                      29
+          5 Implementation
+          This chapter provides an in-depth view of the implementation of the proposed solution.
+          It includes a detailed description of the System Overview and Architecture, along with
+          an explanation of the two-tier architecture (frontend and backend) that has been used.
+          Furthermore, it discusses the key functionalities of the system in detail and elaborates on
+          the communication between different components.
+          5.1 System Overview and Architecture
+          5.1.1 Features and Functionalities
+          To implement the concept within a Quarto presentation, a new Quarto project named
+          CodeTrainer has been created. This system has been built for the purpose of demonstrating
+          how didactical patterns, such as Think-Pair-Share, can be implemented in Quarto. The
+          system is build with two role management, student and teacher, and contains the following
+          functionalities and features:
+          Before starting, it is necessary to ensure that the server is running.
+          To begin using the system, the pre-rendered CodeTrainer.html file must be opened in any
+          modern internet browser (e.g., Chrome or Firefox). This HTML file contains Quarto-based
+          slides. For the reference, all the screenshots of the presentation slides are provided in the
+          appendix of this paper.
+           • Slides 1–3 consist of the title page, a blank page, and a welcome page that introduces
+            the features offered by the slides.
+           • Slide 4 contains the web-socket connection page, which includes a “Connect to Server”
+            button. This slide also displays the status of the web-socket connection and provides
+            information about the server.
+          5 Implementation                      30
+           • Slide 5 contains the role management page with two buttons: I’m a student and I’m
+            a teacher. Stakeholders can select their respective roles.
+            Upon pressing I’m a student, a text field appears where the student can enter their
+            name, allowing them to be recognized later by the teacher/instructor.
+            Uponpressing I’m a teacher, a password field appears, enabling the teacher to proceed
+            further with a privileged view.
+            Student View:
+           • Slide 6 contains the lecture material. In this demonstration, lecture material on
+            Variables and Basic I/O in C++ is provided.
+           • Slide 7 contains the quiz view with a question about C++ variable declaration. The
+            quiz provides four options, one of which is correct. At the bottom, there are two
+            buttons: Submit Answer and Reset. Upon selecting an option and pressing Submit
+            Answer, students receive immediate feedback on whether their answer is correct.
+            Their response, along with their name, is also sent to the instructor and displayed
+            only to teachers in Slide 10.
+           • Slide 8 contains an ACE code editor with predefined C++ code on variables. Below
+            the editor are two buttons: Run code and Share code with teacher. The same slide
+            also includes an output view placeholder with two additional buttons: Clear and
+            Copy.
+            Pressing Run code sends the code to the server, compiles it, and returns the response
+            to be displayed in the output view.
+            Pressing Share code with teacher shares the code in real time with the teacher, who
+            can then review it in teacher-only slides.
+            Teacher View:
+           • Slide 9 is accessible only to teachers who have entered the correct password in Slide
+            5. If connected to the server, teachers can view code submissions from students in
+            real time, along with their names.
+           • Slide 10 is also accessible only to teachers. It provides a view of quiz results submitted
+            by students, displayed together with their names.
+          5 Implementation                      31
+          5.1.2 System Architecture
+          This system follows a two-tier architecture, consisting of the Frontend client (Quarto slides
+          with Reveal.js extensions) and the Backend (WebSocket communication using Node.js).
+          The Frontend client contains the presentation text, styling, and user interface (UI/UX)
+          of the demonstration, along with two custom extensions built on Reveal.js. Most of the
+          frontend logic resides in the file codetrainer.qmd, which is responsible for:
+           • establishing WebSocket connections,
+           • managing the use of extensions,
+           • handling teacher and student role management,
+           • restricting teacher only views with a hard-coded password,
+           • integrating the code editor and output display, and
+           • observing WebSocket responses in real time to display student quiz and code submis-
+            sions.
+          The same file integrates two extensions: quiz and cppeditor.
+           • Thequiz extensionisresponsibleforhandlingthelayoutofquizquestions, presenting
+            multiple choice options, and managing two buttons (Submit and Reset). The click
+            actions (CTA) of these buttons are also handled internally by the quiz extension.
+            Additionally, it connects to the WebSocket server to communicate quiz responses.
+           • The cppeditor extension manages the code editor and sharing slide. It integrates
+            the ACE editor, which allows code editing, and includes an output view to display
+            compilation results or errors in real time. Real-time interaction is achieved via a
+            WebSocket connection with the server. This extension provides four buttons: two
+            (Run code and Submit to teacher) act as CTAs to send requests to the server for code
+            execution or code submission, while the other two (Clear and Copy) are embedded
+            within the extension to reset the output view or copy output content.
+          The Backend is responsible for:
+           • establishing and maintaining WebSocket connections,
+           • tracking number of clients been attach to server,
+              5 Implementation                                       33
+              5.1.3 Technological Stack
+              The backend server has been implemented using Node.js with the ws library for WebSocket
+              communication. Node.js was chosen due to its industry relevance, simplicity, lightweight
+              nature, and fast performance, while also requiring minimal resources and setup.
+              Thefrontend was implemented using Quarto, since the main goal of this thesis is to integrate
+              didactic interaction patterns into Quarto presentations. Quarto supports extensibility
+              through Quarto extensions, which can be built on top of Reveal.js. This makes Reveal.js the
+              natural choice, as it provides the functionality necessary to extend Quarto with interactive
+              features.
+              5.2 Frontend Implementation
+              5.2.1 Presentation Layer Development
+              Frontend implementation was started by downloading and installing the latest version of
+              Quarto (at the time of development, Quarto 1.6.42 was used). After installation, a new
+              Quarto-based project was created using the following command:
+                           Listing 5.1: Quarto project creation command
+              1 quarto create project <type> <name>
+              Here, <type> was replaced with default, and <name> was replaced with codetrainer.
+              Once the entire project was generated by Quarto, the codetrainer.qmd file was populated
+              with most of the frontend implementation. All slides were designed using Quarto, which is
+              based on Pandoc and uses its variation of Markdown as the underlying document syntax.
+              The presentation layer of CodeTrainer is built upon the Quarto scientific publishing system,
+              leveraging its native support for Reveal.js presentations. The core configuration is defined
+              in _quarto.yml, which establishes the foundational presentation parameters:
+                        Listing 5.2: Core configuration defination in quarto.yml
+              1 format:
+              2  revealjs:
+              3   theme: default
+              4   transition: slide
+              5   slide-number: true
+              6   controls: true
+              7   progress: true
+              8   hash: true
+                 5 Implementation                                                   34
+                 9     keyboard: true
+                 This configuration enables essential presentation features including slide numbering, navi-
+                 gation controls, and keyboard shortcuts while maintaining URL hash-based navigation for
+                 consistent slide referencing during classroom sessions.
+                 The Reveal.js framework was extended with custom educational features through the
+                 main presentation file codetrainer.qmd. Two extensions been added as plugins in main
+                 presentation file to be used further.
+                                 Listing 5.3: revealjs plugins in codetrainer.qmd
+                 1 revealjs-plugins:
+                 2  - quiz
+                 3  - cppeditor
+                 5.2.2 WebSocket Connection and Role Management
+                 All communication and state handling within the system are managed through a central
+                 global object, which serves as the core state management system for the entire application.
+                                  Listing 5.4: Global object uses in Codetrainer
+                 1 window.CodeTrainer = {
+                 2     ws: null,               // WebSocket connection instance
+                 3     userRole: null,         // ’student’, ’teacher’, or null
+                 4     userName: null,         // User’s display name
+                 5     isAuthenticated: false, // Authentication status
+                 6     currentSlide: 0,        // Current slide index (unused in current code)
+                 7     submissions: {},        // Teacher’s view: studentName -> codeData
+                 8     mcqAnswers: {}          // Teacher’s view: studentName -> answerData
+                 9 };
+                 This global object stores important and relevant information about the current user. It is
+                 also used within the extensions for WebSocket connection handling, user role identification,
+                 and name management. Essentially, it acts as a lightweight global state store that manages
+                 application state (user, connection, and data), enables cross-extension communication, and
+                 stores real-time teacher-specific data displayed on dedicated slides.
+                 WebSocketconnections are initialized at the beginning of the frontend file codetrainer.qmd.
+                 On slide 3, users are presented with a Connect to Server button, which triggers the
+                 WebSocket connection setup. Any change in the connection state is immediately reflected
+                 on the same slide, displaying text such as “Connected”, “Connecting”, or “Disconnected”,
+          5 Implementation                      35
+          along with a color-coded status indicator—green for connected, yellow for connecting, and
+          red for disconnected. This provides immediate visual feedback to the user. Once the
+          connection is established, the WebSocket instance is stored in the ws property of the global
+          CodeTrainer object for later use by the extensions.
+          Role management is implemented in the same presentation. On slide 4, users can select
+          their role via two buttons: I’m a Student and I’m a Teacher. For students, selecting
+          the Student option displays a text input field where they can enter their name. For
+          demonstration purposes, there are no restrictions on the input, meaning it can contain
+          any string, number, or special character. Once the student submits their name, the
+          userRole property in the global object is set to "student" and the userName property
+          stores the entered name. A JSON message is then sent via WebSocket to the server for
+          logging and potential future use. Although no verification or authentication occurs in this
+          demonstration, the submission triggers a welcome message displaying the student’s name
+          for visual confirmation and engagement.
+          For teachers, selecting the Teacher option opens a password input field. For demonstration
+          purposes, the password is hard-coded within the codetrainer.qmd file. Upon entering the
+          password, it is compared against the stored value; if correct, the userRole and userName
+          properties are set to "teacher" and "Teacher" respectively. A JSON message is again
+          sent to the server, although no further authentication or server-side verification takes place.
+          If an incorrect password is entered, a browser alert appears with the message "Incorrect
+          password".
+          Once the teacher authentication is successful, two observables—get_submissions and
+          get_mcq_results—are initialized to monitor both previous and newly received student
+          submissions in real time via WebSocket communication.
+          In both cases, once authentication occurs successfully, the isAuthenticated property of
+          the global CodeTrainer object is updated to true.
+          5.2.3 Interactive Code Editor Integration
+          For this demonstration, the cppeditor extension of Quarto was built using Reveal.js. This
+          extension encapsulates implementation logic such as code execution and sharing it with
+          teacher. It includes the implementation of the ACE editor, which is used to render code on
+          the slides with the editor mode enabled for easy editing. It also includes an output block
+          and a WebSocket connection to run code on the server and share it with the teacher.
+           5 Implementation                         36
+           Usage of cppeditor Extension
+          To use this extension, it must first be included in the _quarto.yml file, for example:
+                      Listing 5.5: cppeditor plugin in quarto.yml
+           1 ---
+           2 title: "Your Presentation Title"
+           3 format:
+           4 revealjs:
+           5  # other configurations
+           6 revealjs-plugins:
+           7 - cppeditor
+           8 ---
+           Later, it can be used in any slide using Markdown syntax as follows:
+                      Listing 5.6: cppeditor markdown example
+           1 ## Title of a slide {.cpp-editor-slide}
+           2
+           3 ### Subtitle of a slide
+           4
+           5 ::: {.cpp-code}
+           6 // Your C++ code here
+           7 :::
+          The example used in the demonstration declares two variables and prints them. The
+           following code can be found in codetrainer.qmd:
+                 Listing 5.7: cppeditor actual implementation in codetrainer.qmd
+           1 ## C++ Variables and Data Types {.cpp-editor-slide}
+           2
+           3 ### Explore different data types and variable declarations in C++
+           4
+           5 ::: {.cpp-code}
+           6 #include <iostream>
+           7 #include <vector>
+           8 #include <string>
+           9
+          10 using namespace std;
+          11
+          12 int main() {
+          13  // Practice: Create a simple C++ program
+          14  cout << "Hello, C++ World!" << endl;
+          15
+          16  // Example: Working with variables
+          17  int number = 42;
+                 5 Implementation                                                  37
+                18    string message = "Learning C++";
+                19
+                20    cout << "Number: " << number << endl;
+                21    cout << "Message: " << message << endl;
+                22
+                23    return 0;
+                24 }
+                25 :::
+                This makes it easy to reuse the extension anywhere in the presentation.
+                 Code Execution
+                When the user presses the Run button to execute the code, the cppeditor extension takes
+                 the code written in the ACE editor and sends a JSON WebSocket message. An example
+                 format is shown below:
+                                Listing 5.8: code execution request JSON message
+                 1 {
+                 2    "type": "execute_code",
+                 3    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n
+                  cout << \"Hello World!\" << endl;\n     return 0;\n}",
+                 4    "studentName": "John_Doe",
+                 5    "timestamp": "2025-10-08T10:30:45.123Z",
+                 6    "editorSource": "cppeditor-extension"
+                 7 }
+                 Key fields:
+                   • type: Always “execute_code” for code execution requests
+                   • code: The complete C++ source code as a string
+                   • studentName: Current user’s name from authentication
+                   • timestamp: ISO timestamp when the request was made
+                   • editorSource: Identifies that the request came from the cppeditor extension
+                After the server compiles and runs the code, the extension receives a response as a Promise-
+                 based response handler (The Promise object represents the eventual completion or failure
+           5 Implementation                         38
+           of an asynchronous operation and its resulting value). The server can send the following
+           responses:
+              Listing 5.9: Success Response: (if the code compiles and runs successfully)
+           1 {
+           2  "type": "execution_result",
+           3  "success": true,
+           4  "result": {
+           5     "stdout": "Hello World!\n",
+           6     "stderr": "",
+           7     "compile_output": "",
+           8     "time": "0.001",
+           9     "memory": "1024"
+          10  }
+          11 }
+              Listing 5.10: Compilation Error Response: (if the code has syntax errors)
+           1 {
+           2  "type": "execution_result",
+           3  "success": true,
+           4  "result": {
+           5     "compile_output": "main.cpp:5:5: error: ’cout’ was not
+           6     declared in this scope",
+           7     "stdout": "",
+           8     "stderr": ""
+           9  }
+          10 }
+             Listing 5.11: Runtime Error Response: (if the code contains runtime exceptions)
+           1 {
+           2  "type": "execution_result",
+           3  "success": true,
+           4  "result": {
+           5     "stdout": "",
+           6     "stderr": "Segmentation fault (core dumped)",
+           7     "compile_output": ""
+           8  }
+           9 }
+            Listing 5.12: Server Error Response: (if the server fails to respond or is not running)
+           1 {
+           2  "type": "execution_result",
+           3  "success": false,
+           4  "error": "Compilation timeout or server error message"
+           5 }
+                 5 Implementation                                                  39
+                 Once the extension receives the response from the server, it renders it in the output view for
+                 transparency and feedback to the user. The extension also includes a fallback mechanism: if
+                 the server is not available or times out, it automatically switches to error mode, displaying
+                 that compilation was not possible due to lack of server connectivity.
+                Atypical data flow is as follows:
+                   User clicks Run → Get code from editor → Send JSON via WebSocket → Wait for
+                              response → Display results → Handle errors/fallback
+                 Code Sharing
+                Whenthe user clicks the Share Code with Teacher button, the extension again retrieves the
+                 code from the ACE editor and sends another JSON WebSocket message in the following
+                 format:
+                                 Listing 5.13: Code submission JSON message
+                 1 {
+                 2    "type": "code_submission",
+                 3    "studentName": "John_Doe",
+                 4    "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n
+                  cout << \"Hello from student!\" << endl;\n     return 0;\n}",
+                 5    "timestamp": "2025-10-08T10:30:45.123Z",
+                 6    "language": "cpp"
+                 7 }
+                 Key fields:
+                   • type: Always “code_submission” for sharing code
+                   • studentName: Current authenticated student’s name
+                   • code: Complete C++ source code as a string
+                   • timestamp: ISO timestamp when the code was shared
+                   • language: Always “cpp” for C++ code
+                 In this case, unlike code execution, the process is unidirectional (fire-and-forget). The
+                 extension does not wait for confirmation or acknowledgment from the server and display
+                 success message on a side. A typical user flow for code sharing is as follows
+           5 Implementation                         40
+           User clicks Share code with teacher → Get code from editor → Send JSON via WebSocket
+                            →Display results
+           If the presentation is not connected to the WebSocket, an alert is displayed to the user
+           stating: "Connection not available. Please connect to share code."
+           Limitation: One limitation worth mentioning is that this type of code execution does not
+           support taking user input as typically done through the console in introductory programming
+           courses. Programs that rely on interactive input or change their behavior based on user
+           responses cannot function within this environment.
+           5.2.4 Quiz System Implementation
+          To implement the quiz system, the open-source quarto-quiz parmsam (2025) extension
+          was used and further extended to enable communication via WebSocket. This open-source
+           project, available on GitHub under the MIT License, grants permission free of charge to
+           any person obtaining a copy of the software and its associated documentation files. The
+           extension provides a fully functional implementation for displaying quiz questions with
+           multiple options in a modern and clean user interface.
+          Theoriginal extension includes four buttons: Check, Reset, Prev, and Next, each performing
+           specific actions. The Check button provides feedback on whether the selected option is
+           correct or incorrect and displays a short remark, if provided, explaining the reasoning,
+          which is particularly useful for learning. The Reset button deselects any chosen option and
+           removes the feedback. The Prev and Next buttons navigate to the previous and next slides,
+           respectively.
+           Usage of the .quiz Extension
+          The usage of the .quiz extension remains unchanged from the open-source documentation.
+          To use it in any Quarto presentation, it must be added as a revealjs plugin as follows:
+                       Listing 5.14: quiz plugin in quarto.yml
+           1 ---
+           2 title: "Your Presentation Title"
+           3 format:
+           4  # other configurations
+           5  revealjs-plugins:
+           6   - quiz
+           7 ---
+           5 Implementation                         41
+          Then, to create a slide containing a quiz, the following markdown syntax is used:
+                       Listing 5.15: quiz markdown example
+           1
+           2 ## Quiz question goes here {.quiz-question}
+           3
+           4 - Option 1
+           5 - [Option 2 which is correct]{.correct}
+           6 - Option 3
+           7 - Option 4
+           In the demonstration example, the quiz question was about variable declaration in C++ as
+           shown below, taken from codetrainer.qmd:
+                  Listing 5.16: quiz actual implementation in codetrainer.qmd
+           1 ---
+           2 ## Which of the following is the correct way to declare an integer
+           3 variable in C++? {.quiz-question}
+           4
+           5 - integer myVar = 10;
+           6 - [int myVar = 10;]{.correct}
+           7 - var myVar = 10;
+           8 - number myVar = 10;
+           9 ---
+           Submit Quiz Answer
+           For this demonstration, the /_extensions/quiz folder was copied from the GitHub reposi-
+           tory into the CodeTrainer Quarto project. The Prev and Next buttons were removed, and
+           the Check button was renamed to Submit Answer. Along with this renaming, WebSocket
+           communication was integrated.
+          When the user presses the Submit Answer button, the system checks whether the user
+           has selected an option and determines if the answer is correct or incorrect. Based on this
+           evaluation, a colored feedback message is displayed—green for correct and red for incorrect
+           answers. This feedback mechanism functions ofÒine and does not depend on WebSocket
+           communication.
+           Simultaneously, the quiz extension sends the following JSON structure via WebSocket when
+           the Submit Answer button is pressed:
+           5 Implementation                         42
+                     Listing 5.17: Quiz submission JSON message
+           1 {
+           2  "type": "mcq_answer",
+           3  "studentName": "John_Doe",
+           4  "isCorrectAnswer": true,
+           5  "timestamp": "2025-10-08T10:30:45.123Z"
+           6 }
+           Key fields:
+            • type: Always “mcq_answer” for multiple-choice submissions.
+            • studentName: The name of the authenticated student user.
+            • isCorrectAnswer: Boolean value — true if the answer is correct, false otherwise.
+            • timestamp: ISO timestamp of when the answer was submitted.
+           Like the code editor submission, the quiz extension follows a unidirection, fire-and-forget
+           model, meaning it does not wait for a server response or acknowledgment after sending the
+           data.
+          Atypical user flow is as follows:
+           User clicks Submit Answer → System checks correctness → Display feedback → Send
+                           JSON via WebSocket
+           If no option is selected when the Submit Answer button is pressed, the system does not
+           perform any action or send any response.
+           5.2.5 Special Teacher View - Solution Gallery
+          All slides in the presentation are accessible before any authentication takes place. The
+           last two slides, however, are reserved exclusively for teachers and are marked with the
+           .teacher-only attribute in their title. This attribute serves as the key identifier for
+           restricted slides.
+          Anobserver is initialized at the start of the presentation to monitor slide changes. Each time
+           the slide changes, the observer checks whether the userRole in the global CodeTrainer
+           object is set to ’student’. If so, it further checks whether the current slide being accessed
+          5 Implementation                      43
+          contains the .teacher-only attribute. If both conditions are met, the system locates the
+          most recent slide that does not contain the .teacher-only attribute and redirects the
+          user back to it. An error message is displayed stating: "This section is only available to
+          teachers." This mechanism ensures that students are always redirected to the last accessible
+          slide available to them.
+          Aknown limitation in this demo is that the .teacher-only slides must appear at the end
+          of the presentation. If such slides are placed in the middle of the slide deck, students would
+          be continuously redirected backward and would not be able to access any slides that follow
+          the restricted section.
+          An additional observer is configured specifically for users with the teacher role. These
+          teacher-only slides dynamically update whenever new data is received via WebSocket
+          messages. The observer listens for messages containing either the "code_submission"
+          or "mcq_answer" types and updates the corresponding teacher-only code view and quiz
+          response view in real time.
+          When a message with type "code_submission" is received, the code view is updated with
+          the student’s name and the timestamp of the submission. When a message with type
+          "mcq_answer" is received, the quiz results slide is updated to display the student’s name
+          along with feedback text—green for correct answers (labeled “Correct”) and red for incorrect
+          ones (labeled “Incorrect”).
+          One known issue in the demo is that when the observer attempts to display submitted C++
+          code, HTML rendering becomes confused by the < character in C++ header declarations,
+          preventing correct display of certain code segments.
+          5.3 Backend Implementation
+          5.3.1 WebSocket Server Implementation
+          The CodeTrainer system uses WebSocket technology to enable real-time, two-way commu-
+          nication between the Quarto-based client interface and the Node.js backend server. The
+          WebSocket server is implemented in server.js and works as the central communication
+          hub that manages interaction between students and teachers in this interactive learning
+          setup.
+           5 Implementation                         44
+           Server Architecture and Connection Management
+          The WebSocket server is built using the Node.js ws library and runs on port 8080, separate
+           from the main application port. When the server starts, it creates two main data structures:
+           a clients Map for tracking active WebSocket connections, and a serverState object that
+           stores Maps for code submissions, MCQ answers, and connected users. Each incoming
+           connection is assigned a unique identifier generated using timestamps and random numbers,
+          which helps in keeping every client separate and properly tracked.
+                        Listing 5.18: Server data structures
+           1 const clients = new Map();
+           2 const serverState = {
+           3  codeSubmissions: new Map(),
+           4  mcqAnswers: new Map(),
+           5  connectedUsers: new Map()
+           6 };
+          When a client connects to the WebSocket server, a record is created that contains the
+          WebSocket instance, user role, username, and authentication status. This information helps
+           in filtering messages based on user roles and ensures that communication between different
+           types of users (teacher or student) stays secure and organized.
+           Message Handling and Routing System
+          The server uses a centralized message routing system that processes incoming JSON
+           messages based on their type. The handleMessage() function checks the message type and
+           then calls specific handlers for actions like authentication, code submission, quiz answers,
+           code execution, and data requests.
+           Before handling any request, the server checks if the client is authenticated. If not, it
+           sends an error response. Authenticated clients can access features according to their role
+           permissions. This keeps the communication structured and prevents unauthorized users
+           from performing restricted actions.
+           Real-time Broadcasting Mechanism
+          The server also supports real-time broadcasting using role based message distribution. The
+           broadcastToRole() function goes through all connected clients, filters them by user role
+           and connection status, and then sends messages only to relevant users.
+          5 Implementation                      45
+          For example, when a student submits their code, the server saves the submission in its
+          memory and at the same time broadcasts it to all connected teachers. This allows teachers
+          to see student submissions live without needing to refresh or reload the slides.
+          State Management and Data Storage
+          The server uses in-memory data storage through JavaScript Map objects to keep track of
+          application data. It stores code submissions and quiz (MCQ) answers along with their
+          metadata such as timestamp, student name, and submission content. This method gives
+          very fast performance for real-time interactions but the data is temporary — it is lost if
+          the server restarts.
+          Teacher clients can request already submitted data using message types get_submissions
+          and get_mcq_results. This helps teachers who connect later during a session to still access
+          all the previous data submitted by students.
+          5.3.2 Client Management and Session Handling Architecture
+          Connection Lifecycle and Client Identification
+          The CodeTrainer server manages connected clients through a simple stateful system.
+          Each time a new WebSocket connection is established, the server creates a unique identi-
+          fier for that client using a combination of timestamp and random values (Date.now() +
+          Math.random()). This ID helps keep every session unique without needing complex session
+          tokens, which works well for demonstration purposes with moderate numbers of users.
+          Each connected client is stored inside a global clients Map, which holds important
+          information such as the WebSocket instance, user role, username, and authentication status.
+          This allows the server to easily track connected users and send messages based on their
+          role (teacher or student).
+          State Management and Session Data
+          The server keeps two layers of state information to manage users efÏciently. The first layer
+          (clients Map) stores connection-related data such as socket instance and authentication
+          status. The second layer (serverState.connectedUsers) keeps more general information
+          about users, including their role and the time they connected.
+           5 Implementation                         46
+                     Listing 5.19: serverState.connectedUsers object
+           1 clients.set(clientId, {
+           2  socket: ws,
+           3  userRole: null,
+           4  userName: null,
+           5  isAuthenticated: false
+           6 });
+          This separation helps the system recover smoothly from temporary disconnections and
+           maintain accurate records of user sessions during the entire runtime.
+           Authentication and Session Establishment
+          Whenanewconnection is created, it starts in an unauthenticated state. The authentication
+           process begins when the client sends a message with its role and credentials. Once the
+           details are verified, the server updates both the connection record and the global user list,
+           marking the client as authenticated.
+           Each request from the client is checked to confirm authentication before being processed.
+          This ensures that only verified users can perform actions such as code submissions or quiz
+           responses, keeping the environment safe and properly structured.
+           Connection Monitoring and Cleanup
+          The server also monitors all active connections and logs important information such as the
+           number of connected clients and authenticated users. When a client disconnects, its data is
+           automatically removed from the tracking Maps to free up resources.
+           5.3.3 Server-Side C++ Code Execution System
+           Dynamic Code Compilation and Execution Architecture
+          The CodeTrainer platform includes a server-side C++ code execution system that allows
+           students to compile and run their code in real time through the Quarto interface. When
+           students submit code, it is sent to the backend over WebSocket with the message type
+           execute_code, along with the student details and full C++ source code.
+          5 Implementation                      47
+          The handleCodeExecution() function receives this message and first checks if the user is
+          authenticated. If the user is verified, the function starts the compilation process by calling
+          the core function responsible for managing the code execution. Each code execution request
+          is logged with the student’s name and timestamp to keep the system secure and to maintain
+          accountability. Unauthenticated requests are ignored, which prevents unauthorized access
+          to the execution system.
+          Temporary File Management and Compilation Process
+          The main compilation and execution logic is handled by the executeCppCode() function.
+          This function creates a temporary directory using the Node.js tmp library, which automati-
+          cally cleans up after use to make sure no files remain on the server between requests. Inside
+          this directory, the system saves the received C++ code in a temporary source file and then
+          compiles it using the GNU Compiler Collection (GCC).
+          The compilation uses the C++17 standard with full warning support (-std=c++17 -Wall)
+          to help students detect syntax or logical issues early. To prevent the server from getting
+          overloaded by long or infinite compilation loops, a timeout of 10 seconds is applied to each
+          compilation process. Unique file names are generated for every request using UUIDs to
+          avoid conflicts when multiple students submit code at the same time.
+          Execution Environment and Process Management
+          Once the code compiles successfully, the server executes the binary inside a restricted
+          environment. It uses Node.js spawn() to run the program as a separate process. This setup
+          includes several safety measures such as a 5-second timeout, isolated execution, and output
+          capturing for both the standard and error streams.
+          During execution, the system collects key data like output text, error messages, exit codes,
+          and approximate execution time. If the program exceeds the allowed execution time or
+          behaves unexpectedly, it is automatically stopped to protect server resources and stability.
+          Result Processing and Response Generation
+          After the program finishes running, the system prepares a structured response that includes
+          all the relevant information for the student. This response contains the standard output,
+          error output, exit code, and basic performance metrics such as execution time and memory
+          usage. If there was a compilation error, it is sent back through the compile_output field
+          so the student can identify and fix the problem.
+              5 Implementation                                       48
+                             Listing 5.20: Code compilation response
+              1 resolve({
+              2   stdout: output || ’’,
+              3   stderr: errorOutput || ’’,
+              4   exitCode: code,
+              5   time: ’0.1’,
+              6   memory: ’1024’
+              7 });
+              This structure helps students clearly see whether their code failed at the compilation stage
+              or during runtime. Compilation errors are returned with GCC messages, while runtime
+              errors appear in the stderr output along with the exit code.
+              Error Handling and Security Considerations
+              The server uses multiple safety measures to make the execution system stable and secure.
+              All operations, including file creation, compilation, and process execution, are wrapped in
+              try-catch blocks to prevent crashes from unexpected input. If any step fails, the server
+              logs the error and safely stops the process.
+              Temporary files are automatically removed after each run, and process isolation ensures
+              that one student’s code cannot affect another’s execution. Timeouts and memory limits
+              further protect against infinite loops or heavy resource use. The use of unique temporary
+              directories and controlled file naming prevents common vulnerabilities such as directory
+              traversal or file overwrite attacks.
+              Figure 5.2 illustrates the step-by-step flow of the server-side C++ code execution system.
+              It shows how the server receives code from the client through WebSocket, validates the
+              connection, compiles the code using GCC, executes the compiled binary, and then sends
+              the formatted output or error response back to the client in real time.
+              5.4 Testing Framework
+              For testing and system evaluation, a dedicated script named testServer.js was developed
+              to perform both functional and load testing on the CodeTrainer system.
+            5 Implementation                                 50
+            Load Testing
+            Load testing system created to performed to check how well the WebSocket server handles
+            multiple users at the same time. The test simulated by default 10 concurrent users and
+            can be adjust with command line input, each sending code execution requests through
+            WebSocket connections. Every simulated user executed the same C++ program to measure
+            how the server performs under higher loads. The test recorded performance data such as
+            success rate, average response time, and the minimum and maximum response times. These
+            results helped evaluate how the system behaves when many students submit their code at
+            once.
+            5.5 Summary
+            This chapter presented the complete implementation of the CodeTrainer system, detailing
+            both the frontend and backend components that work together to create an interactive,
+            real-time programming learning environment. The complete source code is available as
+            supplementary material in the appendix (provided as a ZIP archive).
+            On the frontend, the system extends the Quarto presentation framework with custom
+            extensions, including a real-time code editor and quiz system connected through WebSockets.
+            These features allow instructors and students to share code, submit answers, and receive
+            immediate feedback without refreshing or leaving the presentation. Role-based functionality
+            and global state management ensure that teachers and students interact with the system in
+            a structured and synchronized way. The integration of the cppeditor and quiz extensions
+            demonstrates how interactive Quarto slides can go beyond static teaching material to
+            provide live, hands-on experiences.
+            On the backend, the Node.js WebSocket server provides reliable real-time communication
+            and session management. It maintains the state of connected users, handles authentication,
+            routes messages, and manages code submissions and quiz results. The server-side C++
+            execution environment safely compiles and runs code using isolated temporary directories,
+            ensuring both performance and security during real-time execution. This setup provides
+            teachers with continuous visibility into student progress through automatic updates to the
+            teacher-only slides.
+            Together, these components form a unified architecture that supports real-time collaboration
+            andinteractivity directly inside Quarto-based presentations. The system successfully bridges
+            traditional lecture slides with live programming activities, creating a foundation for future
+            extensions such as persistent storage, user analytics, or integration with external learning
+            management systems.
+          5 Implementation                      51
+          In summary, the implementation demonstrates how existing open-source technologies can
+          be combined and extended to create a connected, interactive, and practical teaching tool
+          for programming education.
+          6 Evaluation and Results               52
+          6 Evaluation and Results
+          This chapter focuses on evaluating the CodeTrainer prototype, which was built to implement
+          the interactive didactical pattern think-pair-share using Quarto presentations to enhance
+          classroom interactivity in programming education.
+          Duetolimitations in time and resources, it was not possible to conduct empirical user testing
+          or obtain expert feedback from stakeholders—in this case, teachers/instructors and students.
+          Therefore, this thesis focuses on analytical and technical validation to understand whether
+          the implemented system fulfills its functional, architectural, and pedagogical objectives.
+          The evaluation includes requirement verification, scenario based demonstrations, lightweight
+          technical performance testing, and a comparative discussion with related systems.
+          6.1 Evaluation Approach and Criteria
+          The evaluation aims to assess three main dimensions of the system: functional correctness,
+          technical performance, and pedagogical alignment and one comparative evaluation with
+          existing tools. Table 6.1 summarizes the key aspects and corresponding methods used.
+                      6 Evaluation and Results                                                                  53
+                                        Table 6.1: Evaluation dimensions and applied methods
+                       Dimension             Description                            Method / Evidence
+                       Functional verifi-    Confirms whether all major features    Requirement comparison and
+                       cation                operate according to defined require-  traceability, manual testing
+                                             ments.
+                       Pedagogical align-    Assesses conceptual integration of     Scenario walkthrough, discus-
+                       ment                 Think–Pair–Share (TPS) and active       sion analysis
+                                             learning design.
+                       Technical perfor-     Evaluates responsiveness, reliability, Console timing logs, functional
+                       mance                 and stability under simulated load.    integration tests and load mon-
+                                                                                    itoring
+                       Comparative eval-     Positions CodeTrainer against ex-      Feature comparison table
+                       uation                isting tools such as ClassCode and
+                                            Jimbo.
+                      6.1.1 Functional Verification
+                      In this thesis, due to time and resource limitations, not all the proposed solution functionality
+                      been implemented in demonstration. Also not all functional requirements (FR) stated in
+                      Chapter 3 were fully implemented in the CodeTrainer demo. It serves primarily as a proof
+                      of concept, showcasing that an iterative presentation platform can be built using Quarto,
+                      which can be used to implement interactive didactical patterns.
+                      Table 6.2 shows each functional requirement (with FR ID), along with its status (achieved,
+                      partially achieved, or not achieved) and a brief description/observation, providing an
+                      overview of how CodeTrainer fulfills the functional requirements.
+                      Each functional requirement (FR) was manually tested to verify implementation correctness.
+                      Testing involved running the CodeTrainer.html prototype in a local browser along with
+                      local server environment and observing interactions between simulated teacher and student
+                      clients.
+                            6 Evaluation and Results                                                                                             54
+                                                  Table 6.2: Functional Requirement Verification Summary
+                              FRID         Requirement Description                    Status          Evidence / Observation
+                              FR-1         Teacher can initiate Think–Pair–Share      partially       Timer and transition to Pair and Share phases
+                                           phases                                     achieved        are not part of the demo.
+                              FR-2         Teacher receives real-time student sub-    partially       Live updates are shown on the teacher view
+                                           missions with up-voting option             achieved        only slides, but up-voting is not part of the
+                                                                                                      demo.
+                              FR-3         Teacher displays student submissions       achieved        Both code and quiz responses are displayed in
+                                           instantly                                                  real time.
+                              FR-4         Allow teacher to present submitted so-     not             The demo does not support side-by-side com-
+                                           lutions side by side                       achieved        parison of submitted solutions.
+                              FR-5         Students can submit solutions with low     partially       The demonstration does not allow submissions
+                                           effort and anonymously                     achieved        without a student name.
+                              FR-6         Aggregated results for quiz responses      achieved        The teacher view presents all submitted an-
+                                           displayed                                                  swers.
+                              FR-7         Individual solutions can be presented      partially       The teacher view presents all submitted code
+                                           and highlighted                            achieved        solutions, but there is no functionality to high-
+                                                                                                      light any solution.
+                              FR-8         Students can submit quiz and code so-      achieved        Submission is done via in-slide buttons with no
+                                           lutions easily                                             page reload.
+                              FR-9         Support peer-to-peer collaboration and     not             The solution does not support peer-to-peer col-
+                                           discussion to align with TPS pedagogy      achieved        laboration directly, but it enables teachers and
+                                                                                                      students to adopt such interactions.
+                              FR-10        Students can view and reflect on differ-   not             The solution gallery in the demonstration is
+                                           ent solutions in the solution gallery      achieved        accessible only to the teacher.
+                              FR-11        Minimal setup required (browser only)      achieved        The Quarto-based presentation only requires
+                                                                                                      opening the .html file in a browser.
+                              FR-12        Minimal setup required (browser only)      achieved        The Quarto-based presentation only requires
+                                                                                                      opening the .html file in a browser.
+                              FR-13        Students can run code multiple times       achieved        With the embedded code editor slide, it is pos-
+                                           to experiment                                              sible to experiment multiple times before sub-
+                                                                                                      mission.
+                              FR-14        Immediate feedback on quiz and code        partially       Quiz submissions provide quick ofÒine feedback,
+                                                                                      achieved        and code execution gives compilation or run-
+                                                                                                      time errors, but there is no automated feedback
+                                                                                                      on the code itself (e.g., through unit tests).
+                            The overall functional verification indicates that the CodeTrainer prototype successfully
+                            demonstrates the core aspects of the intended system, particularly in enabling real-time
+                            interaction and lightweight setup through Quarto-based presentations. However, several
+                            features related to collaboration, anonymity, and advanced feedback mechanisms remain
+                            partially implemented or absent due to the prototype’s proof-of-concept nature.
+                            6.2 Scenario-Based Demonstration
+                            Duetotheproof-of-concept nature of the created solution, physical classroom scenario based
+                            testing was not possible. To further illustrate the working of the implemented functionalities
+                            and their alignment with the intended pedagogical flow, a simulated classroom interaction
+                            can be conducted through two representative scenarios.
+          6 Evaluation and Results              55
+          6.2.1 Scenario 1: Think–Pair–Share Coding Activity
+          In this scenario, consider a programming class using C++ as the learning language. The
+          same CodeTrainer demo is used, where students first connect to the server and authenticate.
+          Let us assume that five students (S1 to S5) are attending the lecture.
+          Students proceed through the lecture slides, where they encounter content about C++
+          variables, followed by a slide containing a coding exercise. In this exercise, they must modify
+          pre-written code within the embedded code editor to perform a different task. The Think
+          phase begins when the teacher announces that students have a certain amount of time to
+          work individually. During this phase, students explore various approaches to complete the
+          exercise on their own.
+          After the allocated time, determined by the teacher, the Pair phase begins. Here, students
+          are encouraged to collaborate with their peers. In this demo, pairing and time management
+          must be done manually or ofÒine by the teacher, but students can still make edits and
+          execute code collaboratively within the same slide. Once they are satisfied with their work,
+          they can press a button to Share their code with the teacher.
+          Onthe teacher’s side, submitted code from students is received and can be displayed on the
+          presentation slide, allowing all participants to view their own and their peers’ responses. The
+          teacher can then select submitted solutions for discussion (see Figure 6.1), demonstrating
+          that the pedagogical workflow functions as intended.
+              Figure 6.1: Student 5 code submission result visible to the instructor.
+          6.2.2 Scenario 2: Quiz Interaction
+          In the same class, to further enhance student engagement and create a continuous learning
+          loop, the teacher activates a multiple-choice quiz during the lecture. Students respond
+          6 Evaluation and Results              56
+          directly within their slides, receiving instant correctness feedback along with explanations
+          if provided by the teacher. On the teacher’s view, aggregated quiz results are displayed in
+          real time (see Figure 6.2).
+          This scenario demonstrates the system’s ability to facilitate active participation and imme-
+          diate feedback, reinforcing the interactive learning goals of the CodeTrainer prototype.
+                Figure 6.2: Aggregated quiz results visible to the instructor.
+          6.3 Technical Evaluation
+          To evaluate the realibility of the CodeTrainer, due to limited time, only server level, two
+          automated testing methodologies were implemented: (1) Functional Integration Testing to
+          validate correctness of the WebSocket-based compilation flow, and (2) Performance and
+          Load Testing to assess scalability under simulated multi-user conditions
+          6.3.1 Functional Integration Testing
+          As been discuss in previous chapter, built-in testServer.js has been used to do black-box
+          testing, where it was not a concern how server.js been implemented or handles it requests
+          but what actually been tested is following scenario.
+          Server receives → Creates temp file → Compiles with g++ → Executes → Returns result
+          For the testing 8 different C++ code has been giving to server and measure there response
+          time. Half of them are correct compilable, error free code while other half have errors, for
+          more detail please refer to Table 6.3.
+                    6 Evaluation and Results                                                        57
+                    For the testing timer starts before request been sent to server and stops when response
+                    receive. All the response time has been calculated in miliseconds and Setup overhead,
+                    WebSocket send, server processing, Network return, Response parsing or any other hidden
+                    processing time or all these client-side over-head has been included in the results.
+                     Test              Validates                                Time Complexity (O)
+                     Hello World       Basic WebSocket communication + simple            O(1)
+                                       compilation
+                     Simple Addition   Variable operations + arithmetic                  O(1)
+                     Fibonacci         Loops + complex logic + multiple opera-           O(n)
+                                       tions
+                     Array Processing  Memory handling + array operations                O(n)
+                     Syntax Error      Compilation error detection + error report-       O(1)
+                                       ing
+                     Missing Header    Dependency validation + compiler diagnos-         O(1)
+                                       tics
+                     Runtime Error     Runtime crash handling + error codes              O(1)
+                     Infinite Loop     Timeout mechanisms + process termina-    O(∞) (or until timeout)
+                                       tion
+                                Table 6.3: Test Cases, Validation Focus, and Time Complexity
+                    One test runs executed all 8 tests in a sequence and time as been calculated after each
+                    response receive, and 5 times this tests have been run to get better result. Following are
+                    the mean and median and values of each C++ code, see table 6.4
+                                     Test Case           Mean (ms) Median (ms)
+                                     Hello World               2954.2          3549.0
+                                     Simple Addition            573.4           581.0
+                                     Fibonacci Numbers          610.2           589.0
+                                     Array Processing           607.8           599.0
+                                     Syntax Error               396.0           406.0
+                                     Missing Header             123.2           117.0
+                                     Runtime Error              625.6           614.0
+                                     Infinite Loop             5857.4          5852.0
+                               Table 6.4: Mean and Median Response Times for Each Test Case
+                    where, Mean (Average) gives the overall average time taken for each test across all runs.
+                    Medianis the middle value, which helps to see if there are any outliers skewing the average.
+                    It can also be observer in bar graph in figure 6.3
+                            6 Evaluation and Results                                                                                            58
+                                             6,000                                                                          5,857.4
+                                          (ms)5,000
+                                          Time4,000
+                                          onse3,000     2,954.2
+                                          Resp2,000
+                                          Mean1,000                                                                 625.6
+                                                                   573.4    610.2     607.8      396
+                                                                                                          123.2
+                                                   0
+                                                        orld                bers                                            Loop
+                                                      W        ddition             cessing    Error   Header      Error
+                                                              A        Num      Pro       tax                time
+                                                 Hello             acci       y        Syn               Run        Infinite
+                                                       Simple    on      Arra                  Missing
+                                                              Fib
+                                                                                        Test Case
+                                                      Figure 6.3: Average Response Times per Test Case
+                            Observations:
+                                 • The "Infinite Loop" test, as expected, takes the longest time by a wide margin,
+                                    followed by "Hello World" (likely due to initialization overhead).
+                                 • "Missing Header" is the fastest test, indicating minimal processing or quick failure
+                                    detection.
+                                 • Other tests like "Simple Addition," "Fibonacci Numbers," and "Array Processing"
+                                    have similar response times, reflecting consistent computational complexity.
+                            "Hello world" code took more time then anticipated, it was not been evaluated why but
+                            hypothesis could be that it is because of,
+                                 • Server Cold Start: The first request might takes longer as the server initializes
+                                    resources
+                                 • System Warm-up: First compilation may be slower (g++ loading, temp directory
+                                    setup)
+                      6 Evaluation and Results                                                               59
+                      6.3.2 Performance and Load Testing
+                     Another test suite was developed to evaluate the performance of the server under concurrent
+                      user load, using the same C++ programs that compiled successfully, Hello World, Simple
+                     Addition, Fibonacci Numbers, and Array Processing.
+                     This test connected n simulated users to the server through WebSocket connections and
+                      sent compilation requests concurrently, each with a 10,000 ms timeout. For each test
+                      cycle, the process began with the Hello World program, followed by Simple Addition,
+                     Fibonacci Numbers, and finally Array Processing. Once all responses were received, the
+                      users disconnected automatically.
+                     The load test was conducted in five iterations, starting with 10 concurrent users and
+                      increasing the number by 10 in each step up to 50 users. Before each test, the server was
+                      restarted to ensure a clean environment without residual load. The table 6.5 summarizes
+                      the results.
+                         Users  Test              Avg (ms)   Median (ms)   Min (ms)   Max (ms)    Success (%)
+                          10    Hello World            3994          3965       3719        4404        100.0
+                          10    Simple Addition        3796          3781       3779        3930        100.0
+                          10    Fibonacci Numbers      3749          3734       3733        3884        100.0
+                          10    Array Processing       3763          3748       3746        3895        100.0
+                          20    Hello World            7492          7485       7482        7631        100.0
+                          20    Simple Addition        7611          7605       7600        7754        100.0
+                          20    Fibonacci Numbers      7801          7795       7790        7921        100.0
+                          20    Array Processing       7482          7475       7470        7634        100.0
+                          30    Hello World           10000         10000      10000       10000          0.0
+                          30    Simple Addition       10000         10000      10000       10000          0.0
+                          30    Fibonacci Numbers      7264         10000       3158       10000         40.0
+                          30    Array Processing       5108          4565       4560       10000         90.0
+                          40    Hello World           10000         10000      10000       10000          0.0
+                          40    Simple Addition       10000         10000      10000       10000          0.0
+                          40    Fibonacci Numbers     10000         10000      10000       10000          0.0
+                          40    Array Processing       9928         10000       9588       10000         17.5
+                          50    Hello World           10000         10000      10000       10000          0.0
+                          50    Simple Addition       10000         10000      10000       10000          0.0
+                          50    Fibonacci Numbers     10000         10000      10000       10000          0.0
+                          50    Array Processing      10000         10000      10000       10000          0.0
+                          Table 6.5: Load Test Results: Response Times and Success Rate by User Count
+                     Thetable 6.5 presents the number of concurrent users (10–50), the test name, and statistical
+                      data including average, median, minimum, and maximum response times, along with the
+                      overall success rate for each test.
+                     The figure 6.4 indicates a steep increase in response times as the number of concurrent users
+                      rises, with a clear plateau at 10,000 ms representing system saturation and timeouts.
+          6 Evaluation and Results              61
+          Observations
+          1. Performance at Low Load (10–20 Users) All test cases achieved a 100% success
+          rate at both 10 and 20 concurrent users. Average response times nearly doubled as
+          the number of users doubled (from approximately 3,700–4,000 ms at 10 users to around
+          7,500–7,800 ms at 20 users). This suggests that the system handles moderate loads
+          linearly but is already approaching its capacity limits, as response times scale directly with
+          the number of concurrent users. Minimum and maximum response times remain closely
+          grouped, indicating stable performance with minimal variance or queuing delays under
+          these conditions.
+          2. Onset of Saturation (30 Users)Dramatic Shift: At30users, thesystem’sperformance
+          changes significantly.
+           • Hello World and Simple Addition: Both drop to a 0% success rate, with all
+            requests timing out at 10,000 ms.
+           • Fibonacci Numbers: Only 40% of requests succeed, with the median equal to the
+            timeout (10,000 ms) but a minimum as low as 3,158 ms, showing that some requests
+            were processed before saturation.
+           • Array Processing: Achieved a 90% success rate, though response times ranged
+            widely between 4,560 ms and 10,000 ms. This suggests that this test, possibly due
+            to lower computational complexity or more efÏcient resource allocation, remains
+            somewhat resilient at this threshold.
+          Interpretation: The server likely reaches a bottleneck at 30 concurrent users, where threading,
+          queuing, or resource contention causes rapid backlog accumulation and widespread timeouts.
+          The variability in success rates implies a first-come, first-served effect until the system
+          becomes fully saturated.
+          3. System Overload (40–50 Users) At 40 and 50 concurrent users, nearly all test
+          cases, except Array Processing at 40 users, show a 0% success rate, with response times
+          consistently hitting the 10,000 ms timeout. Only 17.5% of requests succeed, with the
+          rest timing out. The system fails to recover or process requests efÏciently at these levels,
+          indicating that the maximum sustainable throughput is well below 40 concurrent users.
+                      6 Evaluation and Results                                                                   62
+                      6.4 Comparative Analysis
+                      To understand CodeTrainer’s position within the broader ecosystem, a lightweight feature
+                      comparison has been conducted between CodeTrainer, ClassCode, and Jimbo.
+                      Due to resource limitations, direct access to ClassCode and Jimbo was not achievable.
+                      Therefore, the functional analysis is based on the features and descriptions highlighted
+                      in the respective research papers by Suzuki et al. (2020) and Ghorashi & Jensen (2017).
+                      Table 6.6 summarizes the key distinctions.
+                                             Table 6.6: Comparison with Related Systems
+                        Feature                     CodeTrainer          ClassCode            Jimbo
+                        Authentication require-     Yes                  Yes                  Not mentioned in
+                        ment                                                                  research
+                        Lecturematerialwithex-      Yes                  Yes                  No, Jimbo is an
+                        ercises                                                               IDE for coding
+                                                                                              tasks
+                        View and comparison of      No, but accessible   Yes                  No, limited to pair
+                        other students’ work (so-   from teacher’s pre-                       work
+                        lution gallery)             sentation
+                        Hint / calling support      No                   Yes                  Yes
+                        feature
+                        Real-time                   Yes                  Yes                  Yes
+                        teacher–student      syn-
+                        chronization
+                        Setup requirement           None     (browser    Web application      Web-based IDE
+                                                    only)                login
+                        Open-source extensibil-     Yes, very easily ex- No                   No
+                        ity                         tendable
+                        Separate interface     or   Yes                  Yes                  No
+                        privileged view for teach-
+                        ers
+                        Automatic test case ad-     No                   Yes                  No
+                        dition and execution
+                        Student–teacher commu-      No                   Yes                  Yes
+                        nication forum
+                        Quick     exercises    or   Yes                  Yes                  No
+                        quizzes
+                      The comparison illustrates that while CodeTrainer shares several foundational features
+                      with existing systems, its distinguishing factor lies in its lightweight, browser-based im-
+          6 Evaluation and Results              63
+          plementation and high extensibility. The absence of complex setup requirements and its
+          potential for integration with real-time presentation tools provide unique advantages for
+          instructional flexibility and scalability.
+          6.5 Discussion and Reflection
+          Due to certain limitations, a full scale empirical evaluation involving students or instructors
+          could not be conducted. Nevertheless, the evaluation demonstrates that CodeTrainer have
+          potential to achieves its primary design objectives. Functionally, major requirements were
+          met. The scenario based demonstration shows that the system can effectively operate
+          within a classroom-like environment, while functional integration testing confirmed the
+          correctness of the core server execution flow. However, the load testing results reveal a
+          realistic limitation—CodeTrainer is not yet production-ready in its current form.
+          From a pedagogical perspective, the system can be operationalizes the Think–Pair–Share
+          method directly within Quarto-based lecture slides, fostering structured collaboration
+          without relying on external tools. Furthermore, the comparative analysis confirms that
+          CodeTrainer possesses several distinctive and innovative characteristics that hold significant
+          potential for further exploration and development.
+          6.6 Limitations
+          The evaluation presented in this thesis was conducted under several constraints that
+          influenced both the scope and depth of the analysis. These limitations should be considered
+          when interpreting the results and planning future extensions of the work:
+           1. Instead of a scenario based walkthrough, a comprehensive user study involving control
+            and experimental groups should be conducted to assess the pedagogical impact and
+            learning effectiveness of CodeTrainer.
+           2. The system has not yet been presented to real instructors or students for usability or
+            effectiveness feedback.
+           3. Only server-side functional integration testing was performed; no frontend level unit
+            or integration testing has been carried out.
+           4. NoloadorperformancetestingwasconductedontheQuarto-basedfrontendextensions
+            to verify their stability under classroom-scale use.
+          6 Evaluation and Results              64
+           5. The server was deployed solely on the author’s local machine. Deployment on a
+            dedicated or cloud-based environment would yield more accurate and generalizable
+            load testing results.
+           6. Certain functionalities—such as the quiz module—were not included in the automated
+            test suite and remain untested.
+           7. All test suites were designed by the author and were not reviewed or validated by
+            professional test engineers.
+           8. Data analysis of test results was performed solely by the author, without expert
+            consultation in data analytics or statistical evaluation.
+           9. The comparative analysis with ClassCode and Jimbo was based exclusively on in-
+            formation from published research papers rather than direct access to the tools
+            themselves.
+          10. Broader benchmarking could be performed in future work against a variety of systems,
+            such as traditional IDEs (e.g., VS Code, Dev-C++, Code::Blocks), online coding
+            environments (e.g., Repl.it, CodePen, JSFiddle), educational platforms (e.g., CodeA-
+            cademy, HackerRank, LeetCode), and presentation tools (e.g., PowerPoint, Reveal.js,
+            Quarto).
+          11. Hardware-level performance profiling was not conducted to measure CPU, memory,
+            or I/O utilization, which would provide deeper insight into server efÏciency and
+            scalability.
+          12. Non-functional requirements are never evaluated to determine how well they are being
+            met.
+          Overall, these limitations highlight that the current evaluation primarily validates the
+          conceptual and technical feasibility of CodeTrainer, rather than its empirical effectiveness
+          or production readiness. Future work addressing these constraints could provide more
+          robust evidence of its pedagogical value and technical maturity, supporting its potential
+          integration into real world academic settings.
+          7 Conclusion and Future Work          65
+          7 Conclusion and Future Work
+          Put here answer of RQ1 (1.3) and RQ2 (1.3)
+          Pitfall: What will happen if system didn’t work due to any reasons.
+          Limitation:
+          all the requirements are derived from background and literature review, never been discussed
+          or argued with real stakeholders of the system which is teachers and students
+           • No empirical testing with students or instructors due to time and access limitations.
+           • Performance tests were conducted in a controlled local environment with simulated
+            users.
+           • The prototype currently supports only C++ exercises and may require adaptation
+            for other languages.
+          7.1 Introduction
+          This chapter concludes the thesis by summarizing the research goals, methods, and outcomes
+          achieved through the design and implementation of the CodeTrainer prototype. It reflects
+          on how the system fulfills the initial objectives, highlights key contributions, and outlines
+          possible directions for future development and research. The chapter ends with final remarks
+          on the broader implications of this work for interactive programming education.
+          7.2 Summary of the Research
+          The aim of this research was to explore how didactic interaction patterns, specifically the
+          Think–Pair–Share (TPS) model, could be integrated into programming education using
+          7 Conclusion and Future Work          66
+          interactive Quarto presentations. A prototype system, CodeTrainer, was designed and
+          implemented to achieve this goal.
+          The research process involved:
+           • Gathering requirements through literature analysis and conceptual exploration of
+            active learning and interactive teaching tools.
+           • Designing a system architecture based on WebSocket communication for real-time
+            interaction between teacher and student slides.
+           • Implementing the prototype in a Quarto environment using Node.js, enabling in-
+            browser code execution and synchronized events.
+           • Evaluating the system analytically through requirement verification, scenario-based
+            walkthroughs, and lightweight performance testing.
+          Theevaluation confirmed that the developed system functions as intended and demonstrates
+          the feasibility of embedding pedagogical interaction directly within lecture materials.
+          However, the system still has flaws, and a more sophisticated implementation is needed to
+          make it ready for a real-world user study.
+          7.3 Achievement of Research Objectives
+          This thesis was guided by two primary research questions:
+           • RQ1: How can an interactive Quarto-based teaching platform support real-time
+            engagement between teachers and students?
+           • RQ2: How can didactic patterns, such as Think–Pair–Share, be integrated into
+            programming education through such a platform?
+          Both research questions were addressed as follows:
+           • For RQ1, CodeTrainer demonstrated real-time communication using WebSockets,
+            enabling teachers to broadcast activities, receive responses, and visualize student
+            inputs dynamically within Quarto presentations. In essence, a proof of concept was
+            established showing that Quarto presentations can be connected in real time using
+            WebSockets.
+          7 Conclusion and Future Work          67
+           • For RQ2, the outcome is not entirely definitive. Without a user study, it is difÏcult
+            to determine whether the design goals of implementing didactic patterns—such as
+            Think–Pair–Share—within programming education using a Quarto-based presentation
+            tool like CodeTrainer were fully achieved. However, the proposed solution and scenario-
+            based demonstrations indicate strong potential for success. Still, without proper
+            testing in real classroom settings, feedback from stakeholders, or analysis of learning
+            outcomes, it is challenging to make a conclusive assessment.
+          7.4 Limitations
+          Despite a functional prototype and promising results, this work has several limitations.
+          These can be grouped according to the major stages of the thesis: foundation, requirements,
+          proposal, implementation, and evaluation.
+          Foundation and Scope
+           • Except for the Think–Pair–Share pattern, no other interactive didactical patterns
+            were considered or discussed in this research.
+           • The study did not include a comparison between Quarto and other state-of-the-art
+            tools such as Jupyter Notebook, which could provide deeper insights into whether
+            Quarto is an optimal choice for this context.
+          Requirements
+           • Requirement gathering was primarily based on academic literature and a limited set
+            of existing tools, without exploring a broader range of available solutions.
+           • The identified requirements were never validated with actual stakeholders—such as
+            teachers or students—to confirm their relevance, prioritize features, or refine usability
+            needs. Future UX research should involve larger-scale and data-driven validation.
+          Proposal
+           • The proposed solution was highly inspired by ClassCode, while other potentially
+            relevant tools and approaches were not considered.
+          7 Conclusion and Future Work          68
+           • The choice of technology stack was not evaluated in depth. The suitability of
+            Node.js for the intended functionality was not compared with alternative server-side
+            technologies such as Java or .NET.
+          Implementation
+           • Not all proposed features were implemented due to time constraints.
+           • The implementation was reviewed solely by the author and was never evaluated by a
+            professional software architect.
+           • The server struggled to handle concurrent load, requiring further optimization and
+            refactoring before conducting user studies.
+           • The prototype code editor lacked console input functionality, which is a significant
+            limitation, as reading user input is a common practice in introductory programming
+            exercises.
+           • The prototype did not include data persistence features such as database integration
+            or server-side file management, limiting its readiness for production use.
+           • The system currently supports only C++ code execution and does not accommodate
+            other popular programming languages like Java, C, or C#.
+          Evaluation
+           • The evaluation did not involve real users (teachers or students) due to time and
+            accessibility constraints.
+           • Performance analysis was conducted locally with a small number of simulated clients
+            on the author’s machine, without testing in intranet or internet environments.
+           • Usability and scalability testing under realistic classroom conditions were not per-
+            formed.
+           • The implementation approach for code compilation was not compared against existing
+            state of the art web-based code editors.
+          These limitations suggest directions for future iterations of both the system and the
+          research.
+          7 Conclusion and Future Work          69
+          7.5 Future Work
+          Future research and development efforts can build upon this work through several steps.
+          7.5.1 Technical Enhancements
+          The first step should be to deploy the current version of CodeTrainer on a proper server
+          to evaluate its real capabilities and performance under realistic conditions. If further
+          sophistication is required, the focus should be on resolving technical issues and making the
+          system production-ready for small-scale user testing.
+          Integrating persistent storage, such as a database, should be considered a high priority to
+          enable data management and make the system more suitable for deployment in universities
+          and educational institutions.
+          Once sufÏcient confidence is gained in its scalability and reliability, the platform can be
+          extended to support additional programming languages such as Python and JavaScript.
+          The existing two-tier architecture can also be evolved into a three-tier structure, where
+          the backend is divided into a WebSocket handling server and a dedicated code execution
+          service. This separation would improve modularity and encapsulation.
+          In addition, third-party APIs like judge0 (2024) could be explored for managing code
+          execution. As an open-source solution, it offers customization flexibility while reducing the
+          overhead of maintaining in-house code execution services. This would allow CodeTrainer
+          to concentrate on communication and didactic-pedagogical functionality.
+          Onthe frontend side, improvements in UI/UX design could enhance the overall learning
+          experience. Furthermore, integration with Learning Management Systems (LMS) such as
+          Moodle can be evaluated to expand usability and institutional adoption.
+          7.5.2 Pedagogical Evaluation
+          Once sufÏcient technical confidence has been achieved, a small-scale user evaluation should
+          be conducted, potentially involving control and test groups. The evaluation should not
+          only assess the system’s reliability but also examine how it influences student engagement,
+          collaboration, knowledge acquisition, programming competence, and critical thinking skills.
+          This will help determine whether the platform truly makes a pedagogical difference and is
+          worth pursuing further.
+          7 Conclusion and Future Work          70
+          Equally important is gathering feedback from teachers to analyze whether the tool supports
+          and simplifies their teaching practices. Conducting multiple small-scale studies in different
+          educational settings would provide a broader perspective and help assess the system’s
+          adaptability and potential for wider adoption across diverse learning environments.
+          7.5.3 Extending Research Scope
+          Instead of focusing solely on integrating didactical interaction patterns into programming
+          education using Quarto presentations, future research can explore other domains that
+          require live collaboration or peer interaction, such as medical or business education. In
+          these contexts, extensions like interactive quizzes and real-time teacher–student engagement
+          could be valuable for fostering critical thinking and active learning.
+          7.6 Final Remarks
+          In conclusion, this research demonstrated that the integration of didactic interaction
+          patterns into computational publishing environments. Quarto, is both technically possible
+          and pedagogically valuable. The developed prototype, CodeTrainer, illustrates how real-
+          time engagement and collaborative learning can be supported directly within lecture slides.
+          Although further empirical evaluation is required, the findings lay a strong foundation
+          for continued innovation at the intersection of active learning, software engineering, and
+          educational technology.
+          The outcomes of this work contribute to a growing movement toward open, interactive,
+          and learner-centered approaches to programming education, where teaching tools are as
+          dynamic and adaptive as the learning experiences they aim to create.
+          BIBLIOGRAPHY                            71
+          Bibliography
+          ajaxorg (2025), ‘Github - ajaxorg/ace: Ace (ajax.org cloud9 editor)’.
+           URL:https://github.com/ajaxorg/ace
+          Becker, B. (2025), ‘Parlez-vous java? bonjour la monde != hello world: Barriers to
+           programming language acquisition for non-native english speakers’.
+           URL:https://ppig.org/files/2019-PPIG-30th-becker.pdf
+          Cazden, C. B. (2001), Classroom Discourse, Heinemann Educational Books.
+          Cope, B. & Kalantzis, M. (2015), A pedagogy of Multiliteracies: Learning by design, Palgrave
+           Macmillan.
+          Fette, I. & Melnikov, A. (2011), ‘The websocket protocol’, RFC .
+           URL:   https://www.semanticscholar.org/paper/The-WebSocket-Protocol-Fette-
+           Melnikov/6a7f34970ece556019431dde42daa4982bfcc13d
+          Ghorashi, S. & Jensen, C. (2017), ‘Integrating collaborative and live coding for distance
+           education’, Computer 50(5), 27–35.
+          Gomes, A. & Mendes, A. (2007), Learning to program -difÏculties and solutions.
+          Haidet, P., Morgan, R. O., O’Malley, K., Moran, B. J. & Richards, B. F. (2004), ‘A
+           controlled trial of active versus passive learning strategies in a large group setting’,
+           Advances in Health Sciences Education 9, 15–27.
+          ISO25000 (2022), ‘Iso/iec 25010’.
+           URL:https://iso25000.com/index.php/en/iso-25000-standards/iso-25010
+          Jiau, H. C., Chen, J. C. & Ssu, K.-F. (2009), ‘Enhancing self-motivation in learning
+           programming using game-based simulation and metrics’, IEEE Transactions on Education
+           52(4), 555–562.
+                     BIBLIOGRAPHY                                                                       72
+                     judge0 (2024), ‘Github - judge0/judge0:  robust, scalable, and open-source online code
+                       execution system.’.
+                       URL:https://github.com/judge0/judge0
+                     Kaddoura, M. (2013), ‘Think pair share: A teaching learning strategy to enhance students’
+                       critical thinking.’, Educational research quarterly 36, 3–24.
+                     Kuhlthau, C. C., Maniotes, L. K. & Caspari, A. K. (2015), Guided inquiry : learning in the
+                       21st century, 2 edn, Libraries Unlimited.
+                     Lakshminarayanan, S. & Rao, N. J. (2021), ‘Types and time of interaction for teaching
+                       introductory programming using instruction method of extreme apprenticeship’, Cogent
+                       Education 8(1).
+                     Laxman, K. (2011), ‘A study on the adoption of clickers in higher education’, Australasian
+                       Journal of Educational Technology 27(8).
+                     Luxton-Reilly, A. (2016), ‘Learning to program is easy’, Proceedings of the 2016 ACM
+                      Conference on Innovation and Technology in Computer Science Education .
+                     Lyman, F. T. (1981), The responsive classroom discussion, in A. S. Anderson, ed., ‘Main-
+                       streaming Digest’, University of Maryland College of Education, College Park, MD,
+                       pp. 109–113.
+                     Marzano, R. J. & Pickering, D. J. (2005), Building academic vocabulary : teacher’s manual,
+                       Association For Supervision And Curriculum Development.
+                     McDowell, C., Werner, L., Bullock, H. & Fernald, J. (2002), ‘The effects of pair-programming
+                       on performance in an introductory programming course’, SIGCSE Bull. 34(1), 38–42.
+                       URL:https://doi.org/10.1145/563517.563353
+                     Medeiros, R. P., Ramalho, G. L. & Falcão, T. P. (2019), ‘A systematic literature review on
+                       teaching and learning introductory programming in higher education’, IEEE Transactions
+                       on Education 62(2), 77–90.
+                     parmsam(2025), ‘Github - parmsam/quarto-quiz: Multiple choice quiz extension for revealjs
+                       in quarto’.
+                       URL:https://github.com/parmsam/quarto-quiz
+                     Quarto Extension (2025), https://github.com/quarto-ext. Accessed: 2025-08-21.
+          BIBLIOGRAPHY                          73
+          Quarto - Guide (n.d.).
+           URL:https://quarto.org/docs/guide/
+          R-Wasm-Team (2024), ‘quarto-live: Live coding and reactive interactions for quarto’,
+           https://github.com/r-wasm/quarto-live. Accessed: 2025-07-25.
+          Reveal.js (2025), https://revealjs.com/. Accessed: 2025-08-21.
+          Roberts, J. C. & Ritsos, P. D. (2020), ‘Critical thinking sheet (cts) for design thinking in
+           programming courses.’, Eurographics p. 17–23.
+          Robins, A. &Robins, A.(2019), The Cambridge Handbook of Computing Education Research.
+           URL:https://www.otago.ac.nz/computer-science/otago706761.pdf
+          Robins, A., Rountree, J. & Rountree, N. (2003), ‘Learning and teaching programming: A
+           review and discussion’, Computer Science Education 13(2), 137–172.
+          Rousseau, J.-J. (1979), Émile, or On Education, Basic Books, New York. Originally
+           published in 1762.
+          Schmolitzky, A. (2007), ‘Patterns for teaching software in classroom.’, Proceedings of the
+           12th European Conference on Pattern Languages of Programs (EuroPLoP ’2007), Irsee,
+           Germany, July 4-8, 2007. pp. 37–52.
+          Sommerville, I. (2015), Software engineering, 10 edn, Pearson Education, Harlow.
+          Suzuki, R., Kato, J. & Yatani, K. (2020), ‘Classcode: An interactive teaching and learning
+           environment for programming education in classrooms’.
+           URL:https://arxiv.org/abs/2001.08194
+          team, G. (2019), ‘Gcc, the gnu compiler collection - gnu project - free software foundation
+           (fsf)’.
+           URL:https://gcc.gnu.org/
+          Zemuy, M., Tsegay, S. M. & Aihui, P. (2024), ‘Powerpoint-based lectures and students’
+           experiences in eritrean higher education institutions’, SN Social Sciences 4.
+          Zhang, X., Zhang, C., Stafford, T. & Zhang, P. (2013), ‘Teaching introductory programming
+           to is students: The impact of teaching approaches on learning performance’, Journal of
+           Information Systems Education 24(2), 147.
+           URL:http://jise.org/Volume24/n2/JISEv24n2p147.pdf
+                        List of Figures                                                                                 74
+                        List of Figures
+                           4.1   Atypical user flow . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     23
+                           4.2   User flow: Setup and access . . . . . . . . . . . . . . . . . . . . . . . . . . .      23
+                           4.3   User flow: Teacher control . . . . . . . . . . . . . . . . . . . . . . . . . . . .     24
+                           4.4   User flow: In-slide quiz . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   24
+                           4.5   User flow: Coding, execution and feedback . . . . . . . . . . . . . . . . . . .        25
+                           4.6   User flow: Submission and review . . . . . . . . . . . . . . . . . . . . . . . .       25
+                           5.1   Codetrainer: High Level Architecture . . . . . . . . . . . . . . . . . . . . . .       32
+                           5.2   Flow of C++ code compilation and execution process on the server.             . . . .  49
+                           6.1   Student 5 code submission result visible to the instructor. . . . . . . . . . .        55
+                           6.2   Aggregated quiz results visible to the instructor.      . . . . . . . . . . . . . . .  56
+                           6.3   Average Response Times per Test Case . . . . . . . . . . . . . . . . . . . . .         58
+                           6.4   Average Response Time vs. Concurrent Users . . . . . . . . . . . . . . . . .           60
+                           6.5   Success Rate vs. Concurrent Users . . . . . . . . . . . . . . . . . . . . . . .        60
+                        LIST OF TABLES                                                                                      75
+                        List of Tables
+                            3.1   User Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         16
+                            3.2   Functional Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         17
+                            4.1   Functional Requirements mapping with solution . . . . . . . . . . . . . . . .             26
+                            6.1   Evaluation dimensions and applied methods . . . . . . . . . . . . . . . . . .             53
+                            6.2   Functional Requirement Verification Summary . . . . . . . . . . . . . . . . .             54
+                            6.3   Test Cases, Validation Focus, and Time Complexity             . . . . . . . . . . . . .   57
+                            6.4   Mean and Median Response Times for Each Test Case . . . . . . . . . . . .                 57
+                            6.5   Load Test Results: Response Times and Success Rate by User Count . . . .                  59
+                            6.6   Comparison with Related Systems . . . . . . . . . . . . . . . . . . . . . . .             62
+                             LIST OF TABLES                                                                                                         76
+                             List of Tools
+                               No.     Name of Tool               Description                                    Link
+                                1      GPT-4.0                    Usedforrestructuring, refactoring, and en-     https://openai.com/gpt-4
+                                                                  hancing the overall clarity of written con-
+                                                                  tent by resolving grammatical and spelling
+                                                                  errors, ensuring academic tone and coher-
+                                                                  ence. It was also used for brainstorming
+                                                                  initial ideas, generating outlines, reviewing
+                                                                  thesis structure, finding relevant research
+                                                                  papers, and improving technical explana-
+                                                                  tions for code-related sections.
+                                2      Overleaf                   Used to create the thesis documentation,       https://www.overleaf.com/
+                                                                  including written content, tables, bar
+                                                                  charts, and graphs.
+                                3      FigJam                     Used to create flow diagrams and visualize     https://www.figma.com/figjam/
+                                                                  interaction processes.
+                                4      CursorAI (Adjent)          Used for developing server and frontend        https://www.cursor.sh/
+                                                                  functionality, testing frameworks, and pro-
+                                                                  totype demos.
+                                5      Google Search Engine       Used to find relevant research papers, arti-   https://www.google.com/
+                                                                  cles, books, and references for thesis struc-
+                                                                  ture and content.
+                                6      Visual Studio Code         Used for writing, debugging, and main-         https://code.visualstudio.com/
+                                                                  taining the source code.
+                                7      Git and GitLab             Git used for version control, while GitLab     https://gitlab.com/
+                                                                  hosted the repository for the project code-
+                                                                  base.
+                                8      macOS Terminal             Used to run servers, execute tests, and        —
+                                                                  monitor logs and test results.
+                                9      MyBib                      Used to transform internet links to biblio-    https://www.mybib.com/
+                                                                  graphic reference style citation.
+                        List of Listing                                                                                    77
+                        List of Listing
+                            5.1   Quarto project creation command . . . . . . . . . . . . . . . . . . . . . . . .          33
+                            5.2   Core configuration defination in quarto.yml . . . . . . . . . . . . . . . . . .          33
+                            5.3   revealjs plugins in codetrainer.qmd . . . . . . . . . . . . . . . . . . . . . . .        34
+                            5.4   Global object uses in Codetrainer . . . . . . . . . . . . . . . . . . . . . . . .        34
+                            5.5   cppeditor plugin in quarto.yml       . . . . . . . . . . . . . . . . . . . . . . . . .   36
+                            5.6   cppeditor markdown example . . . . . . . . . . . . . . . . . . . . . . . . . .           36
+                            5.7   cppeditor actual implementation in codetrainer.qmd . . . . . . . . . . . . .             36
+                            5.8   code execution request JSON message . . . . . . . . . . . . . . . . . . . . .            37
+                            5.9   Success Response: (if the code compiles and runs successfully) . . . . . . . .           38
+                            5.10 Compilation Error Response: (if the code has syntax errors) . . . . . . . . .             38
+                            5.11 Runtime Error Response: (if the code contains runtime exceptions) . . . . .               38
+                            5.12 Server Error Response: (if the server fails to respond or is not running) . . .           38
+                            5.13 Code submission JSON message . . . . . . . . . . . . . . . . . . . . . . . . .            39
+                            5.14 quiz plugin in quarto.yml       . . . . . . . . . . . . . . . . . . . . . . . . . . . .   40
+                            5.15 quiz markdown example . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           41
+                            5.16 quiz actual implementation in codetrainer.qmd . . . . . . . . . . . . . . . .             41
+                            5.17 Quiz submission JSON message . . . . . . . . . . . . . . . . . . . . . . . . .            42
+                            5.18 Server data structures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        44
+                            5.19 serverState.connectedUsers object . . . . . . . . . . . . . . . . . . . . . . . .         46
+                            5.20 Code compilation response . . . . . . . . . . . . . . . . . . . . . . . . . . . .         48
+                       List of Listing                                                                            78
+                      Appendix
+                                          Slide 1                                          Slide 2
+                                          Slide 3                                          Slide 4
+                            Slide 5 (for student registration)             Slide 5 (for teachers authenticating)
+                                          Slide 6                                          Slide 7
+          List of Listing                       79
+                  Slide 8       Slide 9 (only visible to teachers)
+                      Slide 10 (only visible to teachers)

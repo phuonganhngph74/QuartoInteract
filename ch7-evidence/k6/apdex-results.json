@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-04-18T17:26:11.658Z",
+  "source": "ch7-evidence/k6/average-load-summary.json",
+  "method": "Exact for this run because max observed latency was below T for both metric sets.",
+  "results": [
+    {
+      "name": "HTTP",
+      "thresholdMs": 500,
+      "satisfied": 1806,
+      "tolerating": 0,
+      "frustrated": 0,
+      "total": 1806,
+      "apdex": 1,
+      "maxMs": 23.177,
+      "note": "All observed samples were within T."
+    },
+    {
+      "name": "WS connect",
+      "thresholdMs": 500,
+      "satisfied": 602,
+      "tolerating": 0,
+      "frustrated": 0,
+      "total": 602,
+      "apdex": 1,
+      "maxMs": 207.379417,
+      "note": "All observed samples were within T."
+    }
+  ]
+}

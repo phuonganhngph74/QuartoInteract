@@ -1,0 +1,207 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+        {
+          "name": "websocket handshake succeeded",
+          "path": "::websocket handshake succeeded",
+          "id": "05cb78dd48d3dadb9801d58cb2ae8071",
+          "passes": 208,
+          "fails": 0
+        }
+      ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "min",
+      "avg",
+      "med",
+      "p(50)",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": true
+  },
+  "state": {
+    "testRunDurationMs": 32399.187,
+    "isStdOutTTY": false,
+    "isStdErrTTY": false
+  },
+  "metrics": {
+    "stress_ws_session_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 3437.2,
+        "p(99)": 3576.93,
+        "max": 3715,
+        "min": 2158,
+        "avg": 2678.956730769231,
+        "med": 2621,
+        "p(50)": 2621,
+        "p(90)": 3125.3
+      }
+    },
+    "ws_sessions": {
+      "contains": "default",
+      "values": {
+        "count": 208,
+        "rate": 6.4199141787107195
+      },
+      "type": "counter"
+    },
+    "ws_msgs_sent": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 416,
+        "rate": 12.839828357421439
+      }
+    },
+    "stress_code_submit_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 3708,
+        "min": 2156,
+        "avg": 2676.5865384615386,
+        "med": 2620,
+        "p(50)": 2620,
+        "p(90)": 3123.3,
+        "p(95)": 3431.5499999999997,
+        "p(99)": 3570
+      },
+      "thresholds": {
+        "p(95)<10000": {
+          "ok": true
+        }
+      }
+    },
+    "ws_connecting": {
+      "values": {
+        "avg": 1.4402920961538466,
+        "med": 0.8966455,
+        "p(50)": 0.8966455,
+        "p(90)": 3.49175,
+        "p(95)": 3.9190085499999996,
+        "p(99)": 8.659366689999999,
+        "max": 9.603667,
+        "min": 0.482459
+      },
+      "thresholds": {
+        "p(95)<1000": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 6,
+        "min": 6,
+        "max": 20
+      }
+    },
+    "ws_session_duration": {
+      "contains": "time",
+      "values": {
+        "p(90)": 3125.5466921,
+        "p(95)": 3437.1086932999997,
+        "p(99)": 3577.3027555000003,
+        "max": 3715.315,
+        "min": 2158.066583,
+        "avg": 2678.992323927883,
+        "med": 2621.7383745,
+        "p(50)": 2621.7383745
+      },
+      "type": "trend"
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 208,
+        "rate": 6.4199141787107195
+      }
+    },
+    "data_sent": {
+      "contains": "data",
+      "values": {
+        "rate": 3078.9661481320504,
+        "count": 99756
+      },
+      "type": "counter"
+    },
+    "ws_msgs_received": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 19.25974253613216,
+        "count": 624
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 208,
+        "fails": 0
+      }
+    },
+    "iteration_duration": {
+      "contains": "time",
+      "values": {
+        "p(50)": 2975.2824585,
+        "p(90)": 3505.8268332,
+        "p(95)": 3756.0380040499995,
+        "p(99)": 4171.153171749999,
+        "max": 4227.815291,
+        "min": 2257.95475,
+        "avg": 3036.8336153894215,
+        "med": 2975.2824585
+      },
+      "type": "trend"
+    },
+    "data_received": {
+      "values": {
+        "count": 1314137,
+        "rate": 40560.801726290236
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "stress_code_submit_success": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 208,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate>0.80": {
+          "ok": true
+        }
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 20,
+        "min": 20,
+        "max": 20
+      }
+    }
+  }
+}

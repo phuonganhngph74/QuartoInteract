@@ -1,0 +1,124 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /Users/ppa.nguyen0704/Documents/Uni/Fulda/BA/BA-Schreiben/QuartoInteract/ch7-evidence/k6/code-submit-stress.k6.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 1m15s max duration (incl. graceful stop):
+              * concurrent_code_submissions: 30 looping VUs for 30s (gracefulStop: 45s)
+
+
+running (0m01.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+concurrent_code_submissions   [   3% ] 30 VUs  01.0s/30s
+
+running (0m02.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+concurrent_code_submissions   [   7% ] 30 VUs  02.0s/30s
+
+running (0m03.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+concurrent_code_submissions   [  10% ] 30 VUs  03.0s/30s
+
+running (0m04.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+concurrent_code_submissions   [  13% ] 30 VUs  04.0s/30s
+
+running (0m05.0s), 30/30 VUs, 7 complete and 0 interrupted iterations
+concurrent_code_submissions   [  17% ] 30 VUs  05.0s/30s
+
+running (0m06.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+concurrent_code_submissions   [  20% ] 30 VUs  06.0s/30s
+
+running (0m07.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+concurrent_code_submissions   [  23% ] 30 VUs  07.0s/30s
+
+running (0m08.0s), 30/30 VUs, 31 complete and 0 interrupted iterations
+concurrent_code_submissions   [  27% ] 30 VUs  08.0s/30s
+
+running (0m09.0s), 30/30 VUs, 35 complete and 0 interrupted iterations
+concurrent_code_submissions   [  30% ] 30 VUs  09.0s/30s
+
+running (0m10.0s), 30/30 VUs, 48 complete and 0 interrupted iterations
+concurrent_code_submissions   [  33% ] 30 VUs  10.0s/30s
+
+running (0m11.0s), 30/30 VUs, 60 complete and 0 interrupted iterations
+concurrent_code_submissions   [  37% ] 30 VUs  11.0s/30s
+
+running (0m12.0s), 30/30 VUs, 61 complete and 0 interrupted iterations
+concurrent_code_submissions   [  40% ] 30 VUs  12.0s/30s
+
+running (0m13.0s), 30/30 VUs, 64 complete and 0 interrupted iterations
+concurrent_code_submissions   [  43% ] 30 VUs  13.0s/30s
+
+running (0m14.0s), 30/30 VUs, 71 complete and 0 interrupted iterations
+concurrent_code_submissions   [  47% ] 30 VUs  14.0s/30s
+
+running (0m15.0s), 30/30 VUs, 84 complete and 0 interrupted iterations
+concurrent_code_submissions   [  50% ] 30 VUs  15.0s/30s
+
+running (0m16.0s), 30/30 VUs, 91 complete and 0 interrupted iterations
+concurrent_code_submissions   [  53% ] 30 VUs  16.0s/30s
+
+running (0m17.0s), 30/30 VUs, 93 complete and 0 interrupted iterations
+concurrent_code_submissions   [  57% ] 30 VUs  17.0s/30s
+
+running (0m18.0s), 30/30 VUs, 99 complete and 0 interrupted iterations
+concurrent_code_submissions   [  60% ] 30 VUs  18.0s/30s
+
+running (0m19.0s), 30/30 VUs, 107 complete and 0 interrupted iterations
+concurrent_code_submissions   [  63% ] 30 VUs  19.0s/30s
+
+running (0m20.0s), 30/30 VUs, 118 complete and 0 interrupted iterations
+concurrent_code_submissions   [  67% ] 30 VUs  20.0s/30s
+
+running (0m21.0s), 30/30 VUs, 124 complete and 0 interrupted iterations
+concurrent_code_submissions   [  70% ] 30 VUs  21.0s/30s
+
+running (0m22.0s), 30/30 VUs, 128 complete and 0 interrupted iterations
+concurrent_code_submissions   [  73% ] 30 VUs  22.0s/30s
+
+running (0m23.0s), 30/30 VUs, 132 complete and 0 interrupted iterations
+concurrent_code_submissions   [  77% ] 30 VUs  23.0s/30s
+
+running (0m24.0s), 30/30 VUs, 142 complete and 0 interrupted iterations
+concurrent_code_submissions   [  80% ] 30 VUs  24.0s/30s
+
+running (0m25.0s), 30/30 VUs, 153 complete and 0 interrupted iterations
+concurrent_code_submissions   [  83% ] 30 VUs  25.0s/30s
+
+running (0m26.0s), 30/30 VUs, 159 complete and 0 interrupted iterations
+concurrent_code_submissions   [  87% ] 30 VUs  26.0s/30s
+
+running (0m27.0s), 30/30 VUs, 161 complete and 0 interrupted iterations
+concurrent_code_submissions   [  90% ] 30 VUs  27.0s/30s
+
+running (0m28.0s), 30/30 VUs, 165 complete and 0 interrupted iterations
+concurrent_code_submissions   [  93% ] 30 VUs  28.0s/30s
+
+running (0m29.0s), 30/30 VUs, 174 complete and 0 interrupted iterations
+concurrent_code_submissions   [  97% ] 30 VUs  29.0s/30s
+
+running (0m30.0s), 30/30 VUs, 187 complete and 0 interrupted iterations
+concurrent_code_submissions   [ 100% ] 30 VUs  30.0s/30s
+
+running (0m31.0s), 25/30 VUs, 192 complete and 0 interrupted iterations
+concurrent_code_submissions ↓ [ 100% ] 30 VUs  30s
+
+running (0m32.0s), 23/30 VUs, 194 complete and 0 interrupted iterations
+concurrent_code_submissions ↓ [ 100% ] 30 VUs  30s
+
+running (0m33.0s), 10/30 VUs, 207 complete and 0 interrupted iterations
+concurrent_code_submissions ↓ [ 100% ] 30 VUs  30s
+metric,p50,p95,p99,avg,max,rate/count
+ws_connecting,0.903125,5.767400399999999,12.719866159999999,2.0684007649769587,15.656417,
+stress_code_submit_duration,4134,4933.999999999999,5137,4100.124423963133,5140,
+stress_ws_session_duration,4136,4943.4,5148,4103.566820276497,5148,
+stress_code_submit_success,,,,,,1
+checks,,,,,,1
+iterations,,,,,,6.430574495375484
+
+running (0m33.7s), 00/30 VUs, 217 complete and 0 interrupted iterations
+concurrent_code_submissions ✓ [ 100% ] 30 VUs  30s

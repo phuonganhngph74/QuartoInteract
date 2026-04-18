@@ -1,0 +1,207 @@
+{
+  "options": {
+    "summaryTimeUnit": "",
+    "noColor": true,
+    "summaryTrendStats": [
+      "min",
+      "avg",
+      "med",
+      "p(50)",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ]
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 30607.269
+  },
+  "metrics": {
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 40,
+        "min": 40,
+        "max": 40
+      }
+    },
+    "ws_session_duration": {
+      "contains": "time",
+      "values": {
+        "max": 4107.229,
+        "min": 0.102417,
+        "avg": 60.45731427893395,
+        "med": 0.384583,
+        "p(50)": 0.384583,
+        "p(90)": 0.8358416000000001,
+        "p(95)": 1.3819207999999998,
+        "p(99)": 4106.20545
+      },
+      "type": "trend"
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 441.75485030193596,
+        "med": 393.19925,
+        "p(50)": 393.19925,
+        "p(90)": 684.1773336,
+        "p(95)": 723.1729131,
+        "p(99)": 4297.510322579999,
+        "max": 4857.225458,
+        "min": 0.788833
+      }
+    },
+    "vus": {
+      "values": {
+        "value": 40,
+        "min": 40,
+        "max": 40
+      },
+      "type": "gauge",
+      "contains": "default"
+    },
+    "ws_msgs_sent": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 2.613758189271967,
+        "count": 80
+      }
+    },
+    "ws_msgs_received": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 80,
+        "rate": 2.613758189271967
+      }
+    },
+    "stress_code_submit_success": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 40
+      },
+      "thresholds": {
+        "rate>0.80": {
+          "ok": false
+        }
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 19191,
+        "rate": 627.0079176289789
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2739,
+        "rate": 89.48854600519897
+      }
+    },
+    "checks": {
+      "values": {
+        "rate": 0.014603870025556773,
+        "passes": 40,
+        "fails": 2699
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "ws_sessions": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2739,
+        "rate": 89.48854600519897
+      }
+    },
+    "stress_ws_session_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 4107,
+        "min": 4106,
+        "avg": 4106.55,
+        "med": 4107,
+        "p(50)": 4107,
+        "p(90)": 4107,
+        "p(95)": 4107,
+        "p(99)": 4107
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 63831,
+        "rate": 2085.484987242736
+      }
+    },
+    "ws_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0.7990836,
+        "p(95)": 1.3200130999999984,
+        "p(99)": 6.501461040000001,
+        "max": 7.482625,
+        "min": 0.097209,
+        "avg": 0.5641291135450914,
+        "med": 0.366625,
+        "p(50)": 0.366625
+      },
+      "thresholds": {
+        "p(95)<1000": {
+          "ok": true
+        }
+      }
+    },
+    "stress_code_submit_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "min": 0,
+        "avg": 0,
+        "med": 0,
+        "p(50)": 0
+      },
+      "thresholds": {
+        "p(95)<10000": {
+          "ok": true
+        }
+      }
+    }
+  },
+  "root_group": {
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+        {
+          "fails": 2699,
+          "name": "websocket handshake succeeded",
+          "path": "::websocket handshake succeeded",
+          "id": "05cb78dd48d3dadb9801d58cb2ae8071",
+          "passes": 40
+        }
+      ],
+    "name": ""
+  }
+}

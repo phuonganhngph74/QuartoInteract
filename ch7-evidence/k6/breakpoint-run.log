@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-04-18T17:24:16.011Z",
+  "stages": [
+    10,
+    20,
+    30,
+    40
+  ],
+  "duration": "30s",
+  "maxSubmitMs": 15000,
+  "results": [
+    {
+      "vus": 10,
+      "duration": "30s",
+      "prepareExitCode": 0,
+      "k6ExitCode": 0,
+      "health": {
+        "ok": true,
+        "statusCode": 200
+      },
+      "metrics": {
+        "iterations": 136,
+        "checkPasses": 136,
+        "checkFails": 0,
+        "handshakeCheckRate": 1,
+        "submitSuccessPasses": 136,
+        "submitSuccessFails": 0,
+        "measuredSubmitSuccessRate": 1,
+        "endToEndAckRateAllIterations": 1,
+        "submitDurationAvgMs": 1918.5294117647059,
+        "submitDurationP50Ms": 1727.5,
+        "submitDurationP95Ms": 3541.25,
+        "submitDurationMaxMs": 3652,
+        "clientNoAckTimeoutCount": 0
+      },
+      "evidenceDirectory": "ch7-evidence/k6/breakpoint-vus-10"
+    },
+    {
+      "vus": 20,
+      "duration": "30s",
+      "prepareExitCode": 0,
+      "k6ExitCode": 0,
+      "health": {
+        "ok": true,
+        "statusCode": 200
+      },
+      "metrics": {
+        "iterations": 208,
+        "checkPasses": 208,
+        "checkFails": 0,
+        "handshakeCheckRate": 1,
+        "submitSuccessPasses": 208,
+        "submitSuccessFails": 0,
+        "measuredSubmitSuccessRate": 1,
+        "endToEndAckRateAllIterations": 1,
+        "submitDurationAvgMs": 2676.5865384615386,
+        "submitDurationP50Ms": 2620,
+        "submitDurationP95Ms": 3431.5499999999997,
+        "submitDurationMaxMs": 3708,
+        "clientNoAckTimeoutCount": 0
+      },
+      "evidenceDirectory": "ch7-evidence/k6/breakpoint-vus-20"
+    },
+    {
+      "vus": 30,
+      "duration": "30s",
+      "prepareExitCode": 0,
+      "k6ExitCode": 0,
+      "health": {
+        "ok": true,
+        "statusCode": 200
+      },
+      "metrics": {
+        "iterations": 217,
+        "checkPasses": 217,
+        "checkFails": 0,
+        "handshakeCheckRate": 1,
+        "submitSuccessPasses": 217,
+        "submitSuccessFails": 0,
+        "measuredSubmitSuccessRate": 1,
+        "endToEndAckRateAllIterations": 1,
+        "submitDurationAvgMs": 4100.124423963133,
+        "submitDurationP50Ms": 4134,
+        "submitDurationP95Ms": 4933.999999999999,
+        "submitDurationMaxMs": 5140,
+        "clientNoAckTimeoutCount": 0
+      },
+      "evidenceDirectory": "ch7-evidence/k6/breakpoint-vus-30"
+    },
+    {
+      "vus": 40,
+      "duration": "30s",
+      "prepareExitCode": 0,
+      "k6ExitCode": 99,
+      "health": {
+        "ok": false,
+        "statusCode": null,
+        "error": "connect ECONNREFUSED 127.0.0.1:3000"
+      },
+      "metrics": {
+        "iterations": 2739,
+        "checkPasses": 40,
+        "checkFails": 2699,
+        "handshakeCheckRate": 0.014603870025556773,
+        "submitSuccessPasses": 0,
+        "submitSuccessFails": 40,
+        "measuredSubmitSuccessRate": 0,
+        "endToEndAckRateAllIterations": 0,
+        "submitDurationAvgMs": 0,
+        "submitDurationP50Ms": 0,
+        "submitDurationP95Ms": 0,
+        "submitDurationMaxMs": 0,
+        "clientNoAckTimeoutCount": 0
+      },
+      "evidenceDirectory": "ch7-evidence/k6/breakpoint-vus-40"
+    }
+  ]
+}

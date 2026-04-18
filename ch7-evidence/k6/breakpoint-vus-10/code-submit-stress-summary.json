@@ -1,0 +1,207 @@
+{
+  "root_group": {
+    "checks": [
+      {
+        "name": "websocket handshake succeeded",
+        "path": "::websocket handshake succeeded",
+        "id": "05cb78dd48d3dadb9801d58cb2ae8071",
+        "passes": 136,
+        "fails": 0
+      }
+    ],
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": []
+  },
+  "options": {
+    "noColor": true,
+    "summaryTrendStats": [
+      "min",
+      "avg",
+      "med",
+      "p(50)",
+      "p(90)",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": ""
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 32117.89
+  },
+  "metrics": {
+    "ws_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 1.8041040000000002,
+        "p(95)": 4.274145749999992,
+        "p(99)": 9.89329025,
+        "max": 10.819791,
+        "min": 0.555292,
+        "avg": 1.3659093014705879,
+        "med": 0.8947285,
+        "p(50)": 0.8947285
+      },
+      "thresholds": {
+        "p(95)<1000": {
+          "ok": true
+        }
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 10,
+        "min": 10,
+        "max": 10
+      }
+    },
+    "ws_msgs_sent": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 272,
+        "rate": 8.468800409989573
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "min": 1,
+        "max": 10,
+        "value": 1
+      }
+    },
+    "stress_code_submit_success": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 136,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate>0.80": {
+          "ok": true
+        }
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 2300.8138140073543,
+        "med": 2159.3708125000003,
+        "p(50)": 2159.3708125000003,
+        "p(90)": 2782.563584,
+        "p(95)": 3749.5282604999993,
+        "p(99)": 4241.1049772,
+        "max": 4250.519916,
+        "min": 1587.484375
+      }
+    },
+    "ws_session_duration": {
+      "values": {
+        "p(90)": 2256.069667,
+        "p(95)": 3556.500594,
+        "p(99)": 3658.7320977,
+        "max": 3659.709667,
+        "min": 1522.579709,
+        "avg": 1920.845230044119,
+        "med": 1728.618792,
+        "p(50)": 1728.618792
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 858046,
+        "rate": 26715.515869815856
+      }
+    },
+    "ws_sessions": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 136,
+        "rate": 4.234400204994786
+      }
+    },
+    "ws_msgs_received": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "rate": 12.703200614984357,
+        "count": 408
+      }
+    },
+    "stress_code_submit_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 3650.95,
+        "max": 3652,
+        "min": 1520,
+        "avg": 1918.5294117647059,
+        "med": 1727.5,
+        "p(50)": 1727.5,
+        "p(90)": 2254.5000000000005,
+        "p(95)": 3541.25
+      },
+      "thresholds": {
+        "p(95)<10000": {
+          "ok": true
+        }
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 65194,
+        "rate": 2029.8344629737505
+      }
+    },
+    "stress_ws_session_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 1728.5,
+        "p(50)": 1728.5,
+        "p(90)": 2256.0000000000005,
+        "p(95)": 3557.25,
+        "p(99)": 3659.3,
+        "max": 3660,
+        "min": 1522,
+        "avg": 1920.8308823529412
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 136,
+        "fails": 0
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 136,
+        "rate": 4.234400204994786
+      }
+    }
+  }
+}

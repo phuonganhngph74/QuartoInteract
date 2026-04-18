@@ -1,0 +1,9 @@
+metric,value
+student_count,30
+delivered_count,30
+delivery_completeness,1
+min_delay_ms,1
+p50_delay_ms,1
+p95_delay_ms,2
+p99_delay_ms,2
+max_delay_ms,2

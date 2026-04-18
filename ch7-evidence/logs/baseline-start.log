@@ -1,0 +1,9 @@
+
+> quartointeract@0.1.0 start
+> node dist/server/index.js
+
+QuartoInteract server listening on http://localhost:3000
+Student lecture: http://localhost:3000/lessons/lesson-01/lecture
+Teacher lecture slide: http://localhost:3000/lessons/lesson-01/lecture-slide
+Teacher dashboard: http://localhost:3000/lessons/lesson-01/teacher
+WebSocket endpoint: ws://localhost:3000/ws

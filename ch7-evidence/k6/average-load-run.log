@@ -1,0 +1,592 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: ch7-evidence/k6/average-load.k6.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 3m30s max duration (incl. graceful stop):
+              * average_lecture_load: 30 looping VUs for 3m0s (gracefulStop: 30s)
+
+
+running (0m01.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   1% ] 30 VUs  0m01.0s/3m0s
+
+running (0m02.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   1% ] 30 VUs  0m02.0s/3m0s
+
+running (0m03.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   2% ] 30 VUs  0m03.0s/3m0s
+
+running (0m04.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   2% ] 30 VUs  0m04.0s/3m0s
+
+running (0m05.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   3% ] 30 VUs  0m05.0s/3m0s
+
+running (0m06.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   3% ] 30 VUs  0m06.0s/3m0s
+
+running (0m07.0s), 30/30 VUs, 0 complete and 0 interrupted iterations
+average_lecture_load   [   4% ] 30 VUs  0m07.0s/3m0s
+
+running (0m08.0s), 30/30 VUs, 2 complete and 0 interrupted iterations
+average_lecture_load   [   4% ] 30 VUs  0m08.0s/3m0s
+
+running (0m09.0s), 30/30 VUs, 5 complete and 0 interrupted iterations
+average_lecture_load   [   5% ] 30 VUs  0m09.0s/3m0s
+
+running (0m10.0s), 30/30 VUs, 9 complete and 0 interrupted iterations
+average_lecture_load   [   6% ] 30 VUs  0m10.0s/3m0s
+
+running (0m11.0s), 30/30 VUs, 21 complete and 0 interrupted iterations
+average_lecture_load   [   6% ] 30 VUs  0m11.0s/3m0s
+
+running (0m12.0s), 30/30 VUs, 29 complete and 0 interrupted iterations
+average_lecture_load   [   7% ] 30 VUs  0m12.0s/3m0s
+
+running (0m13.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+average_lecture_load   [   7% ] 30 VUs  0m13.0s/3m0s
+
+running (0m14.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+average_lecture_load   [   8% ] 30 VUs  0m14.0s/3m0s
+
+running (0m15.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+average_lecture_load   [   8% ] 30 VUs  0m15.0s/3m0s
+
+running (0m16.0s), 30/30 VUs, 30 complete and 0 interrupted iterations
+average_lecture_load   [   9% ] 30 VUs  0m16.0s/3m0s
+
+running (0m17.0s), 30/30 VUs, 33 complete and 0 interrupted iterations
+average_lecture_load   [   9% ] 30 VUs  0m17.0s/3m0s
+
+running (0m18.0s), 30/30 VUs, 37 complete and 0 interrupted iterations
+average_lecture_load   [  10% ] 30 VUs  0m18.0s/3m0s
+
+running (0m19.0s), 30/30 VUs, 37 complete and 0 interrupted iterations
+average_lecture_load   [  11% ] 30 VUs  0m19.0s/3m0s
+
+running (0m20.0s), 30/30 VUs, 44 complete and 0 interrupted iterations
+average_lecture_load   [  11% ] 30 VUs  0m20.0s/3m0s
+
+running (0m21.0s), 30/30 VUs, 51 complete and 0 interrupted iterations
+average_lecture_load   [  12% ] 30 VUs  0m21.0s/3m0s
+
+running (0m22.0s), 30/30 VUs, 57 complete and 0 interrupted iterations
+average_lecture_load   [  12% ] 30 VUs  0m22.0s/3m0s
+
+running (0m23.0s), 30/30 VUs, 60 complete and 0 interrupted iterations
+average_lecture_load   [  13% ] 30 VUs  0m23.0s/3m0s
+
+running (0m24.0s), 30/30 VUs, 60 complete and 0 interrupted iterations
+average_lecture_load   [  13% ] 30 VUs  0m24.0s/3m0s
+
+running (0m25.0s), 30/30 VUs, 62 complete and 0 interrupted iterations
+average_lecture_load   [  14% ] 30 VUs  0m25.0s/3m0s
+
+running (0m26.0s), 30/30 VUs, 63 complete and 0 interrupted iterations
+average_lecture_load   [  14% ] 30 VUs  0m26.0s/3m0s
+
+running (0m27.0s), 30/30 VUs, 66 complete and 0 interrupted iterations
+average_lecture_load   [  15% ] 30 VUs  0m27.0s/3m0s
+
+running (0m28.0s), 30/30 VUs, 67 complete and 0 interrupted iterations
+average_lecture_load   [  16% ] 30 VUs  0m28.0s/3m0s
+
+running (0m29.0s), 30/30 VUs, 71 complete and 0 interrupted iterations
+average_lecture_load   [  16% ] 30 VUs  0m29.0s/3m0s
+
+running (0m30.0s), 30/30 VUs, 79 complete and 0 interrupted iterations
+average_lecture_load   [  17% ] 30 VUs  0m30.0s/3m0s
+
+running (0m31.0s), 30/30 VUs, 85 complete and 0 interrupted iterations
+average_lecture_load   [  17% ] 30 VUs  0m31.0s/3m0s
+
+running (0m32.0s), 30/30 VUs, 89 complete and 0 interrupted iterations
+average_lecture_load   [  18% ] 30 VUs  0m32.0s/3m0s
+
+running (0m33.0s), 30/30 VUs, 92 complete and 0 interrupted iterations
+average_lecture_load   [  18% ] 30 VUs  0m33.0s/3m0s
+
+running (0m34.0s), 30/30 VUs, 92 complete and 0 interrupted iterations
+average_lecture_load   [  19% ] 30 VUs  0m34.0s/3m0s
+
+running (0m35.0s), 30/30 VUs, 95 complete and 0 interrupted iterations
+average_lecture_load   [  19% ] 30 VUs  0m35.0s/3m0s
+
+running (0m36.0s), 30/30 VUs, 97 complete and 0 interrupted iterations
+average_lecture_load   [  20% ] 30 VUs  0m36.0s/3m0s
+
+running (0m37.0s), 30/30 VUs, 99 complete and 0 interrupted iterations
+average_lecture_load   [  21% ] 30 VUs  0m37.0s/3m0s
+
+running (0m38.0s), 30/30 VUs, 103 complete and 0 interrupted iterations
+average_lecture_load   [  21% ] 30 VUs  0m38.0s/3m0s
+
+running (0m39.0s), 30/30 VUs, 107 complete and 0 interrupted iterations
+average_lecture_load   [  22% ] 30 VUs  0m39.0s/3m0s
+
+running (0m40.0s), 30/30 VUs, 113 complete and 0 interrupted iterations
+average_lecture_load   [  22% ] 30 VUs  0m40.0s/3m0s
+
+running (0m41.0s), 30/30 VUs, 115 complete and 0 interrupted iterations
+average_lecture_load   [  23% ] 30 VUs  0m41.0s/3m0s
+
+running (0m42.0s), 30/30 VUs, 119 complete and 0 interrupted iterations
+average_lecture_load   [  23% ] 30 VUs  0m42.0s/3m0s
+
+running (0m43.0s), 30/30 VUs, 121 complete and 0 interrupted iterations
+average_lecture_load   [  24% ] 30 VUs  0m43.0s/3m0s
+
+running (0m44.0s), 30/30 VUs, 124 complete and 0 interrupted iterations
+average_lecture_load   [  24% ] 30 VUs  0m44.0s/3m0s
+
+running (0m45.0s), 30/30 VUs, 127 complete and 0 interrupted iterations
+average_lecture_load   [  25% ] 30 VUs  0m45.0s/3m0s
+
+running (0m46.0s), 30/30 VUs, 130 complete and 0 interrupted iterations
+average_lecture_load   [  26% ] 30 VUs  0m46.0s/3m0s
+
+running (0m47.0s), 30/30 VUs, 134 complete and 0 interrupted iterations
+average_lecture_load   [  26% ] 30 VUs  0m47.0s/3m0s
+
+running (0m48.0s), 30/30 VUs, 140 complete and 0 interrupted iterations
+average_lecture_load   [  27% ] 30 VUs  0m48.0s/3m0s
+
+running (0m49.0s), 30/30 VUs, 143 complete and 0 interrupted iterations
+average_lecture_load   [  27% ] 30 VUs  0m49.0s/3m0s
+
+running (0m50.0s), 30/30 VUs, 144 complete and 0 interrupted iterations
+average_lecture_load   [  28% ] 30 VUs  0m50.0s/3m0s
+
+running (0m51.0s), 30/30 VUs, 149 complete and 0 interrupted iterations
+average_lecture_load   [  28% ] 30 VUs  0m51.0s/3m0s
+
+running (0m52.0s), 30/30 VUs, 153 complete and 0 interrupted iterations
+average_lecture_load   [  29% ] 30 VUs  0m52.0s/3m0s
+
+running (0m53.0s), 30/30 VUs, 156 complete and 0 interrupted iterations
+average_lecture_load   [  29% ] 30 VUs  0m53.0s/3m0s
+
+running (0m54.0s), 30/30 VUs, 159 complete and 0 interrupted iterations
+average_lecture_load   [  30% ] 30 VUs  0m54.0s/3m0s
+
+running (0m55.0s), 30/30 VUs, 163 complete and 0 interrupted iterations
+average_lecture_load   [  31% ] 30 VUs  0m55.0s/3m0s
+
+running (0m56.0s), 30/30 VUs, 167 complete and 0 interrupted iterations
+average_lecture_load   [  31% ] 30 VUs  0m56.0s/3m0s
+
+running (0m57.0s), 30/30 VUs, 172 complete and 0 interrupted iterations
+average_lecture_load   [  32% ] 30 VUs  0m57.0s/3m0s
+
+running (0m58.0s), 30/30 VUs, 173 complete and 0 interrupted iterations
+average_lecture_load   [  32% ] 30 VUs  0m58.0s/3m0s
+
+running (0m59.0s), 30/30 VUs, 174 complete and 0 interrupted iterations
+average_lecture_load   [  33% ] 30 VUs  0m59.0s/3m0s
+
+running (1m00.0s), 30/30 VUs, 178 complete and 0 interrupted iterations
+average_lecture_load   [  33% ] 30 VUs  1m00.0s/3m0s
+
+running (1m01.0s), 30/30 VUs, 182 complete and 0 interrupted iterations
+average_lecture_load   [  34% ] 30 VUs  1m01.0s/3m0s
+
+running (1m02.0s), 30/30 VUs, 186 complete and 0 interrupted iterations
+average_lecture_load   [  34% ] 30 VUs  1m02.0s/3m0s
+
+running (1m03.0s), 30/30 VUs, 191 complete and 0 interrupted iterations
+average_lecture_load   [  35% ] 30 VUs  1m03.0s/3m0s
+
+running (1m04.0s), 30/30 VUs, 194 complete and 0 interrupted iterations
+average_lecture_load   [  36% ] 30 VUs  1m04.0s/3m0s
+
+running (1m05.0s), 30/30 VUs, 197 complete and 0 interrupted iterations
+average_lecture_load   [  36% ] 30 VUs  1m05.0s/3m0s
+
+running (1m06.0s), 30/30 VUs, 202 complete and 0 interrupted iterations
+average_lecture_load   [  37% ] 30 VUs  1m06.0s/3m0s
+
+running (1m07.0s), 30/30 VUs, 204 complete and 0 interrupted iterations
+average_lecture_load   [  37% ] 30 VUs  1m07.0s/3m0s
+
+running (1m08.0s), 30/30 VUs, 206 complete and 0 interrupted iterations
+average_lecture_load   [  38% ] 30 VUs  1m08.0s/3m0s
+
+running (1m09.0s), 30/30 VUs, 208 complete and 0 interrupted iterations
+average_lecture_load   [  38% ] 30 VUs  1m09.0s/3m0s
+
+running (1m10.0s), 30/30 VUs, 213 complete and 0 interrupted iterations
+average_lecture_load   [  39% ] 30 VUs  1m10.0s/3m0s
+
+running (1m11.0s), 30/30 VUs, 214 complete and 0 interrupted iterations
+average_lecture_load   [  39% ] 30 VUs  1m11.0s/3m0s
+
+running (1m12.0s), 30/30 VUs, 220 complete and 0 interrupted iterations
+average_lecture_load   [  40% ] 30 VUs  1m12.0s/3m0s
+
+running (1m13.0s), 30/30 VUs, 225 complete and 0 interrupted iterations
+average_lecture_load   [  41% ] 30 VUs  1m13.0s/3m0s
+
+running (1m14.0s), 30/30 VUs, 232 complete and 0 interrupted iterations
+average_lecture_load   [  41% ] 30 VUs  1m14.0s/3m0s
+
+running (1m15.0s), 30/30 VUs, 234 complete and 0 interrupted iterations
+average_lecture_load   [  42% ] 30 VUs  1m15.0s/3m0s
+
+running (1m16.0s), 30/30 VUs, 236 complete and 0 interrupted iterations
+average_lecture_load   [  42% ] 30 VUs  1m16.0s/3m0s
+
+running (1m17.0s), 30/30 VUs, 238 complete and 0 interrupted iterations
+average_lecture_load   [  43% ] 30 VUs  1m17.0s/3m0s
+
+running (1m18.0s), 30/30 VUs, 240 complete and 0 interrupted iterations
+average_lecture_load   [  43% ] 30 VUs  1m18.0s/3m0s
+
+running (1m19.0s), 30/30 VUs, 240 complete and 0 interrupted iterations
+average_lecture_load   [  44% ] 30 VUs  1m19.0s/3m0s
+
+running (1m20.0s), 30/30 VUs, 242 complete and 0 interrupted iterations
+average_lecture_load   [  44% ] 30 VUs  1m20.0s/3m0s
+
+running (1m21.0s), 30/30 VUs, 248 complete and 0 interrupted iterations
+average_lecture_load   [  45% ] 30 VUs  1m21.0s/3m0s
+
+running (1m22.0s), 30/30 VUs, 253 complete and 0 interrupted iterations
+average_lecture_load   [  46% ] 30 VUs  1m22.0s/3m0s
+
+running (1m23.0s), 30/30 VUs, 259 complete and 0 interrupted iterations
+average_lecture_load   [  46% ] 30 VUs  1m23.0s/3m0s
+
+running (1m24.0s), 30/30 VUs, 263 complete and 0 interrupted iterations
+average_lecture_load   [  47% ] 30 VUs  1m24.0s/3m0s
+
+running (1m25.0s), 30/30 VUs, 268 complete and 0 interrupted iterations
+average_lecture_load   [  47% ] 30 VUs  1m25.0s/3m0s
+
+running (1m26.0s), 30/30 VUs, 269 complete and 0 interrupted iterations
+average_lecture_load   [  48% ] 30 VUs  1m26.0s/3m0s
+
+running (1m27.0s), 30/30 VUs, 270 complete and 0 interrupted iterations
+average_lecture_load   [  48% ] 30 VUs  1m27.0s/3m0s
+
+running (1m28.0s), 30/30 VUs, 271 complete and 0 interrupted iterations
+average_lecture_load   [  49% ] 30 VUs  1m28.0s/3m0s
+
+running (1m29.0s), 30/30 VUs, 276 complete and 0 interrupted iterations
+average_lecture_load   [  49% ] 30 VUs  1m29.0s/3m0s
+
+running (1m30.0s), 30/30 VUs, 277 complete and 0 interrupted iterations
+average_lecture_load   [  50% ] 30 VUs  1m30.0s/3m0s
+
+running (1m31.0s), 30/30 VUs, 284 complete and 0 interrupted iterations
+average_lecture_load   [  51% ] 30 VUs  1m31.0s/3m0s
+
+running (1m32.0s), 30/30 VUs, 288 complete and 0 interrupted iterations
+average_lecture_load   [  51% ] 30 VUs  1m32.0s/3m0s
+
+running (1m33.0s), 30/30 VUs, 293 complete and 0 interrupted iterations
+average_lecture_load   [  52% ] 30 VUs  1m33.0s/3m0s
+
+running (1m34.0s), 30/30 VUs, 298 complete and 0 interrupted iterations
+average_lecture_load   [  52% ] 30 VUs  1m34.0s/3m0s
+
+running (1m35.0s), 30/30 VUs, 301 complete and 0 interrupted iterations
+average_lecture_load   [  53% ] 30 VUs  1m35.0s/3m0s
+
+running (1m36.0s), 30/30 VUs, 301 complete and 0 interrupted iterations
+average_lecture_load   [  53% ] 30 VUs  1m36.0s/3m0s
+
+running (1m37.0s), 30/30 VUs, 302 complete and 0 interrupted iterations
+average_lecture_load   [  54% ] 30 VUs  1m37.0s/3m0s
+
+running (1m38.0s), 30/30 VUs, 306 complete and 0 interrupted iterations
+average_lecture_load   [  54% ] 30 VUs  1m38.0s/3m0s
+
+running (1m39.0s), 30/30 VUs, 309 complete and 0 interrupted iterations
+average_lecture_load   [  55% ] 30 VUs  1m39.0s/3m0s
+
+running (1m40.0s), 30/30 VUs, 314 complete and 0 interrupted iterations
+average_lecture_load   [  56% ] 30 VUs  1m40.0s/3m0s
+
+running (1m41.0s), 30/30 VUs, 317 complete and 0 interrupted iterations
+average_lecture_load   [  56% ] 30 VUs  1m41.0s/3m0s
+
+running (1m42.0s), 30/30 VUs, 322 complete and 0 interrupted iterations
+average_lecture_load   [  57% ] 30 VUs  1m42.0s/3m0s
+
+running (1m43.0s), 30/30 VUs, 326 complete and 0 interrupted iterations
+average_lecture_load   [  57% ] 30 VUs  1m43.0s/3m0s
+
+running (1m44.0s), 30/30 VUs, 331 complete and 0 interrupted iterations
+average_lecture_load   [  58% ] 30 VUs  1m44.0s/3m0s
+
+running (1m45.0s), 30/30 VUs, 332 complete and 0 interrupted iterations
+average_lecture_load   [  58% ] 30 VUs  1m45.0s/3m0s
+
+running (1m46.0s), 30/30 VUs, 335 complete and 0 interrupted iterations
+average_lecture_load   [  59% ] 30 VUs  1m46.0s/3m0s
+
+running (1m47.0s), 30/30 VUs, 337 complete and 0 interrupted iterations
+average_lecture_load   [  59% ] 30 VUs  1m47.0s/3m0s
+
+running (1m48.0s), 30/30 VUs, 338 complete and 0 interrupted iterations
+average_lecture_load   [  60% ] 30 VUs  1m48.0s/3m0s
+
+running (1m49.0s), 30/30 VUs, 340 complete and 0 interrupted iterations
+average_lecture_load   [  61% ] 30 VUs  1m49.0s/3m0s
+
+running (1m50.0s), 30/30 VUs, 344 complete and 0 interrupted iterations
+average_lecture_load   [  61% ] 30 VUs  1m50.0s/3m0s
+
+running (1m51.0s), 30/30 VUs, 349 complete and 0 interrupted iterations
+average_lecture_load   [  62% ] 30 VUs  1m51.0s/3m0s
+
+running (1m52.0s), 30/30 VUs, 353 complete and 0 interrupted iterations
+average_lecture_load   [  62% ] 30 VUs  1m52.0s/3m0s
+
+running (1m53.0s), 30/30 VUs, 358 complete and 0 interrupted iterations
+average_lecture_load   [  63% ] 30 VUs  1m53.0s/3m0s
+
+running (1m54.0s), 30/30 VUs, 362 complete and 0 interrupted iterations
+average_lecture_load   [  63% ] 30 VUs  1m54.0s/3m0s
+
+running (1m55.0s), 30/30 VUs, 363 complete and 0 interrupted iterations
+average_lecture_load   [  64% ] 30 VUs  1m55.0s/3m0s
+
+running (1m56.0s), 30/30 VUs, 365 complete and 0 interrupted iterations
+average_lecture_load   [  64% ] 30 VUs  1m56.0s/3m0s
+
+running (1m57.0s), 30/30 VUs, 368 complete and 0 interrupted iterations
+average_lecture_load   [  65% ] 30 VUs  1m57.0s/3m0s
+
+running (1m58.0s), 30/30 VUs, 370 complete and 0 interrupted iterations
+average_lecture_load   [  66% ] 30 VUs  1m58.0s/3m0s
+
+running (1m59.0s), 30/30 VUs, 371 complete and 0 interrupted iterations
+average_lecture_load   [  66% ] 30 VUs  1m59.0s/3m0s
+
+running (2m00.0s), 30/30 VUs, 376 complete and 0 interrupted iterations
+average_lecture_load   [  67% ] 30 VUs  2m00.0s/3m0s
+
+running (2m01.0s), 30/30 VUs, 381 complete and 0 interrupted iterations
+average_lecture_load   [  67% ] 30 VUs  2m01.0s/3m0s
+
+running (2m02.0s), 30/30 VUs, 386 complete and 0 interrupted iterations
+average_lecture_load   [  68% ] 30 VUs  2m02.0s/3m0s
+
+running (2m03.0s), 30/30 VUs, 389 complete and 0 interrupted iterations
+average_lecture_load   [  68% ] 30 VUs  2m03.0s/3m0s
+
+running (2m04.0s), 30/30 VUs, 394 complete and 0 interrupted iterations
+average_lecture_load   [  69% ] 30 VUs  2m04.0s/3m0s
+
+running (2m05.0s), 30/30 VUs, 397 complete and 0 interrupted iterations
+average_lecture_load   [  69% ] 30 VUs  2m05.0s/3m0s
+
+running (2m06.0s), 30/30 VUs, 400 complete and 0 interrupted iterations
+average_lecture_load   [  70% ] 30 VUs  2m06.0s/3m0s
+
+running (2m07.0s), 30/30 VUs, 401 complete and 0 interrupted iterations
+average_lecture_load   [  71% ] 30 VUs  2m07.0s/3m0s
+
+running (2m08.0s), 30/30 VUs, 403 complete and 0 interrupted iterations
+average_lecture_load   [  71% ] 30 VUs  2m08.0s/3m0s
+
+running (2m09.0s), 30/30 VUs, 405 complete and 0 interrupted iterations
+average_lecture_load   [  72% ] 30 VUs  2m09.0s/3m0s
+
+running (2m10.0s), 30/30 VUs, 412 complete and 0 interrupted iterations
+average_lecture_load   [  72% ] 30 VUs  2m10.0s/3m0s
+
+running (2m11.0s), 30/30 VUs, 416 complete and 0 interrupted iterations
+average_lecture_load   [  73% ] 30 VUs  2m11.0s/3m0s
+
+running (2m12.0s), 30/30 VUs, 420 complete and 0 interrupted iterations
+average_lecture_load   [  73% ] 30 VUs  2m12.0s/3m0s
+
+running (2m13.0s), 30/30 VUs, 424 complete and 0 interrupted iterations
+average_lecture_load   [  74% ] 30 VUs  2m13.0s/3m0s
+
+running (2m14.0s), 30/30 VUs, 426 complete and 0 interrupted iterations
+average_lecture_load   [  74% ] 30 VUs  2m14.0s/3m0s
+
+running (2m15.0s), 30/30 VUs, 429 complete and 0 interrupted iterations
+average_lecture_load   [  75% ] 30 VUs  2m15.0s/3m0s
+
+running (2m16.0s), 30/30 VUs, 432 complete and 0 interrupted iterations
+average_lecture_load   [  76% ] 30 VUs  2m16.0s/3m0s
+
+running (2m17.0s), 30/30 VUs, 432 complete and 0 interrupted iterations
+average_lecture_load   [  76% ] 30 VUs  2m17.0s/3m0s
+
+running (2m18.0s), 30/30 VUs, 435 complete and 0 interrupted iterations
+average_lecture_load   [  77% ] 30 VUs  2m18.0s/3m0s
+
+running (2m19.0s), 30/30 VUs, 439 complete and 0 interrupted iterations
+average_lecture_load   [  77% ] 30 VUs  2m19.0s/3m0s
+
+running (2m20.0s), 30/30 VUs, 447 complete and 0 interrupted iterations
+average_lecture_load   [  78% ] 30 VUs  2m20.0s/3m0s
+
+running (2m21.0s), 30/30 VUs, 448 complete and 0 interrupted iterations
+average_lecture_load   [  78% ] 30 VUs  2m21.0s/3m0s
+
+running (2m22.0s), 30/30 VUs, 454 complete and 0 interrupted iterations
+average_lecture_load   [  79% ] 30 VUs  2m22.0s/3m0s
+
+running (2m23.0s), 30/30 VUs, 455 complete and 0 interrupted iterations
+average_lecture_load   [  79% ] 30 VUs  2m23.0s/3m0s
+
+running (2m24.0s), 30/30 VUs, 456 complete and 0 interrupted iterations
+average_lecture_load   [  80% ] 30 VUs  2m24.0s/3m0s
+
+running (2m25.0s), 30/30 VUs, 460 complete and 0 interrupted iterations
+average_lecture_load   [  81% ] 30 VUs  2m25.0s/3m0s
+
+running (2m26.0s), 30/30 VUs, 464 complete and 0 interrupted iterations
+average_lecture_load   [  81% ] 30 VUs  2m26.0s/3m0s
+
+running (2m27.0s), 30/30 VUs, 465 complete and 0 interrupted iterations
+average_lecture_load   [  82% ] 30 VUs  2m27.0s/3m0s
+
+running (2m28.0s), 30/30 VUs, 469 complete and 0 interrupted iterations
+average_lecture_load   [  82% ] 30 VUs  2m28.0s/3m0s
+
+running (2m29.0s), 30/30 VUs, 470 complete and 0 interrupted iterations
+average_lecture_load   [  83% ] 30 VUs  2m29.0s/3m0s
+
+running (2m30.0s), 30/30 VUs, 477 complete and 0 interrupted iterations
+average_lecture_load   [  83% ] 30 VUs  2m30.0s/3m0s
+
+running (2m31.0s), 30/30 VUs, 483 complete and 0 interrupted iterations
+average_lecture_load   [  84% ] 30 VUs  2m31.0s/3m0s
+
+running (2m32.0s), 30/30 VUs, 485 complete and 0 interrupted iterations
+average_lecture_load   [  84% ] 30 VUs  2m32.0s/3m0s
+
+running (2m33.0s), 30/30 VUs, 488 complete and 0 interrupted iterations
+average_lecture_load   [  85% ] 30 VUs  2m33.0s/3m0s
+
+running (2m34.0s), 30/30 VUs, 489 complete and 0 interrupted iterations
+average_lecture_load   [  86% ] 30 VUs  2m34.0s/3m0s
+
+running (2m35.0s), 30/30 VUs, 492 complete and 0 interrupted iterations
+average_lecture_load   [  86% ] 30 VUs  2m35.0s/3m0s
+
+running (2m36.0s), 30/30 VUs, 496 complete and 0 interrupted iterations
+average_lecture_load   [  87% ] 30 VUs  2m36.0s/3m0s
+
+running (2m37.0s), 30/30 VUs, 499 complete and 0 interrupted iterations
+average_lecture_load   [  87% ] 30 VUs  2m37.0s/3m0s
+
+running (2m38.0s), 30/30 VUs, 502 complete and 0 interrupted iterations
+average_lecture_load   [  88% ] 30 VUs  2m38.0s/3m0s
+
+running (2m39.0s), 30/30 VUs, 506 complete and 0 interrupted iterations
+average_lecture_load   [  88% ] 30 VUs  2m39.0s/3m0s
+
+running (2m40.0s), 30/30 VUs, 510 complete and 0 interrupted iterations
+average_lecture_load   [  89% ] 30 VUs  2m40.0s/3m0s
+
+running (2m41.0s), 30/30 VUs, 516 complete and 0 interrupted iterations
+average_lecture_load   [  89% ] 30 VUs  2m41.0s/3m0s
+
+running (2m42.0s), 30/30 VUs, 519 complete and 0 interrupted iterations
+average_lecture_load   [  90% ] 30 VUs  2m42.0s/3m0s
+
+running (2m43.0s), 30/30 VUs, 522 complete and 0 interrupted iterations
+average_lecture_load   [  91% ] 30 VUs  2m43.0s/3m0s
+
+running (2m44.0s), 30/30 VUs, 522 complete and 0 interrupted iterations
+average_lecture_load   [  91% ] 30 VUs  2m44.0s/3m0s
+
+running (2m45.0s), 30/30 VUs, 526 complete and 0 interrupted iterations
+average_lecture_load   [  92% ] 30 VUs  2m45.0s/3m0s
+
+running (2m46.0s), 30/30 VUs, 530 complete and 0 interrupted iterations
+average_lecture_load   [  92% ] 30 VUs  2m46.0s/3m0s
+
+running (2m47.0s), 30/30 VUs, 533 complete and 0 interrupted iterations
+average_lecture_load   [  93% ] 30 VUs  2m47.0s/3m0s
+
+running (2m48.0s), 30/30 VUs, 536 complete and 0 interrupted iterations
+average_lecture_load   [  93% ] 30 VUs  2m48.0s/3m0s
+
+running (2m49.0s), 30/30 VUs, 541 complete and 0 interrupted iterations
+average_lecture_load   [  94% ] 30 VUs  2m49.0s/3m0s
+
+running (2m50.0s), 30/30 VUs, 544 complete and 0 interrupted iterations
+average_lecture_load   [  94% ] 30 VUs  2m50.0s/3m0s
+
+running (2m51.0s), 30/30 VUs, 550 complete and 0 interrupted iterations
+average_lecture_load   [  95% ] 30 VUs  2m51.0s/3m0s
+
+running (2m52.0s), 30/30 VUs, 551 complete and 0 interrupted iterations
+average_lecture_load   [  96% ] 30 VUs  2m52.0s/3m0s
+
+running (2m53.0s), 30/30 VUs, 554 complete and 0 interrupted iterations
+average_lecture_load   [  96% ] 30 VUs  2m53.0s/3m0s
+
+running (2m54.0s), 30/30 VUs, 556 complete and 0 interrupted iterations
+average_lecture_load   [  97% ] 30 VUs  2m54.0s/3m0s
+
+running (2m55.0s), 30/30 VUs, 557 complete and 0 interrupted iterations
+average_lecture_load   [  97% ] 30 VUs  2m55.0s/3m0s
+
+running (2m56.0s), 30/30 VUs, 561 complete and 0 interrupted iterations
+average_lecture_load   [  98% ] 30 VUs  2m56.0s/3m0s
+
+running (2m57.0s), 30/30 VUs, 563 complete and 0 interrupted iterations
+average_lecture_load   [  98% ] 30 VUs  2m57.0s/3m0s
+
+running (2m58.0s), 30/30 VUs, 566 complete and 0 interrupted iterations
+average_lecture_load   [  99% ] 30 VUs  2m58.0s/3m0s
+
+running (2m59.0s), 30/30 VUs, 571 complete and 0 interrupted iterations
+average_lecture_load   [  99% ] 30 VUs  2m59.0s/3m0s
+
+running (3m00.0s), 30/30 VUs, 572 complete and 0 interrupted iterations
+average_lecture_load   [ 100% ] 30 VUs  3m00.0s/3m0s
+
+running (3m01.0s), 25/30 VUs, 577 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m02.0s), 23/30 VUs, 579 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m03.0s), 20/30 VUs, 582 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m04.0s), 17/30 VUs, 585 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m05.0s), 12/30 VUs, 590 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m06.0s), 05/30 VUs, 597 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+
+running (3m07.0s), 02/30 VUs, 600 complete and 0 interrupted iterations
+average_lecture_load ↓ [ 100% ] 30 VUs  3m0s
+metric,p50,p95,p99,avg,rate/count
+http_req_duration,0.8745,4.039249999999995,13.324499999999988,1.4219883720930238,
+ws_connecting,0.602792,15.689723549999982,121.91012324999994,4.446861787375413,
+state_sync_wait_duration,1,3.9499999999999735,22,1.4750830564784052,
+code_run_duration,3492,4601.75,4962.82,3567.167774086379,
+code_submit_duration,3488,4362.55,4607.93,3509.9086378737543,
+ws_session_duration,7109,8536.96333745,9025.333195000001,7184.601366241698,
+http_req_failed,,,,,0
+ws_session_success,,,,,1
+code_run_success,,,,,0.8172757475083057
+code_submit_ack,,,,,1
+quiz_ack,,,,,1
+poll_ack,,,,,1
+
+running (3m07.3s), 00/30 VUs, 602 complete and 0 interrupted iterations
+average_lecture_load ✓ [ 100% ] 30 VUs  3m0s

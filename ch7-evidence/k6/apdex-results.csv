@@ -1,0 +1,3 @@
+metric_set,threshold_ms,satisfied,tolerating,frustrated,total,apdex,max_ms,note
+HTTP,500,1806,0,0,1806,1,23.177,"All observed samples were within T."
+WS connect,500,602,0,0,602,1,207.379417,"All observed samples were within T."
